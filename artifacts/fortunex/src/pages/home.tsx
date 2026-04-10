@@ -475,16 +475,15 @@ export default function Home() {
                 style={{ background: "rgba(255,255,255,0.03)" }}
               >
                 <img
-                  src="/main.jpg"
-                  alt="Global Partnership"
-                  className="w-full object-cover opacity-70"
-                  style={{ mixBlendMode: "luminosity" }}
+                  src="/what.jpg"
+                  alt="What is Glamour"
+                  className="w-full object-cover"
                 />
                 <div
                   className="absolute inset-0"
                   style={{
                     background:
-                      "linear-gradient(135deg, rgba(201,162,39,0.15) 0%, transparent 50%, rgba(12,9,0,0.6) 100%)",
+                      "linear-gradient(to top, rgba(12,9,0,0.85) 0%, rgba(12,9,0,0.2) 50%, transparent 100%)",
                   }}
                 />
                 <div className="absolute inset-0 flex flex-col justify-end p-8">
@@ -713,9 +712,9 @@ export default function Home() {
               {/* Background image */}
               <div className="absolute inset-0 overflow-hidden rounded-3xl">
                 <img
-                  src="/main.jpg"
+                  src="/world.jpg"
                   alt=""
-                  className="w-full h-full object-cover object-center opacity-[0.07]"
+                  className="w-full h-full object-cover object-center opacity-[0.18]"
                   style={{ mixBlendMode: "luminosity" }}
                 />
               </div>
