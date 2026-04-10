@@ -1,478 +1,580 @@
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, useInView } from "framer-motion";
+import { Link } from "wouter";
 import {
-  Rocket,
-  Gem,
-  Users,
+  Briefcase,
+  Eye,
+  Activity,
+  Video,
+  Languages,
   Globe,
-  Cpu,
-  Crown,
+  CheckCircle,
   Facebook,
-  Instagram,
   Twitter,
-  MessageCircle,
+  Instagram,
   Menu,
   X,
-  ChevronDown
+  Mail,
+  MapPin,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Card, CardContent } from "@/components/ui/card";
+
+const GOLD = "#C9A227";
+
+const navLinks = [
+  { label: "Home", id: "hero-section" },
+  { label: "About", id: "about-section" },
+  { label: "Features", id: "features-section" },
+  { label: "Packages", id: "packages-section" },
+  { label: "FAQs", id: "faq-section" },
+];
+
+const features = [
+  {
+    icon: Briefcase,
+    title: "GLAM WORKS",
+    desc: "Glamour isn't just about showcasing your lifestyle to earn — it's also your gateway to real remote jobs. With GlamWorks, list your skills, get matched with European companies, and earn in Euros per hour. Whether it's flexible work or a 9–5 vibe, Glamour has you covered.",
+  },
+  {
+    icon: Eye,
+    title: "GLAM STATUS",
+    desc: "Post your daily vibes, memes, and moments on Glam Status — just like WhatsApp. Connect with European users, get views, and earn for every view. The more views, the more you earn. Go viral, get paid.",
+  },
+  {
+    icon: Activity,
+    title: "GLAM FITNESS",
+    desc: "Stay fit, stay gorgeous — and get paid for it. With Glamour, your daily walks, runs, and healthy lifestyle can earn you money. Track your fitness, stay in shape, and turn your routine into rewards.",
+  },
+  {
+    icon: Video,
+    title: "GLAM FACETIME",
+    desc: "Get paired with European users and start earning. With GlamFaceTime, you can chat, call, give lifestyle advice, or even help out virtually — all while earning in Euros. Turn your free time into extra income.",
+  },
+  {
+    icon: Languages,
+    title: "GLAM LINGUA",
+    desc: "Speak your local language and get paid for it. With Glamour, you can showcase or teach languages like Yoruba, Hausa, Igbo, and earn in Euros and Pounds. Use Lingua AI to make it easy — earn without limits.",
+  },
+  {
+    icon: Globe,
+    title: "GLOBAL ACCESS",
+    desc: "Opportunity knows no boundaries. A global movement where anyone, anywhere can get started and monetize their digital skills using just their phone.",
+  },
+];
+
+const faqs = [
+  {
+    q: "How do I earn on Glamour?",
+    a: "You can earn by completing media tasks (streaming music/videos), posting on Glam Status, doing remote jobs via GlamWorks, getting paid for fitness tracking, and teaching languages through Glam Lingua.",
+  },
+  {
+    q: "Is Glamour available worldwide?",
+    a: "Yes! Glamour is a universal platform. Anyone from anywhere in the world can register and start accessing opportunities.",
+  },
+  {
+    q: "How are withdrawals processed?",
+    a: "Earnings are processed directly to your provided bank account or preferred withdrawal method securely and transparently.",
+  },
+  {
+    q: "What does membership cost?",
+    a: "We currently offer Premium Access for ₦14,000 — a one-time registration fee that gives you lifetime access to all platform features.",
+  },
+  {
+    q: "Can I access the SkillUp program immediately?",
+    a: "Yes, once you register and activate Premium access, you get immediate access to SkillUp mentorship, courses, and training materials.",
+  },
+];
+
+const names = ["Chiamaka", "Tunde", "Emeka", "Fatima", "Samuel", "Uche", "Blessing", "Ibrahim", "Aisha", "Chidi"];
+const cities = ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Enugu", "Owerri", "Kano", "Accra"];
+const activities = ["Glam Works", "Glam Status", "Glam Fitness", "GlamFaceTime", "Glam Lingua"];
+
+function randomEarner() {
+  return {
+    name: names[Math.floor(Math.random() * names.length)],
+    city: cities[Math.floor(Math.random() * cities.length)],
+    activity: activities[Math.floor(Math.random() * activities.length)],
+    earnings: Math.floor(Math.random() * 200 + 150),
+  };
+}
+
+function FadeInSection({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 30 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 export default function Home() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [earners, setEarners] = useState(() => Array.from({ length: 7 }, randomEarner));
+  const [onlineCount, setOnlineCount] = useState(2134);
+  const [popup, setPopup] = useState<string | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setIsScrolled(window.scrollY > 60);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollToSection = (id: string) => {
-    setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+  useEffect(() => {
+    const earnerInterval = setInterval(() => {
+      setEarners((prev) => {
+        const updated = prev.map((e) => ({ ...e, earnings: e.earnings + Math.floor(Math.random() * 8) }));
+        if (Math.random() < 0.3) updated[6] = randomEarner();
+        return [...updated].sort((a, b) => b.earnings - a.earnings);
+      });
+    }, 3000);
+
+    const popupInterval = setInterval(() => {
+      const name = names[Math.floor(Math.random() * names.length)];
+      const city = cities[Math.floor(Math.random() * cities.length)];
+      const amount = Math.floor(Math.random() * 20 + 5);
+      setPopup(`${name} from ${city} just earned €${amount}`);
+      setTimeout(() => setPopup(null), 4000);
+    }, 5000);
+
+    const onlineInterval = setInterval(() => {
+      setOnlineCount((c) => Math.min(3000, Math.max(1800, c + Math.floor(Math.random() * 20 - 10))));
+    }, 4000);
+
+    return () => {
+      clearInterval(earnerInterval);
+      clearInterval(popupInterval);
+      clearInterval(onlineInterval);
+    };
+  }, []);
+
+  const scrollTo = (id: string) => {
+    setMobileOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const navLinks = [
-    { label: "Home", id: "home" },
-    { label: "About", id: "about" },
-    { label: "Features", id: "features" },
-    { label: "Packages", id: "packages" },
-    { label: "FAQs", id: "faqs" },
-  ];
-
   return (
-    <div className="min-h-[100dvh] bg-background text-white font-sans flex flex-col selection:bg-primary selection:text-primary-foreground">
-      {/* Navigation */}
+    <div className="min-h-screen bg-background text-white font-sans overflow-x-hidden">
+      {/* NAVBAR */}
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? "bg-background/80 backdrop-blur-md border-b border-white/10 py-4 shadow-lg"
-            : "bg-transparent py-6"
+            ? "bg-black/30 backdrop-blur-md border-b border-white/10 py-3"
+            : "bg-transparent py-5"
         }`}
       >
-        <div className="container mx-auto px-6 flex items-center justify-between">
-          <div className="flex items-center">
-            <span className="font-serif text-3xl font-bold text-primary tracking-tight cursor-pointer" onClick={() => window.scrollTo(0,0)}>
-              Glamour
-            </span>
-          </div>
+        <div className="max-w-7xl mx-auto px-5 flex items-center justify-between">
+          <span
+            className="text-2xl font-bold cursor-pointer"
+            style={{ color: GOLD }}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          >
+            Glamour
+          </span>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
+          <div className="hidden lg:flex items-center gap-7">
+            {navLinks.map((l) => (
               <button
-                key={link.id}
-                onClick={() => scrollToSection(link.id)}
-                className="text-sm font-medium hover:text-primary transition-colors focus:outline-none"
+                key={l.id}
+                onClick={() => scrollTo(l.id)}
+                className="text-sm font-medium text-white/80 hover:text-yellow-400 transition-colors"
               >
-                {link.label}
+                {l.label}
               </button>
             ))}
-            <Button
-              asChild
-              className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-full px-6 transition-all shadow-[0_0_15px_rgba(242,234,153,0.3)] hover:shadow-[0_0_25px_rgba(242,234,153,0.5)]"
+            <Link
+              href="/register"
+              className="px-6 py-2 rounded-full font-semibold text-sm transition-all hover:-translate-y-0.5"
+              style={{ backgroundColor: GOLD, color: "#0D0A04", boxShadow: `0 0 14px rgba(201,162,39,0.4)` }}
             >
-              <a href="https://fortunex.com.ng/register.html" target="_blank" rel="noopener noreferrer">
-                Join Us
-              </a>
-            </Button>
+              Register
+            </Link>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            className="md:hidden text-white"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
+          <div className="lg:hidden flex items-center gap-3">
+            <Link
+              href="/register"
+              className="px-4 py-1.5 rounded-full font-semibold text-sm"
+              style={{ backgroundColor: GOLD, color: "#0D0A04" }}
+            >
+              Register
+            </Link>
+            <button onClick={() => setMobileOpen(!mobileOpen)} className="text-white p-1">
+              {mobileOpen ? <X size={26} /> : <Menu size={26} />}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Nav */}
-        {mobileMenuOpen && (
+        {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="md:hidden absolute top-full left-0 right-0 bg-background/95 backdrop-blur-xl border-b border-white/10 p-6 flex flex-col gap-6"
+            className="lg:hidden bg-black/90 backdrop-blur-xl border-t border-white/10 px-5 py-5 flex flex-col gap-4"
           >
-            {navLinks.map((link) => (
+            {navLinks.map((l) => (
               <button
-                key={link.id}
-                onClick={() => scrollToSection(link.id)}
-                className="text-lg font-medium text-left text-white/90 hover:text-primary"
+                key={l.id}
+                onClick={() => scrollTo(l.id)}
+                className="text-left text-base font-medium text-white/80 hover:text-yellow-400"
               >
-                {link.label}
+                {l.label}
               </button>
             ))}
-            <Button
-              asChild
-              className="bg-primary text-primary-foreground w-full mt-4"
-              size="lg"
-            >
-              <a href="https://fortunex.com.ng/register.html" target="_blank" rel="noopener noreferrer">
-                Join Us
-              </a>
-            </Button>
           </motion.div>
         )}
       </nav>
 
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section id="home" className="relative min-h-[100dvh] flex items-center pt-20 overflow-hidden">
-          <div className="absolute inset-0 z-0">
-            <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent z-10" />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
-            <img
-              src="/hero-bg.png"
-              alt="Cityscape"
-              className="w-full h-full object-cover object-center opacity-40"
-            />
-          </div>
+      {/* HERO */}
+      <section
+        id="hero-section"
+        className="relative min-h-screen flex items-end overflow-hidden border-b border-white/10"
+        style={{ background: "linear-gradient(to bottom, #0D0A04, #0D0A04)" }}
+      >
+        <div className="absolute inset-0 z-0">
+          <img
+            src="https://glamourplatform.ng/images/Glamour.jpeg"
+            alt="Glamour Hero"
+            className="w-full h-full object-cover object-center opacity-50"
+            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0D0A04] via-[#0D0A04]/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0D0A04] via-transparent to-transparent" />
+        </div>
 
-          <div className="container relative z-20 mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="max-w-2xl"
-            >
-              <div className="inline-block px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-semibold tracking-wider mb-6">
-                THE PREMIER NIGERIAN PROFESSIONAL NETWORK
-              </div>
-              <h1 className="text-5xl md:text-7xl font-bold font-serif leading-tight mb-6">
-                The Future is Yours to <span className="text-primary italic">Command.</span>
-              </h1>
-              <p className="text-lg md:text-xl text-white/80 leading-relaxed mb-10 max-w-xl">
-                We are building the ultimate bridge between your potential, creativity, and professional growth. Empowering you to transform your skills into success and imagination into influence.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold h-14 px-8 text-lg rounded-full shadow-[0_0_20px_rgba(242,234,153,0.2)] hover:shadow-[0_0_30px_rgba(242,234,153,0.4)] transition-all"
-                >
-                  <a href="https://fortunex.com.ng/register.html" target="_blank" rel="noopener noreferrer">
-                    Get Started
-                  </a>
-                </Button>
-                <Button
-                  onClick={() => scrollToSection("about")}
-                  variant="outline"
-                  size="lg"
-                  className="border-primary text-primary hover:bg-primary hover:text-primary-foreground font-semibold h-14 px-8 text-lg rounded-full transition-all bg-transparent"
-                >
-                  Learn More
-                </Button>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-              className="hidden lg:block relative h-[600px]"
-            >
-              {/* Decorative elements behind hero figure */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/20 rounded-full blur-[100px] -z-10" />
-              <img
-                src="/hero-figure.png"
-                alt="Ambitious Professional"
-                className="w-full h-full object-contain drop-shadow-2xl"
-              />
-            </motion.div>
-          </div>
-        </section>
-
-        {/* About Section */}
-        <section id="about" className="py-24 md:py-32 relative bg-card/30">
-          <div className="container mx-auto px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <motion.div
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.6 }}
-                className="relative"
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 pb-20 pt-40 grid grid-cols-1 lg:grid-cols-2 gap-10 items-end">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9 }}
+          >
+            <p className="text-xs font-semibold tracking-widest uppercase mb-4 opacity-70">
+              Official Glamour Affiliate Portal
+            </p>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-light leading-snug mb-8 max-w-md">
+              Glamour Platform – Earn Online in{" "}
+              <span className="font-bold" style={{ color: GOLD }}>
+                Euros
+              </span>{" "}
+              from Your Skills, Lifestyle &amp; Content
+            </h1>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                href="/register"
+                className="px-8 py-3 rounded-full font-semibold text-base transition-all hover:-translate-y-1"
+                style={{ backgroundColor: GOLD, color: "#0D0A04", boxShadow: `0 0 20px rgba(201,162,39,0.4)` }}
               >
-                <div className="absolute -inset-4 bg-primary/10 rounded-[2rem] transform -rotate-3 z-0" />
-                <div className="relative z-10 rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl">
-                  <img
-                    src="/about-visual.png"
-                    alt="Glamour Team Meeting"
-                    className="w-full h-auto aspect-square md:aspect-[4/3] object-cover"
-                  />
-                </div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.6 }}
+                Signup Now
+              </Link>
+              <button
+                onClick={() => scrollTo("about-section")}
+                className="px-8 py-3 rounded-full font-semibold text-base border border-white/30 hover:border-yellow-400 bg-white/5 backdrop-blur-sm hover:-translate-y-1 transition-all text-white"
               >
-                <h2 className="text-4xl md:text-5xl font-bold font-serif mb-6">
-                  WHAT IS <span className="text-primary">GLAMOUR?</span>
-                </h2>
-                <div className="w-20 h-1.5 bg-primary mb-8 rounded-full" />
-                <div className="space-y-6 text-lg text-white/80">
-                  <p>
-                    Glamour is more than a platform; it is a bold movement designed for ambitious professionals and creators. We stand as the bridge between passion, creativity, and definitive professional development.
-                  </p>
-                  <p>
-                    In an era where digital skills dictate the pace of progress, Glamour provides the ecosystem needed to elevate your capabilities. We curate resources, facilitate powerful networking, and empower you to master next-generation skills that set you apart.
-                  </p>
-                  <p className="font-medium text-white">
-                    Our mandate is simple: Equip you with the mastery and connections required to transform your ambitions into a commanding reality.
-                  </p>
-                </div>
-              </motion.div>
+                Learn More
+              </button>
             </div>
-          </div>
-        </section>
+          </motion.div>
+        </div>
+      </section>
 
-        {/* Features Section */}
-        <section id="features" className="py-24 md:py-32 relative">
-          <div className="container mx-auto px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              className="text-center max-w-3xl mx-auto mb-20"
-            >
-              <h2 className="text-4xl md:text-5xl font-bold font-serif mb-6">
-                Engineered for <span className="text-primary italic">Excellence</span>
+      {/* ABOUT */}
+      <section id="about-section" className="py-20 bg-[#0D0A04] border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+            <FadeInSection>
+              <div className="rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+                <img
+                  src="https://glamourwebsite.com.ng/assets/glamour-hero.jpg"
+                  alt="About Glamour"
+                  className="w-full h-auto object-cover hover:scale-105 transition-transform duration-500"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src =
+                      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&q=80";
+                  }}
+                />
+              </div>
+            </FadeInSection>
+            <FadeInSection delay={0.15}>
+              <h2
+                className="text-3xl md:text-4xl font-bold uppercase tracking-wide mb-5 gold-glow"
+                style={{ color: GOLD }}
+              >
+                Who are we?
               </h2>
-              <p className="text-lg text-white/70">
-                Every feature within the Glamour ecosystem is meticulously crafted to accelerate your professional journey and build your digital legacy.
-              </p>
-            </motion.div>
+              <div className="space-y-4 text-white/75 leading-relaxed text-base">
+                <p>
+                  We are Glamour, a digital movement redefining how Africans experience and earn from entertainment. Built on the belief that your time online should be valuable, Glamour connects people, creativity, and opportunity in one continuous flow.
+                </p>
+                <p>
+                  Through partnerships with artists, record labels, movie studios, and content distributors, Glamour serves as a bridge between creators and the audience. Users are rewarded for completing specific engagement tasks, streaming media, and verifying content.
+                </p>
+                <p className="text-white font-medium">
+                  Glamour transforms ordinary digital engagement into tangible skills and opportunities. Every time you collaborate, you're not just partnering — you're participating in a gig economy where creativity and productivity flow together.
+                </p>
+              </div>
+            </FadeInSection>
+          </div>
+        </div>
+      </section>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[
-                {
-                  icon: Rocket,
-                  title: "Digital Entrepreneurship",
-                  desc: "Master the art of next-generation skills and build your own digital ventures with our comprehensive guides."
-                },
-                {
-                  icon: Gem,
-                  title: "Digital Resources",
-                  desc: "Access exclusive templates, educational materials, and creative tools to build a diverse professional portfolio."
-                },
-                {
-                  icon: Users,
-                  title: "Community Engagement",
-                  desc: "Engage with a vibrant community. Participate in discussions, network with peers, and grow your connections."
-                },
-                {
-                  icon: Globe,
-                  title: "Global Brand Connection",
-                  desc: "Connect with a network of global brands and partners, unlocking exclusive opportunities for collaboration."
-                },
-                {
-                  icon: Cpu,
-                  title: "Next-Gen Platforms",
-                  desc: "Leverage our cutting-edge tools and platforms designed to accelerate your journey to digital skill mastery."
-                },
-                {
-                  icon: Crown,
-                  title: "Build Your Legacy",
-                  desc: "At Glamour, we don't just build systems; we build careers. Every feature is designed for your professional growth."
-                }
-              ].map((feature, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                >
-                  <Card className="bg-card border-white/5 hover:border-primary/50 transition-colors h-full group overflow-hidden relative">
-                    <div className="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-5 transition-opacity duration-500 transform translate-x-4 -translate-y-4 group-hover:translate-x-0 group-hover:translate-y-0">
-                      <feature.icon size={120} className="text-primary" />
-                    </div>
-                    <CardContent className="p-8 relative z-10 flex flex-col h-full">
-                      <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 text-primary group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
-                        <feature.icon size={28} />
-                      </div>
-                      <h3 className="text-xl font-bold mb-4">{feature.title}</h3>
-                      <p className="text-white/70 leading-relaxed flex-1">{feature.desc}</p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
+      {/* FEATURES */}
+      <section id="features-section" className="py-20 bg-[#0D0A04] border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-5">
+          <FadeInSection>
+            <div className="text-center mb-14">
+              <h2 className="text-3xl md:text-4xl font-bold uppercase tracking-wide gold-glow" style={{ color: GOLD }}>
+                The Glamour Ecosystem
+              </h2>
+              <p className="mt-3 text-white/50 max-w-lg mx-auto">
+                Discover the powerful features designed to help you connect, engage, and grow.
+              </p>
             </div>
-          </div>
-        </section>
+          </FadeInSection>
 
-        {/* Packages Section */}
-        <section id="packages" className="py-24 md:py-32 relative bg-card/50">
-          <div className="container mx-auto px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              className="text-center max-w-3xl mx-auto mb-16"
-            >
-              <h2 className="text-4xl md:text-5xl font-bold font-serif mb-6">
-                Your Access <span className="text-primary">Pass</span>
-              </h2>
-              <p className="text-lg text-white/70">
-                A single, decisive investment into your professional future. No hidden fees, no recurring subscriptions.
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              className="max-w-md mx-auto"
-            >
-              <div className="relative rounded-3xl p-[1px] bg-gradient-to-b from-primary via-primary/20 to-transparent">
-                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-primary/30 blur-2xl rounded-full" />
-                <Card className="bg-background border-none rounded-[calc(1.5rem-1px)] relative z-10 overflow-hidden">
-                  <div className="absolute top-0 inset-x-0 h-1 bg-primary" />
-                  <CardContent className="p-10 text-center">
-                    <div className="uppercase tracking-widest text-sm font-bold text-primary mb-4">Starter Pack</div>
-                    <div className="flex items-baseline justify-center gap-1 mb-8">
-                      <span className="text-3xl font-medium text-white/70">₦</span>
-                      <span className="text-6xl font-bold font-serif">14,000</span>
-                    </div>
-                    <div className="text-sm text-white/50 mb-10 pb-10 border-b border-white/10 uppercase tracking-wider">One-time fee</div>
-                    
-                    <ul className="space-y-5 text-left mb-10">
-                      {[
-                        "Access to Community Forums",
-                        "Entry into Glamour Partner Network",
-                        "Access to All Digital Skill Courses",
-                        "Exclusive Industry Reports",
-                        "Access to Career Mentorship"
-                      ].map((item, i) => (
-                        <li key={i} className="flex items-start gap-3">
-                          <div className="mt-1 rounded-full bg-primary/20 p-1 flex-shrink-0">
-                            <svg className="w-3 h-3 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                            </svg>
-                          </div>
-                          <span className="text-white/80">{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <Button
-                      asChild
-                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-14 text-lg font-bold shadow-[0_0_15px_rgba(242,234,153,0.3)]"
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((f, i) => (
+              <FadeInSection key={i} delay={i * 0.08}>
+                <Link href="/register" className="block h-full group">
+                  <div className="h-full bg-white/5 border border-white/10 rounded-2xl p-8 backdrop-blur-sm transition-all duration-300 hover:border-yellow-500/50 hover:-translate-y-2 hover:bg-white/8 cursor-pointer">
+                    <div
+                      className="w-16 h-16 rounded-full border flex items-center justify-center mb-5 transition-all duration-300 group-hover:bg-yellow-500/20"
+                      style={{ borderColor: `${GOLD}80`, color: GOLD }}
                     >
-                      <a href="https://fortunex.com.ng/register.html" target="_blank" rel="noopener noreferrer">
-                        Join The Movement
-                      </a>
-                    </Button>
-                  </CardContent>
-                </Card>
-              </div>
-            </motion.div>
+                      <f.icon size={28} />
+                    </div>
+                    <h4 className="text-lg font-bold mb-3 text-white">{f.title}</h4>
+                    <p className="text-white/60 text-sm leading-relaxed">{f.desc}</p>
+                  </div>
+                </Link>
+              </FadeInSection>
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* FAQs Section */}
-        <section id="faqs" className="py-24 md:py-32 relative">
-          <div className="container mx-auto px-6 max-w-4xl">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              className="text-center mb-16"
-            >
-              <h2 className="text-4xl md:text-5xl font-bold font-serif mb-6">
-                Common <span className="text-primary">Questions</span>
+      {/* PACKAGES */}
+      <section id="packages-section" className="py-20 bg-[#0D0A04] border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-5">
+          <FadeInSection>
+            <div className="text-center mb-14">
+              <h2 className="text-3xl md:text-4xl font-bold uppercase tracking-wide gold-glow" style={{ color: GOLD }}>
+                Get Started
               </h2>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <Accordion type="single" collapsible className="w-full space-y-4">
-                {[
-                  {
-                    q: "How does the Glamour platform work?",
-                    a: "Glamour is a professional development ecosystem. You join to access educational content, connect with peers, and utilize digital tools. Our system encourages active participation in learning and networking activities to help you grow your digital presence."
-                  },
-                  {
-                    q: "What kind of skills can I master on Glamour?",
-                    a: "We offer curated programs focused on high-demand, next-generation skills in areas like digital entrepreneurship, asset management, creative marketing, and Web3 technologies. Our mission is to equip you with the practical knowledge for the evolving digital world."
-                  },
-                  {
-                    q: "Do I need any experience to join Glamour?",
-                    a: "Absolutely not! Glamour is a movement for everyone, from bold beginners to seasoned creative professionals. We provide the tools, education, and community support necessary to help you succeed and build your digital ventures, regardless of your prior experience."
-                  },
-                  {
-                    q: "Is Glamour available globally?",
-                    a: "Yes, Glamour is a globally connected ecosystem. Our platform is designed to be accessible to bold minds and creative professionals from all over the world, empowering a diverse community to command their future together."
-                  }
-                ].map((faq, i) => (
-                  <AccordionItem key={i} value={`item-${i}`} className="border-white/10 bg-card/30 px-6 rounded-xl overflow-hidden data-[state=open]:bg-card/60 transition-colors">
-                    <AccordionTrigger className="text-left text-lg font-medium py-6 hover:no-underline hover:text-primary transition-colors [&>svg]:text-primary">
-                      {faq.q}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-white/70 text-base leading-relaxed pb-6">
-                      {faq.a}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </motion.div>
-          </div>
-        </section>
-      </main>
-
-      {/* Footer */}
-      <footer className="bg-[#2a0000] border-t border-white/5 pt-20 pb-10">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-            <div className="lg:col-span-2">
-              <span className="font-serif text-4xl font-bold text-primary tracking-tight block mb-4">
-                Glamour
-              </span>
-              <p className="text-white/60 text-lg mb-8 max-w-md">
-                The Future is Yours to Command.
+              <p className="mt-3 text-white/50">
+                Select the membership plan that fits your goals and start earning today.
               </p>
-              <div className="flex gap-4">
-                <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:bg-primary hover:text-primary-foreground transition-all">
-                  <Facebook size={18} />
-                </a>
-                <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:bg-primary hover:text-primary-foreground transition-all">
-                  <Instagram size={18} />
-                </a>
-                <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:bg-primary hover:text-primary-foreground transition-all">
-                  <Twitter size={18} />
-                </a>
-                <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:bg-primary hover:text-primary-foreground transition-all">
-                  <MessageCircle size={18} />
-                </a>
+            </div>
+          </FadeInSection>
+
+          <div className="max-w-md mx-auto">
+            <FadeInSection delay={0.1}>
+              <div
+                className="relative rounded-3xl p-8 text-center border overflow-hidden"
+                style={{
+                  borderColor: GOLD,
+                  boxShadow: `0 0 30px rgba(201,162,39,0.15)`,
+                  background: "linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03))",
+                }}
+              >
+                <div
+                  className="absolute top-5 right-[-30px] px-10 py-1 text-xs font-bold rotate-45"
+                  style={{ backgroundColor: GOLD, color: "#0D0A04" }}
+                >
+                  RECOMMENDED
+                </div>
+
+                <h3 className="text-2xl font-bold uppercase mb-2 text-white">Premium Access</h3>
+                <div className="flex items-baseline justify-center gap-1 my-5">
+                  <span className="text-2xl font-medium" style={{ color: GOLD }}>₦</span>
+                  <span className="text-6xl font-bold" style={{ color: GOLD }}>14,000</span>
+                </div>
+                <p className="text-white/50 text-sm mb-7">One-time payment for lifetime platform access</p>
+
+                <ul className="text-left space-y-4 mb-8">
+                  {[
+                    "Full Access to Glamour Gigs Platform",
+                    "Higher Rates for Media Tasks",
+                    "Daily Snap & Engage Tasks",
+                    "Access SkillUp Mentorship",
+                    "Glamour FaceTime Social Rewards",
+                    "24/7 Priority Support",
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-center gap-3 text-sm text-white/80">
+                      <CheckCircle size={18} style={{ color: GOLD, flexShrink: 0 }} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Link
+                  href="/register"
+                  className="block w-full py-4 rounded-full font-bold text-base transition-all hover:-translate-y-1"
+                  style={{ backgroundColor: GOLD, color: "#0D0A04", boxShadow: `0 0 20px rgba(201,162,39,0.3)` }}
+                >
+                  Get Premium Access
+                </Link>
+              </div>
+            </FadeInSection>
+          </div>
+        </div>
+      </section>
+
+      {/* LIVE EARNERS */}
+      <section id="top-earners" className="py-20 bg-black border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-5">
+          <FadeInSection>
+            <div className="text-center mb-10">
+              <h2 className="text-3xl md:text-4xl font-bold uppercase tracking-wide gold-glow" style={{ color: GOLD }}>
+                Live Earnings
+              </h2>
+              <p className="mt-3 text-white/50">
+                <span className="font-bold text-white">{onlineCount.toLocaleString()}</span> users currently earning on Glamour
+              </p>
+            </div>
+          </FadeInSection>
+
+          <div className="overflow-x-auto rounded-2xl border border-white/10">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-white/5">
+                  {["Rank", "User", "Location", "Activity", "Earnings"].map((h) => (
+                    <th key={h} className="px-5 py-4 text-left font-semibold text-xs uppercase tracking-wider" style={{ color: GOLD }}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {earners.map((e, i) => (
+                  <tr key={i} className="border-t border-white/5 hover:bg-white/5 transition-colors">
+                    <td className="px-5 py-4">
+                      <span
+                        className="px-3 py-1 rounded-full text-xs font-bold"
+                        style={{ backgroundColor: GOLD, color: "#000" }}
+                      >
+                        #{i + 1}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-white/90">{e.name}</td>
+                    <td className="px-5 py-4 text-white/60">{e.city}</td>
+                    <td className="px-5 py-4 text-white/60">{e.activity}</td>
+                    <td className="px-5 py-4 font-bold" style={{ color: "#00ffcc" }}>€{e.earnings}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQS */}
+      <section id="faq-section" className="py-20 bg-[#001518] border-b border-white/10">
+        <div className="max-w-3xl mx-auto px-5">
+          <FadeInSection>
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold uppercase tracking-wide gold-glow" style={{ color: GOLD }}>
+                Frequently Asked Questions
+              </h2>
+            </div>
+          </FadeInSection>
+
+          <div className="space-y-3">
+            {faqs.map((faq, i) => (
+              <FadeInSection key={i} delay={i * 0.05}>
+                <div
+                  className="rounded-xl border border-white/10 overflow-hidden cursor-pointer"
+                  style={{ background: "rgba(255,255,255,0.03)" }}
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                >
+                  <div className="flex items-center justify-between px-6 py-5">
+                    <span className="font-medium text-white text-sm leading-snug pr-4">{faq.q}</span>
+                    {openFaq === i ? (
+                      <ChevronUp size={18} style={{ color: GOLD, flexShrink: 0 }} />
+                    ) : (
+                      <ChevronDown size={18} className="text-white/40 flex-shrink-0" />
+                    )}
+                  </div>
+                  {openFaq === i && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      className="px-6 pb-5 text-white/60 text-sm leading-relaxed border-t border-white/10 pt-4"
+                    >
+                      {faq.a}
+                    </motion.div>
+                  )}
+                </div>
+              </FadeInSection>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20 bg-[#001518]">
+        <div className="max-w-3xl mx-auto px-5">
+          <FadeInSection>
+            <div
+              className="rounded-3xl p-12 text-center border border-white/20 relative overflow-hidden"
+              style={{ background: "linear-gradient(135deg, #000000, #0D0A04)" }}
+            >
+              <h2 className="text-3xl font-bold mb-3 gold-glow" style={{ color: GOLD }}>
+                Ready to Start?
+              </h2>
+              <p className="text-white/50 mb-8 text-base">
+                Join thousands of others who are upgrading their skills and accessing new opportunities.
+              </p>
+              <Link
+                href="/register"
+                className="inline-block px-10 py-4 rounded-full font-bold text-base transition-all hover:-translate-y-1"
+                style={{ backgroundColor: GOLD, color: "#0D0A04", boxShadow: `0 0 20px rgba(201,162,39,0.4)` }}
+              >
+                Get Started Now
+              </Link>
+            </div>
+          </FadeInSection>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="bg-black border-t border-white/10 pt-16 pb-8">
+        <div className="max-w-7xl mx-auto px-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
+            <div>
+              <span className="block text-2xl font-bold mb-4" style={{ color: GOLD }}>Glamour</span>
+              <p className="text-white/50 text-sm leading-relaxed mb-5">
+                Glamour is an innovative ecosystem connecting people, creating opportunities, and rewarding engagement through media, gigs, and skills.
+              </p>
+              <div className="flex gap-3">
+                {[Facebook, Twitter, Instagram].map((Icon, i) => (
+                  <a
+                    key={i}
+                    href="#"
+                    className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-black transition-all hover:-translate-y-1"
+                    style={{ ['--hover-bg' as string]: GOLD }}
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = GOLD; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(255,255,255,0.1)"; }}
+                  >
+                    <Icon size={16} />
+                  </a>
+                ))}
               </div>
             </div>
 
             <div>
-              <h4 className="font-bold text-lg mb-6 text-white">Quick Links</h4>
-              <ul className="space-y-4">
-                {navLinks.map((link) => (
-                  <li key={link.id}>
-                    <button onClick={() => scrollToSection(link.id)} className="text-white/60 hover:text-primary transition-colors">
-                      {link.label}
+              <h5 className="font-semibold text-white mb-5">Platform</h5>
+              <ul className="space-y-3 text-sm text-white/50">
+                {navLinks.map((l) => (
+                  <li key={l.id}>
+                    <button onClick={() => scrollTo(l.id)} className="hover:text-yellow-400 transition-colors">
+                      {l.label}
                     </button>
                   </li>
                 ))}
@@ -480,25 +582,48 @@ export default function Home() {
             </div>
 
             <div>
-              <h4 className="font-bold text-lg mb-6 text-white">Contact Us</h4>
-              <ul className="space-y-4">
-                <li>
-                  <a href="mailto:info@fortunex.com.ng" className="text-white/60 hover:text-primary transition-colors">
-                    info@fortunex.com.ng
-                  </a>
+              <h5 className="font-semibold text-white mb-5">Contact</h5>
+              <ul className="space-y-3 text-sm text-white/50">
+                <li className="flex items-center gap-2">
+                  <Mail size={14} style={{ color: GOLD }} />
+                  support@glamourofficial.com.ng
+                </li>
+                <li className="flex items-center gap-2">
+                  <MapPin size={14} style={{ color: GOLD }} />
+                  Lagos, Nigeria
                 </li>
               </ul>
+              <Link
+                href="/register"
+                className="inline-block mt-5 px-6 py-2.5 rounded-full font-semibold text-sm transition-all hover:-translate-y-0.5"
+                style={{ backgroundColor: GOLD, color: "#0D0A04" }}
+              >
+                Signup
+              </Link>
             </div>
           </div>
 
-          <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-white/50">
+          <div className="border-t border-white/5 pt-6 text-center text-xs text-white/30">
             <p>&copy; {new Date().getFullYear()} Glamour. All rights reserved.</p>
-            <p className="max-w-2xl text-center md:text-right text-xs leading-relaxed">
-              Glamour is a legitimate professional development platform. We do not promise guaranteed returns or profits. Participation is based on accessing educational content and community resources.
+            <p className="mt-2 max-w-2xl mx-auto">
+              Glamour is a legitimate digital engagement platform. We do not promise guaranteed returns or profits. Participation is based on engaging with digital content and completing remote tasks.
             </p>
           </div>
         </div>
       </footer>
+
+      {/* LIVE POPUP */}
+      {popup && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 20 }}
+          className="fixed bottom-8 left-5 z-[9999] bg-black/90 text-white text-sm px-4 py-3 rounded-xl border border-white/10 max-w-xs"
+          style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.5)" }}
+        >
+          {popup}
+        </motion.div>
+      )}
     </div>
   );
 }
