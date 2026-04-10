@@ -65,7 +65,7 @@ export default function Home() {
         <div className="container mx-auto px-6 flex items-center justify-between">
           <div className="flex items-center">
             <span className="font-serif text-3xl font-bold text-primary tracking-tight cursor-pointer" onClick={() => window.scrollTo(0,0)}>
-              FortuneX
+              Glamour
             </span>
           </div>
 
@@ -210,7 +210,7 @@ export default function Home() {
                 <div className="relative z-10 rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl">
                   <img
                     src="/about-visual.png"
-                    alt="FortuneX Team Meeting"
+                    alt="Glamour Team Meeting"
                     className="w-full h-auto aspect-square md:aspect-[4/3] object-cover"
                   />
                 </div>
@@ -223,15 +223,15 @@ export default function Home() {
                 transition={{ duration: 0.6 }}
               >
                 <h2 className="text-4xl md:text-5xl font-bold font-serif mb-6">
-                  WHAT IS <span className="text-primary">FORTUNEX?</span>
+                  WHAT IS <span className="text-primary">GLAMOUR?</span>
                 </h2>
                 <div className="w-20 h-1.5 bg-primary mb-8 rounded-full" />
                 <div className="space-y-6 text-lg text-white/80">
                   <p>
-                    FortuneX is more than a platform; it is a bold movement designed for ambitious professionals and creators. We stand as the bridge between passion, creativity, and definitive professional development.
+                    Glamour is more than a platform; it is a bold movement designed for ambitious professionals and creators. We stand as the bridge between passion, creativity, and definitive professional development.
                   </p>
                   <p>
-                    In an era where digital skills dictate the pace of progress, FortuneX provides the ecosystem needed to elevate your capabilities. We curate resources, facilitate powerful networking, and empower you to master next-generation skills that set you apart.
+                    In an era where digital skills dictate the pace of progress, Glamour provides the ecosystem needed to elevate your capabilities. We curate resources, facilitate powerful networking, and empower you to master next-generation skills that set you apart.
                   </p>
                   <p className="font-medium text-white">
                     Our mandate is simple: Equip you with the mastery and connections required to transform your ambitions into a commanding reality.
@@ -255,7 +255,7 @@ export default function Home() {
                 Engineered for <span className="text-primary italic">Excellence</span>
               </h2>
               <p className="text-lg text-white/70">
-                Every feature within the FortuneX ecosystem is meticulously crafted to accelerate your professional journey and build your digital legacy.
+                Every feature within the Glamour ecosystem is meticulously crafted to accelerate your professional journey and build your digital legacy.
               </p>
             </motion.div>
 
@@ -289,7 +289,7 @@ export default function Home() {
                 {
                   icon: Crown,
                   title: "Build Your Legacy",
-                  desc: "At FortuneX, we don't just build systems; we build careers. Every feature is designed for your professional growth."
+                  desc: "At Glamour, we don't just build systems; we build careers. Every feature is designed for your professional growth."
                 }
               ].map((feature, i) => (
                 <motion.div
@@ -355,7 +355,7 @@ export default function Home() {
                     <ul className="space-y-5 text-left mb-10">
                       {[
                         "Access to Community Forums",
-                        "Entry into FortuneX Partner Network",
+                        "Entry into Glamour Partner Network",
                         "Access to All Digital Skill Courses",
                         "Exclusive Industry Reports",
                         "Access to Career Mentorship"
@@ -408,20 +408,20 @@ export default function Home() {
               <Accordion type="single" collapsible className="w-full space-y-4">
                 {[
                   {
-                    q: "How does the FortuneX platform work?",
-                    a: "FortuneX is a professional development ecosystem. You join to access educational content, connect with peers, and utilize digital tools. Our system encourages active participation in learning and networking activities to help you grow your digital presence."
+                    q: "How does the Glamour platform work?",
+                    a: "Glamour is a professional development ecosystem. You join to access educational content, connect with peers, and utilize digital tools. Our system encourages active participation in learning and networking activities to help you grow your digital presence."
                   },
                   {
-                    q: "What kind of skills can I master on FortuneX?",
+                    q: "What kind of skills can I master on Glamour?",
                     a: "We offer curated programs focused on high-demand, next-generation skills in areas like digital entrepreneurship, asset management, creative marketing, and Web3 technologies. Our mission is to equip you with the practical knowledge for the evolving digital world."
                   },
                   {
-                    q: "Do I need any experience to join FortuneX?",
-                    a: "Absolutely not! FortuneX is a movement for everyone, from bold beginners to seasoned creative professionals. We provide the tools, education, and community support necessary to help you succeed and build your digital ventures, regardless of your prior experience."
+                    q: "Do I need any experience to join Glamour?",
+                    a: "Absolutely not! Glamour is a movement for everyone, from bold beginners to seasoned creative professionals. We provide the tools, education, and community support necessary to help you succeed and build your digital ventures, regardless of your prior experience."
                   },
                   {
-                    q: "Is FortuneX available globally?",
-                    a: "Yes, FortuneX is a globally connected ecosystem. Our platform is designed to be accessible to bold minds and creative professionals from all over the world, empowering a diverse community to command their future together."
+                    q: "Is Glamour available globally?",
+                    a: "Yes, Glamour is a globally connected ecosystem. Our platform is designed to be accessible to bold minds and creative professionals from all over the world, empowering a diverse community to command their future together."
                   }
                 ].map((faq, i) => (
                   <AccordionItem key={i} value={`item-${i}`} className="border-white/10 bg-card/30 px-6 rounded-xl overflow-hidden data-[state=open]:bg-card/60 transition-colors">
@@ -445,7 +445,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
             <div className="lg:col-span-2">
               <span className="font-serif text-4xl font-bold text-primary tracking-tight block mb-4">
-                FortuneX
+                Glamour
               </span>
               <p className="text-white/60 text-lg mb-8 max-w-md">
                 The Future is Yours to Command.
@@ -492,9 +492,9 @@ export default function Home() {
           </div>
 
           <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-white/50">
-            <p>&copy; {new Date().getFullYear()} FortuneX. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} Glamour. All rights reserved.</p>
             <p className="max-w-2xl text-center md:text-right text-xs leading-relaxed">
-              FortuneX is a legitimate professional development platform. We do not promise guaranteed returns or profits. Participation is based on accessing educational content and community resources.
+              Glamour is a legitimate professional development platform. We do not promise guaranteed returns or profits. Participation is based on accessing educational content and community resources.
             </p>
           </div>
         </div>
