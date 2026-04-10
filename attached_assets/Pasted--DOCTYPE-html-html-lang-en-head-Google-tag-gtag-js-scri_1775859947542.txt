@@ -1,0 +1,994 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-17657451171"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-17657451171');
+</script>
+<!-- Event snippet for Page view conversion page -->
+<script>
+  gtag('event', 'conversion', {
+      'send_to': 'AW-17657451171/saDVCOuflq4bEKOl3eNB',
+      'value': 1.0,
+      'currency': 'USD'
+  });
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FortuneX | Professional Growth & Digital Skill Development</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Join FortuneX, the ecosystem for personal and professional growth. Access educational resources, grow with our development system, and learn high-demand skills. Start your path to career success.">
+    <meta name="keywords" content="FortuneX, digital skills, online courses, career development, professional growth, entrepreneurship">
+    <link rel="canonical" href="http://fortunex.com.ng/index.html">
+    
+    <!-- Open Graph / Social Media Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="http://fortunex.com.ng/index.html">
+    <meta property="og:title" content="FortuneX | Professional Growth & Digital Skill Development">
+    <meta property="og:description" content="Join FortuneX, the ecosystem for personal and professional growth. Access educational resources, grow with our development system, and learn high-demand skills. Start your path to career success.">
+    <meta property="og:image" content="http://fortunex.com.ng/assets/social-preview-image.jpg">
+    
+    <!-- Twitter Card Tags -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="http://fortunex.com.ng/index.html">
+    <meta property="twitter:title" content="FortuneX | Professional Growth & Digital Skill Development">
+    <meta property="twitter:description" content="Join FortuneX, the ecosystem for personal and professional growth. Access educational resources, grow with our development system, and learn high-demand skills. Start your path to career success.">
+    <meta property="twitter:image" content="http://fortunex.com.ng/assets/social-preview-image.jpg">
+
+    <!-- Favicon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+    <link rel="shortcut icon" href="/assets/favicon/favicon.ico">
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- AOS (Animate on Scroll) CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Internal CSS -->
+    <style>
+        :root {
+            --primary-color: #F2EA99; /* Light Gold */
+            --bg-color: #470001;      /* Deep Red */
+            --secondary-btn-bg: #2a0000;
+            --text-color-light: #ffffff;
+            --card-bg-color: #5D0001;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color-light);
+            overflow-x: hidden;
+        }
+
+        section {
+            padding: 120px 0;
+            position: relative;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-heading h2 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .section-heading h2 span {
+            color: var(--primary-color);
+        }
+
+        .section-heading p {
+            max-width: 600px;
+            margin: 1rem auto 0;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* --- Section Divider --- */
+        .section-divider::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(242, 234, 153, 0.2);
+            z-index: 3;
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            transition: background-color 0.3s ease-in-out, border-bottom 0.3s ease-in-out;
+            padding: 1rem 0;
+            z-index: 1030;
+        }
+        
+        .navbar-scrolled {
+            background-color: rgba(71, 0, 1, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(242, 234, 153, 0.1);
+        }
+
+        .navbar-brand img {
+            height: 15px;
+        }
+
+        .navbar-nav .nav-link {
+            color: var(--text-color-light);
+            font-weight: 500;
+            margin: 0 1rem;
+            transition: color 0.3s;
+        }
+
+        .navbar-nav .nav-link:hover,
+        .navbar-nav .nav-link.active {
+            color: var(--primary-color);
+        }
+
+        .btn-join-us {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .btn-join-us:hover {
+            background-color: #fff8c5;
+            color: var(--bg-color);
+            transform: translateY(-2px);
+        }
+        
+        .navbar-toggler {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .navbar-toggler-icon {
+           background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        /* --- Hero Section --- */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 100px; /* Space for fixed navbar */
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .hero-content .hero-logo {
+            max-width: 280px;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-content .slogan {
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 1.5rem;
+            font-weight: 500; /* Resetting potential browser h1 styling */
+        }
+
+        .hero-content .description {
+            font-size: 1.25rem;
+            font-weight: 500;
+            line-height: 1.6;
+            max-width: 500px;
+            margin-bottom: 2rem;
+        }
+
+        .cta-buttons .btn {
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            text-transform: none;
+            letter-spacing: 0.5px;
+            font-size: 1rem;
+            margin: 0.5rem;
+            min-width: 180px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-get-started {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            border: none;
+            font-weight: 700;
+        }
+        
+        .btn-get-started:hover {
+            background-color: #fff8c5;
+            color: var(--bg-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-learn-more {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            font-weight: 700;
+        }
+
+        .btn-learn-more:hover {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .hero-image-wrapper {
+            position: absolute;
+            bottom: -1px;
+            z-index: 2;
+        }
+
+        .hero-image-wrapper img {
+            position: relative;
+            z-index: 2;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* --- About Section --- */
+        .about-heading {
+            font-size: 3.2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+        }
+
+        .about-heading span {
+            color: var(--primary-color);
+        }
+
+        .about-text {
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.9;
+            font-size: 1rem;
+        }
+
+        .about-visual-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .about-visual {
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(242, 234, 153, 0.15);
+        }
+
+        /* --- Features Section --- */
+        .feature-card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            height: 100%;
+        }
+        .feature-card-link:hover {
+            color: inherit;
+        }
+
+        .feature-card {
+            background-color: var(--card-bg-color);
+            padding: 2.5rem 2rem;
+            border-radius: 10px;
+            border: 1px solid rgba(242, 234, 153, 0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-color: rgba(242, 234, 153, 0.4);
+        }
+
+        .feature-card .icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        
+        /* --- Packages Section --- */
+        .package-card {
+            background-color: var(--card-bg-color);
+            padding: 3rem;
+            border-radius: 15px;
+            border: 1px solid rgba(242, 234, 153, 0.2);
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .package-card h3 {
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        .package-card .price {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 1rem 0;
+        }
+        
+        .package-card .price sup {
+            font-size: 1.8rem;
+            top: -1em;
+        }
+
+        .package-card .features-list {
+            list-style: none;
+            padding: 0;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .package-card .features-list li {
+            margin-bottom: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .package-card .features-list li i {
+            color: var(--primary-color);
+            margin-right: 0.8rem;
+        }
+
+
+        /* --- FAQs Section --- */
+        #faqs .accordion {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        #faqs .accordion-item {
+            background-color: var(--card-bg-color);
+            border: 1px solid rgba(242, 234, 153, 0.1);
+            margin-bottom: 1rem;
+            border-radius: 5px !important;
+        }
+
+        #faqs .accordion-header .accordion-button {
+            background-color: var(--card-bg-color);
+            color: var(--text-color-light);
+            font-weight: 600;
+            border-radius: 5px !important;
+            box-shadow: none;
+        }
+        
+        #faqs .accordion-header .accordion-button:not(.collapsed) {
+            background-color: #6a0001;
+            color: var(--primary-color);
+        }
+
+        #faqs .accordion-body {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.7;
+        }
+
+        #faqs .accordion-button::after {
+            filter: brightness(0) invert(1);
+        }
+        
+        /* --- Footer --- */
+        footer {
+            background-color: #2a0000;
+            padding: 80px 0 0;
+            font-size: 0.9rem;
+        }
+
+        footer .footer-logo {
+            height: 35px;
+            margin-bottom: 1rem;
+        }
+        
+        footer p {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.8;
+        }
+        
+        footer p a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        footer p a:hover {
+            text-decoration: underline;
+        }
+
+        footer h5 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        footer .footer-links a {
+            display: block;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            margin-bottom: 0.8rem;
+            transition: color 0.3s;
+        }
+        
+        footer .footer-links a:hover {
+            color: var(--primary-color);
+        }
+        
+        footer .disclaimer-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+            padding: 0 1rem;
+            margin-top: 2rem;
+            margin-bottom: -2rem;
+            text-align: center;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(242, 234, 153, 0.1);
+            padding: 1.5rem 0;
+            margin-top: 4rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+
+        /* --- Responsive Design --- */
+
+        /* Mobile View */
+        @media (max-width: 991.98px) {
+            section {
+                padding: 80px 0;
+            }
+
+            .section-heading h2 {
+                font-size: 2.8rem;
+            }
+            
+            #hero {
+              text-align: left;
+              padding-top: 120px;
+              min-height: auto; /* Allow section to grow with content */
+              display: block; /* Stack content and image vertically */
+              padding-bottom: 0;
+              background-image: url(/assets/background-mobile.png);
+              background-size: cover;
+              background-position: center bottom;
+              background-repeat: no-repeat;
+            }
+
+            .hero-content {
+                width: 100%;
+            }
+
+            .hero-content .hero-logo {
+                max-width: 240px;
+            }
+
+            .hero-content .slogan {
+                font-size: 1rem;
+            }
+            
+            .hero-content .description {
+                font-size: 1rem;
+                line-height: 1.5;
+            }
+
+            .navbar-collapse {
+                background-color: rgba(71, 0, 1, 0.7);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                padding: 1rem;
+                text-align: center;
+                border-radius: 5px;
+                margin-top: 0.5rem;
+            }
+            
+            .cta-buttons {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .cta-buttons .btn {
+                width: 100%;
+                margin-left: 0;
+                margin-right: 0;
+                padding: 0.7rem 1.8rem;
+                font-size: 0.85rem;
+            }
+
+            .hero-image-wrapper {
+                position: relative; /* Take image out of absolute positioning */
+                bottom: auto;
+                left: auto;
+                transform: none;
+                width: 100%;
+                margin-top: 3rem; /* Space between content and image */
+            }
+            .hero-image-wrapper img {
+                width: 100%;
+                max-width: 100%;
+                margin-left: 0;
+            }
+
+            /* About Section Mobile */
+            .about-heading {
+                font-size: 2.8rem;
+                text-align: center;
+            }
+            .about-text {
+                text-align: left;
+                font-size: 0.9rem;
+            }
+            .about-visual-wrapper {
+                margin-top: 3rem;
+            }
+            
+            .package-card {
+                padding: 2rem;
+            }
+
+            /* Footer Mobile */
+            footer {
+                text-align: center;
+            }
+            .footer-links, .social-icons {
+                margin-top: 2rem;
+                text-align: center;
+            }
+        }
+
+        /* Desktop View */
+        @media (min-width: 992px) {
+            #hero {
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                padding-top: 100px;
+                background-image: url(/assets/background-desktop.png);
+                background-size: cover;
+                background-position: center center;
+                background-repeat: no-repeat;
+            }
+            .navbar {
+                background-color: transparent;
+            }
+            .hero-content .description {
+                font-size: 1.3rem;
+            }
+            .cta-buttons {
+                display: flex;
+                flex-direction: row;
+            }
+             .cta-buttons .btn {
+                margin-left: 0;
+            }
+            .hero-image-wrapper {
+                position: absolute; /* Re-apply absolute for desktop */
+                width: 45%;
+                max-width: 600px;
+                right: 5%;
+                left: auto;
+                bottom: -1px;
+                transform: none;
+                margin-top: 0; /* Reset mobile margin */
+            }
+            .hero-image-wrapper img {
+                width: 100%; /* Reset mobile image styles */
+                max-width: 100%;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header>
+        <nav class="navbar navbar-expand-lg fixed-top">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">
+                    <img src="/assets/logo.svg" alt="FortuneX Logo">
+                </a>
+
+                <div class="d-flex align-items-center">
+                    <a href="register.html" class="btn btn-join-us d-lg-none me-2">Join US</a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+                
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href="#hero">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#about">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#features">Features</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#packages">Packages</a>
+                        </li>
+                         <li class="nav-item">
+                            <a class="nav-link" href="#faqs">FAQs</a>
+                        </li>
+                    </ul>
+                    <a href="register.html" class="btn btn-join-us ms-lg-3 d-none d-lg-block">Join US</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section id="hero" class="section-divider">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-7">
+                        <div class="hero-content" data-aos="fade-up">
+                            <img src="/assets/logo.svg" alt="FortuneX company logo" class="hero-logo">
+                            <h1 class="slogan">The Future is Yours to Command.</h1>
+                            <p class="description">
+                               We are building the ultimate bridge between your potential, creativity, and professional growth. Empowering you to transform your skills into success and imagination into influence.
+                            </p>
+                            <div class="cta-buttons">
+                                <a href="register.html" class="btn btn-get-started">Get Started</a>
+                                <a href="#about" class="btn btn-learn-more">Learn More</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image-wrapper" data-aos="fade-up" data-aos-delay="200">
+                <img src="/assets/hero-image.png" alt="A professional individual in a golden suit, symbolizing digital success.">
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section-divider">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-6" data-aos="fade-right">
+                        <div class="about-content">
+                            <h2 class="about-heading">WHAT IS <span>FORTUNEX?</span></h2>
+                            <p class="about-text">
+                                At FortuneX, we're building a bridge between your passion, creativity, and professional development. We empower you to turn your potential into success. Here, the digital realm is your platform for growth.
+                                <br><br>
+                                FortuneX is more than a platform; it's a movement of bold minds and creative professionals exploring new avenues for opportunity. Our mission is simple: to equip you with the skills, tools, and platforms to build your own digital portfolio. Gain recognition for your ideas and contributions.
+                                <br><br>
+                                This is your all-access pass to opportunities for career growth and skill development. The world is evolving—it’s time you evolve with it. Welcome to FortuneX.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
+                        <div class="about-visual-wrapper">
+                            <img src="/assets/about-image.jpg" alt="A promotional flag with the FortuneX logo." class="about-visual img-fluid" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="section-divider">
+            <div class="container">
+                <div class="section-heading" data-aos="fade-up">
+                    <h2>Our Key <span>Features</span></h2>
+                    <p>Discover the core components of the FortuneX ecosystem, designed to empower your journey to professional excellence and digital expertise.</p>
+                </div>
+                <div class="row gy-4">
+                    <div class="col-lg-4 col-md-6" data-aos="fade-up">
+                        <a href="#" class="feature-card-link dynamic-wa-link">
+                            <div class="feature-card">
+                                <i class="fas fa-rocket icon"></i>
+                                <h3>Digital Entrepreneurship</h3>
+                                <p>Master the art of next-generation skills and build your own digital ventures with our comprehensive guides.</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                        <a href="#" class="feature-card-link dynamic-wa-link">
+                            <div class="feature-card">
+                                <i class="fas fa-gem icon"></i>
+                                <h3>Digital Resources</h3>
+                                <p>Access exclusive templates, educational materials, and creative tools to build a diverse professional portfolio.</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                        <a href="#" class="feature-card-link dynamic-wa-link">
+                            <div class="feature-card">
+                                <i class="fas fa-users icon"></i>
+                                <h3>Community Engagement</h3>
+                                <p>Engage with a vibrant community. Participate in discussions, network with peers, and grow your connections.</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                        <a href="#" class="feature-card-link dynamic-wa-link">
+                             <div class="feature-card">
+                                <i class="fas fa-globe icon"></i>
+                                <h3>Global Brand Connection</h3>
+                                <p>Connect with a network of global brands and partners, unlocking exclusive opportunities for collaboration.</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                        <a href="#" class="feature-card-link dynamic-wa-link">
+                             <div class="feature-card">
+                                <i class="fas fa-microchip icon"></i>
+                                <h3>Next-Gen Platforms</h3>
+                                <p>Leverage our cutting-edge tools and platforms designed to accelerate your journey to digital skill mastery.</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
+                        <a href="#" class="feature-card-link dynamic-wa-link">
+                             <div class="feature-card">
+                                <i class="fas fa-chess-king icon"></i>
+                                <h3>Build Your Legacy</h3>
+                                <p>At FortuneX, we don't just build systems; we build careers. Every feature is designed for your professional growth.</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Packages Section -->
+        <section id="packages" class="section-divider">
+            <div class="container">
+                <div class="section-heading" data-aos="fade-up">
+                    <h2>Your All-Access Pass to <span>Avenues for Growth</span></h2>
+                    <p>Start your journey with our all-inclusive package, designed to provide everything you need to thrive in the FortuneX ecosystem.</p>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-lg-5 col-md-8" data-aos="fade-up" data-aos-delay="100">
+                        <div class="package-card">
+                            <h3>Starter Pack</h3>
+                            <div class="price"><sup>₦</sup>14,000</div>
+                            <p>One-time access fee for full educational content.</p>
+                            <ul class="features-list">
+                                <li><i class="fas fa-check-circle"></i> Access to Community Forums</li>
+                                <li><i class="fas fa-check-circle"></i> Entry into FortuneX Partner Network</li>
+                                <li><i class="fas fa-check-circle"></i> Access to All Digital Skill Courses</li>
+                                <li><i class="fas fa-check-circle"></i> Exclusive Industry Reports</li>
+                                <li><i class="fas fa-check-circle"></i> Access to Career Mentorship</li>
+                            </ul>
+                            <a href="register.html" class="btn btn-join-us w-100 py-3">Join The Movement</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQs Section -->
+        <section id="faqs" class="section-divider">
+            <div class="container">
+                <div class="section-heading" data-aos="fade-up">
+                    <h2>Frequently Asked <span>Questions</span></h2>
+                    <p>Have questions? We've got answers. Here are some of the most common inquiries we receive about FortuneX.</p>
+                </div>
+
+                <div class="accordion" id="faqAccordion" data-aos="fade-up">
+                    <!-- FAQ 1 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                How does the FortuneX platform work?
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                FortuneX is a professional development ecosystem. You join to access educational content, connect with peers, and utilize digital tools. Our system encourages active participation in learning and networking activities to help you grow your digital presence.
+                            </div>
+                        </div>
+                    </div>
+                    <!-- FAQ 2 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                What kind of skills can I master on FortuneX?
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                We offer curated programs focused on high-demand, next-generation skills in areas like digital entrepreneurship, asset management, creative marketing, and Web3 technologies. Our mission is to equip you with the practical knowledge for the evolving digital world.
+                            </div>
+                        </div>
+                    </div>
+                    <!-- FAQ 3 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                Do I need any experience to join FortuneX?
+                            </button>
+                        </h2>
+                        <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Absolutely not! FortuneX is a movement for everyone, from bold beginners to seasoned creative professionals. We provide the tools, education, and community support necessary to help you succeed and build your digital ventures, regardless of your prior experience.
+                            </div>
+                        </div>
+                    </div>
+                     <!-- FAQ 4 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingFour">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                Is FortuneX available globally?
+                            </button>
+                        </h2>
+                        <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes, FortuneX is a globally connected ecosystem. Our platform is designed to be accessible to bold minds and creative professionals from all over the world, empowering a diverse community to command their future together.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-4">
+                    <img src="/assets/logo.svg" alt="FortuneX Logo" class="footer-logo" loading="lazy">
+                    <p>FortuneX provides access to opportunities for professional growth, skill development, and digital engagement. The Future is Yours to Command.</p>
+                </div>
+                <div class="col-lg-2 offset-lg-2">
+                    <h5>Quick Links</h5>
+                    <div class="footer-links">
+                        <a href="#hero">Home</a>
+                        <a href="#about">About</a>
+                        <a href="#features">Features</a>
+                        <a href="#faqs">FAQs</a>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <h5>Support</h5>
+                    <p>
+                        If you need more explanation on FortuneX, or you have any issue with making a payment, 
+                        <a href="#" class="dynamic-wa-link">click here to contact our Support Team</a>.
+                    </p>
+                </div>
+            </div>
+            <div class="disclaimer-text">
+                <p class="mb-0">Disclaimer: Success depends on individual effort, participation, and application of skills. The platform provides tools and educational opportunities but does not guarantee specific employment or financial outcomes.</p>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2025 FortuneX. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+    
+
+    <!-- jQuery 3.7.1 -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    
+    <!-- Bootstrap 5.3.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- AOS (Animate on Scroll) JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <!-- Internal JS -->
+    <script src="firebase-init.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 120, // trigger animations a bit sooner
+        });
+        
+        // Navbar scroll effect
+        document.addEventListener('DOMContentLoaded', () => {
+            const navbar = document.querySelector('.navbar');
+            const scrollThreshold = 1; // Pixels to scroll before effect is applied
+
+            const handleScroll = () => {
+                if (window.scrollY > scrollThreshold) {
+                    navbar.classList.add('navbar-scrolled');
+                } else {
+                    navbar.classList.remove('navbar-scrolled');
+                }
+            };
+
+            window.addEventListener('scroll', handleScroll);
+            handleScroll();
+        });
+    </script>
+    
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "FortuneX",
+      "url": "http://fortunex.com.ng/",
+      "logo": "http://fortunex.com.ng/assets/logo.svg",
+      "description": "FortuneX is an ecosystem designed for professional and personal growth, merging technology and education on one seamless platform."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [{
+        "@type": "Question",
+        "name": "How does the 'Skill Development' feature work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Our platform tracks your learning progress, allowing you to master new skills within the FortuneX app that can be applied to real-world career scenarios."
+        }
+      },{
+        "@type": "Question",
+        "name": "What skills can I learn through FortuneX?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "We provide premium courses in high-demand fields like digital marketing, e-commerce, and business literacy to provide you with practical, valuable knowledge."
+        }
+      }]
+    }
+    </script>
+</body>
+</html>
