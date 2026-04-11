@@ -292,6 +292,31 @@ export function paymentConfirmationEmailHtml(fullName: string, userKey: string):
       </tr>
     </table>
 
+    ${divider()}
+
+    <!-- WhatsApp VIP Group -->
+    <table width="100%" cellpadding="0" cellspacing="0" border="0"
+      style="border-radius:12px;overflow:hidden;border:1px solid #1a4d2e;margin:20px 0;background:linear-gradient(135deg,#0a2e18,#0d3b20);">
+      <tr>
+        <td style="padding:28px 24px;text-align:center;">
+          <p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:3px;color:#4ade80;text-transform:uppercase;">Exclusive Member Benefit</p>
+          <p style="margin:0 0 12px;font-size:20px;font-weight:900;color:#FFFFFF;">Join Our VIP WhatsApp Group</p>
+          <p style="margin:0 0 20px;font-size:13px;color:#a7f3c0;line-height:1.6;">Get insider tips, early task alerts, earnings updates, and direct support from the Glamour team — exclusively for paid members like you.</p>
+          <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+            <tr>
+              <td style="border-radius:100px;background:linear-gradient(135deg,#25D366,#128C7E);box-shadow:0 8px 24px rgba(37,211,102,0.4);">
+                <a href="https://chat.whatsapp.com/EMkDJlMyBuVAvOgnU37AGN"
+                   style="display:inline-block;padding:14px 32px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;letter-spacing:0.5px;">
+                  📲 &nbsp;Join VIP Group Now
+                </a>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:16px 0 0;font-size:11px;color:#4ade80;opacity:0.7;">Tap the button above or visit: chat.whatsapp.com/EMkDJlMyBuVAvOgnU37AGN</p>
+        </td>
+      </tr>
+    </table>
+
     ${bodyText(`Welcome to the Glamour family — we can't wait to see you thrive.`)}
     <p style="margin:24px 0 0;font-size:14px;font-weight:700;color:${GOLD};">The Glamour Team</p>
   `;
