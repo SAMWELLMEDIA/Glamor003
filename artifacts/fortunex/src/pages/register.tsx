@@ -236,16 +236,66 @@ export default function Register() {
     return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
     setLoading(true);
-    setTimeout(() => { setLoading(false); setStep("payment"); }, 900);
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}api/users/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: form.fullName,
+          email: form.email,
+          phone: form.phone,
+          country: country.name,
+          countryCode: country.code,
+          currency: country.currency,
+          amount: country.amount,
+          package: "Standard",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrors({ submit: data.error || "Registration failed. Please try again." });
+        setLoading(false);
+        return;
+      }
+      setLoading(false);
+      setStep("payment");
+    } catch {
+      setErrors({ submit: "Network error. Please check your connection and try again." });
+      setLoading(false);
+    }
   };
 
   const handlePay = () => {
-    setLoading(true);
-    setTimeout(() => { setLoading(false); setStep("success"); }, 1800);
+    const flwKey = (import.meta.env.VITE_FLUTTERWAVE_PUBLIC_KEY as string) || "";
+    if (!flwKey || typeof (window as any).FlutterwaveCheckout === "undefined") {
+      window.open("https://flutterwave.com", "_blank");
+      return;
+    }
+    (window as any).FlutterwaveCheckout({
+      public_key: flwKey,
+      tx_ref: `FX-${Date.now()}`,
+      amount: country.amount,
+      currency: country.currency,
+      payment_options: "card,mobilemoney,ussd,banktransfer",
+      customer: {
+        email: form.email,
+        phone_number: form.phone,
+        name: form.fullName,
+      },
+      customizations: {
+        title: "FortuneX / Glamour",
+        description: `One-time registration fee — ${country.name}`,
+        logo: "https://glamourplatform.ng/logo.png",
+      },
+      callback: (_response: any) => {
+        setStep("success");
+      },
+      onclose: () => {},
+    });
   };
 
   const inputCls = (k: keyof typeof errors) =>
