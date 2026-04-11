@@ -1,0 +1,76 @@
+Build a modern, high-converting affiliate marketing landing page for a platform called “Glamour”. The website must be fully optimized for Google Ads traffic and SEO ranking.
+
+The goal is to capture users searching questions like “Is Glamour legit?”, “Glamour review Nigeria”, and “How to register on Glamour”, then convert them into registrations through my affiliate link.
+
+Design a clean, professional, mobile-friendly UI with fast loading speed and strong trust elements.
+
+STRUCTURE:
+
+1. Hero Section:
+
+* Title: “Is Glamour Legit in Nigeria? Full Review (2026)”
+* Short intro explaining what Glamour is
+* Call-to-action button: “Start Registration” (this will hold my affiliate link)
+
+2. Explanation Section:
+
+* What Glamour is
+* How it works
+* Who it is for
+
+3. Trust Section:
+
+* Answer clearly:
+  • Is Glamour legit or scam?
+  • Is it safe?
+  • Pros and cons
+* Use neutral, informative tone (not overhyped)
+
+4. Earnings Section:
+
+* How users make money
+* Payment system
+* Withdrawal process
+
+5. Step-by-Step Guide:
+
+* How to register on Glamour
+* Simple numbered steps
+* CTA button after steps
+
+6. FAQ Section (VERY IMPORTANT FOR SEO):
+   Include multiple question-based headings such as:
+
+* Is Glamour legit in Nigeria?
+* How does Glamour work?
+* Can I withdraw money from Glamour?
+* Is Glamour real or fake?
+* How to register on Glamour?
+
+Each question should be in H2 or H3 tags with clear answers.
+
+SEO REQUIREMENTS:
+
+* Use keywords naturally: “Glamour review”, “Is Glamour legit”, “Glamour Nigeria”
+* Add meta title and meta description
+* Optimize headings (H1, H2, H3 properly structured)
+* Add “2026” in title for freshness
+* Fast loading and responsive design
+
+GOOGLE ADS OPTIMIZATION:
+
+* Page must be trustworthy and not misleading
+* No exaggerated income claims
+* Clear content explaining the platform
+* Strong call-to-action buttons placed strategically
+* Designed to convert paid traffic
+
+EXTRA FEATURES:
+
+* Sticky “Register Now” button
+* Smooth scrolling
+* Clean fonts and spacing
+* Sections separated clearly
+
+OUTPUT:
+Provide full HTML, CSS, and minimal JavaScript in one file, ready to deploy.
