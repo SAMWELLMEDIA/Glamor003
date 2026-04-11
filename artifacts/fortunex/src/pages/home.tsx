@@ -268,12 +268,6 @@ export default function Home() {
                 Start Registration
                 <ArrowRight size={15} />
               </Link>
-              <button
-                onClick={() => scrollTo("trust")}
-                className="btn-outline-gold inline-flex items-center gap-2 px-7 py-3.5 text-sm"
-              >
-                Is it Legit?
-              </button>
             </motion.div>
 
             {/* Trust badges */}
@@ -513,34 +507,6 @@ export default function Home() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.15}>
-              <div
-                className="rounded-2xl p-6 border h-full"
-                style={{
-                  borderColor: "rgba(239,68,68,0.2)",
-                  background: "rgba(239,68,68,0.03)",
-                }}
-              >
-                <h3 className="font-bold text-white text-base mb-5 flex items-center gap-2">
-                  <AlertTriangle size={16} style={{ color: "#f87171" }} />
-                  Cons
-                </h3>
-                <ul className="space-y-3">
-                  {[
-                    "Registration fee required upfront (₦14,000)",
-                    "Earnings are not guaranteed — effort-dependent",
-                    "Requires consistent time and engagement",
-                    "Newer platform — still growing its user base",
-                    "Not available on all app stores yet",
-                  ].map((item, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-sm text-white/65">
-                      <XCircle size={13} style={{ color: "#f87171", flexShrink: 0, marginTop: 2 }} />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
           </div>
         </div>
       </section>
