@@ -183,8 +183,8 @@ export default function Home() {
 
   const navLinks = [
     { label: "About", id: "about" },
-    { label: "Is It Legit?", id: "is-glamour-legit" },
-    { label: "How It Works", id: "features" },
+    { label: "Features", id: "features" },
+    { label: "Pricing", id: "pricing" },
     { label: "How to Register", id: "how-to-register" },
     { label: "FAQ", id: "faq" },
   ];
@@ -234,14 +234,14 @@ export default function Home() {
               href="/register"
               className="btn-gold px-5 py-2 text-[13px]"
             >
-              Start Registration
+              Get Started
             </Link>
           </div>
 
           {/* Mobile */}
           <div className="lg:hidden flex items-center gap-3">
             <Link href="/register" className="btn-gold px-4 py-1.5 text-xs">
-              Register
+              Join Now
             </Link>
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -315,7 +315,7 @@ export default function Home() {
               transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="text-[2.6rem] sm:text-5xl md:text-[3.4rem] font-black leading-[1.06] tracking-tight mb-6"
             >
-              Is Glamour Legit?{" "}
+              Turn Your{" "}
               <span
                 className="font-display block not-italic"
                 style={{
@@ -324,9 +324,9 @@ export default function Home() {
                   lineHeight: 1.1,
                 }}
               >
-                Yes — and Here's
+                Daily Life
               </span>
-              How to Earn in Nigeria.
+              Into Global Income.
             </motion.h1>
 
             <motion.p
@@ -335,8 +335,8 @@ export default function Home() {
               transition={{ duration: 0.65, delay: 0.35 }}
               className="text-white/55 text-base leading-relaxed max-w-md mb-9"
             >
-              Glamour is a verified digital platform connecting Nigerian and African talent to European income — through remote work,
-              content creation, fitness tracking, and language exchange. One registration, six
+              Glamour connects African talent to European opportunity — through remote work,
+              content creation, fitness tracking, and language exchange. One platform, six
               income streams, zero monthly fees.
             </motion.p>
 
@@ -350,7 +350,7 @@ export default function Home() {
                 href="/register"
                 className="btn-gold inline-flex items-center gap-2 px-7 py-3.5 text-sm"
               >
-                Start Registration
+                Start Earning Today
                 <ArrowRight size={15} />
               </Link>
               <button
@@ -449,9 +449,9 @@ export default function Home() {
 
           {/* Left — text */}
           <Reveal>
-            <span className="section-chip mb-6">What is Glamour?</span>
+            <span className="section-chip mb-6">Who We Are</span>
             <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-6">
-              What is Glamour Nigeria? <br />
+              A New Way to Earn, <br />
               <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>
                 Built for Africa.
               </span>
@@ -476,7 +476,7 @@ export default function Home() {
 
             <div className="mt-8">
               <Link href="/register" className="btn-gold inline-flex items-center gap-2 px-6 py-3 text-sm">
-                Start Registration <ArrowRight size={14} />
+                Join the Movement <ArrowRight size={14} />
               </Link>
             </div>
           </Reveal>
@@ -531,100 +531,18 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ───────────── IS GLAMOUR LEGIT ───────────── */}
-      <section id="is-glamour-legit" className="py-28 border-t border-white/[0.06]">
-        <div className="max-w-6xl mx-auto px-6">
-          <Reveal className="text-center mb-14">
-            <span className="section-chip mb-6">Glamour Review Nigeria 2026</span>
-            <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-4">
-              Is Glamour Legit or a Scam?{" "}
-              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Our Honest Review.</span>
-            </h2>
-            <p className="text-white/45 text-[15px] max-w-2xl mx-auto leading-relaxed">
-              One of the most searched questions online is: <strong className="text-white/70">"Is Glamour legit in Nigeria?"</strong> — here is a transparent, unbiased answer.
-            </p>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
-            {[
-              {
-                title: "Verified European Partnership",
-                body: "Glamour is backed by European media and business partners who pay African talent in Euros for real, verifiable tasks. It is not a Ponzi scheme or pyramid structure.",
-                verdict: "Legitimate",
-                color: "#22c55e",
-              },
-              {
-                title: "Transparent Fee Structure",
-                body: "There is a single one-time ₦14,000 registration fee — no monthly charges, no renewal, no hidden costs. The fee grants lifetime access to all six income streams.",
-                verdict: "Transparent",
-                color: GOLD,
-              },
-              {
-                title: "Real Withdrawals to Bank",
-                body: "Earnings are converted from Euros at the current exchange rate and paid directly to your registered Nigerian bank account. No tokens, no vouchers — real naira.",
-                verdict: "Withdrawable",
-                color: "#60a5fa",
-              },
-            ].map((card, i) => (
-              <Reveal key={i} delay={i * 0.1}>
-                <div
-                  className="rounded-2xl p-7 border h-full"
-                  style={{
-                    background: "rgba(255,255,255,0.025)",
-                    borderColor: "rgba(255,255,255,0.07)",
-                  }}
-                >
-                  <span
-                    className="inline-block text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-5"
-                    style={{ background: `${card.color}20`, color: card.color, border: `1px solid ${card.color}40` }}
-                  >
-                    {card.verdict}
-                  </span>
-                  <h3 className="text-base font-bold text-white mb-3">{card.title}</h3>
-                  <p className="text-sm text-white/50 leading-relaxed">{card.body}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal>
-            <div
-              className="rounded-2xl p-8 md:p-10 border"
-              style={{
-                background: "linear-gradient(135deg, rgba(201,162,39,0.06) 0%, rgba(255,255,255,0.02) 100%)",
-                borderColor: "rgba(201,162,39,0.2)",
-              }}
-            >
-              <h3 className="text-xl font-bold text-white mb-4">
-                Our Verdict: Glamour is Legitimate
-              </h3>
-              <p className="text-white/55 text-[15px] leading-relaxed mb-6">
-                Based on our 2026 Glamour review Nigeria assessment, the platform operates as a genuine digital gig and engagement ecosystem.
-                Glamour is not a scam — it does not promise overnight riches or guaranteed returns. What it offers is a structured set of income-generating tasks
-                (remote work, content posting, fitness tracking, language teaching, and virtual calls) that reward real effort with real Euro-denominated earnings.
-                If you put in the time, you earn. If you expect passive income with zero effort, this is not for you.
-              </p>
-              <Link href="/register" className="btn-gold inline-flex items-center gap-2 px-7 py-3.5 text-sm">
-                Start Registration — ₦14,000 One-Time
-                <ArrowRight size={15} />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
       {/* ───────────── FEATURES ───────────── */}
       <section id="features" className="py-28 border-t border-white/[0.06]">
         <div className="max-w-6xl mx-auto px-6">
 
           <Reveal className="mb-16 max-w-2xl">
-            <span className="section-chip mb-6">How Does Glamour Work?</span>
+            <span className="section-chip mb-6">The Ecosystem</span>
             <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-4">
               Six Ways to Earn —{" "}
               <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>All on One Platform.</span>
             </h2>
             <p className="text-white/45 text-[15px] leading-relaxed">
-              Glamour works by connecting you to six income streams designed to fit naturally into your daily routine. Pick one or use all six — your earnings compound.
+              Each stream is designed to fit naturally into your daily routine. Pick one or use all six — your earnings compound.
             </p>
           </Reveal>
 
@@ -738,7 +656,7 @@ export default function Home() {
                     className="btn-gold block w-full text-center py-4 text-[15px] font-bold"
                     style={{ borderRadius: "14px" }}
                   >
-                    Start Registration
+                    Get Premium Access
                   </Link>
 
                   <p className="text-center text-white/25 text-[11px] mt-5">
@@ -808,7 +726,7 @@ export default function Home() {
                 className="btn-gold inline-flex items-center gap-2 px-8 py-4 text-base font-bold"
                 style={{ borderRadius: "14px" }}
               >
-                Start Registration — Get Started Today
+                Register Now — Get Started Today
                 <ArrowRight size={16} />
               </Link>
               <p className="text-white/25 text-xs mt-4">One-time ₦14,000 · No monthly fees · Instant activation</p>
@@ -906,7 +824,7 @@ export default function Home() {
                   href="/register"
                   className="btn-gold inline-flex items-center gap-2 px-9 py-4 text-base"
                 >
-                  Start Registration — ₦14,000
+                  Get Started — ₦14,000
                   <ArrowRight size={16} />
                 </Link>
                 <p className="text-white/25 text-xs mt-5">Secure · One-time fee · Instant access</p>
@@ -942,9 +860,8 @@ export default function Home() {
               <ul className="space-y-3.5">
                 {[
                   { label: "About", id: "about" },
-                  { label: "Is Glamour Legit?", id: "is-glamour-legit" },
-                  { label: "How It Works", id: "features" },
-                  { label: "How to Register", id: "how-to-register" },
+                  { label: "Features", id: "features" },
+                  { label: "Pricing", id: "pricing" },
                   { label: "FAQ", id: "faq" },
                 ].map((l) => (
                   <li key={l.id}>
@@ -966,7 +883,7 @@ export default function Home() {
                 One-time ₦14,000 · Lifetime access · Start today.
               </p>
               <Link href="/register" className="btn-gold inline-block px-5 py-2.5 text-sm">
-                Start Registration
+                Register Now
               </Link>
             </div>
           </div>
@@ -999,7 +916,7 @@ export default function Home() {
             boxShadow: "0 8px 40px rgba(201,162,39,0.45), 0 2px 8px rgba(0,0,0,0.6)",
           }}
         >
-          Start Registration — ₦14,000 One-Time
+          Register Now — ₦14,000 One-Time
           <ArrowRight size={15} />
         </Link>
       </motion.div>
