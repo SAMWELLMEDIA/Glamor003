@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { User } from "../models/user.js";
+import { db, usersTable } from "@workspace/db";
+import { eq, ilike, or, and, type SQL } from "drizzle-orm";
 import {
   sendBulkEmail,
   sendPaymentConfirmationEmail,
@@ -26,21 +27,34 @@ router.use(adminAuth);
 router.get("/users", async (req, res) => {
   try {
     const { status, country, search } = req.query;
-    const filter: Record<string, any> = {};
-    if (status && (status === "Pending" || status === "Paid")) filter.paymentStatus = status;
-    if (country) filter.country = new RegExp(country as string, "i");
-    if (search) {
-      filter.$or = [
-        { fullName: new RegExp(search as string, "i") },
-        { email: new RegExp(search as string, "i") },
-        { phone: new RegExp(search as string, "i") },
-      ];
+
+    const conditions: SQL[] = [];
+    if (status === "Pending" || status === "Paid") {
+      conditions.push(eq(usersTable.paymentStatus, status));
     }
-    const users = await User.find(filter).sort({ createdAt: -1 }).select("-__v");
-    const total = await User.countDocuments();
-    const paid = await User.countDocuments({ paymentStatus: "Paid" });
-    const pending = await User.countDocuments({ paymentStatus: "Pending" });
-    return res.json({ users, stats: { total, paid, pending } });
+    if (country) {
+      conditions.push(ilike(usersTable.country, `%${country}%`));
+    }
+    if (search) {
+      conditions.push(
+        or(
+          ilike(usersTable.fullName, `%${search}%`),
+          ilike(usersTable.email, `%${search}%`),
+          ilike(usersTable.phone, `%${search}%`)
+        ) as SQL
+      );
+    }
+
+    const users = conditions.length > 0
+      ? await db.select().from(usersTable).where(and(...conditions)).orderBy(usersTable.createdAt)
+      : await db.select().from(usersTable).orderBy(usersTable.createdAt);
+
+    const allUsers = await db.select({ paymentStatus: usersTable.paymentStatus }).from(usersTable);
+    const total = allUsers.length;
+    const paid = allUsers.filter((u) => u.paymentStatus === "Paid").length;
+    const pending = allUsers.filter((u) => u.paymentStatus === "Pending").length;
+
+    return res.json({ users: users.reverse(), stats: { total, paid, pending } });
   } catch (err) {
     logger.error({ err }, "Admin get users error");
     return res.status(500).json({ error: "Server error" });
@@ -49,18 +63,19 @@ router.get("/users", async (req, res) => {
 
 router.get("/users/countries", async (_req, res) => {
   try {
-    const countries = await User.distinct("country");
+    const rows = await db.select({ country: usersTable.country }).from(usersTable);
+    const countries = [...new Set(rows.map((r) => r.country))].sort();
     return res.json({ countries });
-  } catch (err) {
+  } catch {
     return res.status(500).json({ error: "Server error" });
   }
 });
 
 router.delete("/users/:id", async (req, res) => {
   try {
-    await User.findByIdAndDelete(req.params.id);
+    await db.delete(usersTable).where(eq(usersTable.id, req.params.id));
     return res.json({ success: true });
-  } catch (err) {
+  } catch {
     return res.status(500).json({ error: "Server error" });
   }
 });
@@ -71,22 +86,29 @@ router.patch("/users/:id/status", async (req, res) => {
     if (!["Pending", "Paid"].includes(paymentStatus)) {
       return res.status(400).json({ error: "Invalid status" });
     }
-    const update: any = { paymentStatus };
-    let newUserKey: string | null = null;
-    if (paymentStatus === "Paid") {
-      const existing = await User.findById(req.params.id);
-      if (existing && !existing.userKey) {
-        const crypto = await import("crypto");
-        const timestamp = Date.now().toString(36).toUpperCase();
-        const random = crypto.randomBytes(4).toString("hex").toUpperCase();
-        newUserKey = `FX-${timestamp}-${random}`;
-        update.userKey = newUserKey;
-      } else if (existing?.userKey) {
-        newUserKey = existing.userKey;
-      }
+
+    const [existing] = await db.select().from(usersTable).where(eq(usersTable.id, req.params.id)).limit(1);
+    if (!existing) return res.status(404).json({ error: "User not found" });
+
+    let newUserKey = existing.userKey;
+    if (paymentStatus === "Paid" && !newUserKey) {
+      const crypto = await import("crypto");
+      const timestamp = Date.now().toString(36).toUpperCase();
+      const random = crypto.randomBytes(4).toString("hex").toUpperCase();
+      newUserKey = `FX-${timestamp}-${random}`;
     }
-    const user = await User.findByIdAndUpdate(req.params.id, update, { new: true });
-    if (paymentStatus === "Paid" && user && newUserKey) {
+
+    const [user] = await db
+      .update(usersTable)
+      .set({
+        paymentStatus,
+        userKey: newUserKey,
+        updatedAt: new Date(),
+      })
+      .where(eq(usersTable.id, req.params.id))
+      .returning();
+
+    if (paymentStatus === "Paid" && newUserKey) {
       sendPaymentConfirmationEmail({
         fullName: user.fullName,
         email: user.email,
@@ -96,8 +118,10 @@ router.patch("/users/:id/status", async (req, res) => {
         userKey: newUserKey,
       }).catch((err) => logger.error({ err }, "Confirmation email error"));
     }
+
     return res.json({ success: true, user });
   } catch (err) {
+    logger.error({ err }, "Status update error");
     return res.status(500).json({ error: "Server error" });
   }
 });
@@ -108,11 +132,11 @@ router.post("/email/send", async (req, res) => {
 
     let users: { fullName: string; email: string }[] = [];
     if (target === "all") {
-      users = await User.find().select("fullName email");
+      users = await db.select({ fullName: usersTable.fullName, email: usersTable.email }).from(usersTable);
     } else if (target === "pending") {
-      users = await User.find({ paymentStatus: "Pending" }).select("fullName email");
+      users = await db.select({ fullName: usersTable.fullName, email: usersTable.email }).from(usersTable).where(eq(usersTable.paymentStatus, "Pending"));
     } else if (target === "paid") {
-      users = await User.find({ paymentStatus: "Paid" }).select("fullName email");
+      users = await db.select({ fullName: usersTable.fullName, email: usersTable.email }).from(usersTable).where(eq(usersTable.paymentStatus, "Paid"));
     } else {
       return res.status(400).json({ error: "Invalid target. Use: all, pending, paid" });
     }
@@ -130,7 +154,6 @@ router.post("/email/send", async (req, res) => {
           else if (template === "motivation") emailHtml = motivationEmailHtml(u.fullName);
         }
         if (!emailHtml) return { email: u.email, status: "skipped" };
-
         const result = await sendBulkEmail([u.email], subject || "Message from FortuneX", emailHtml);
         return { email: u.email, status: result.sent > 0 ? "sent" : "failed" };
       })
@@ -138,7 +161,6 @@ router.post("/email/send", async (req, res) => {
 
     const sent = results.filter((r) => r.status === "sent").length;
     const failed = results.filter((r) => r.status === "failed").length;
-
     return res.json({ sent, failed, total: users.length });
   } catch (err) {
     logger.error({ err }, "Admin email send error");

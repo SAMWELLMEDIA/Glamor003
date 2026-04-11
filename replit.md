@@ -3,6 +3,7 @@
 ## Overview
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+This project is a full-stack affiliate platform (FortuneX / Glamour) with user registration, payment tracking, email automation, and an admin dashboard.
 
 ## Stack
 
@@ -11,10 +12,34 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
 - **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
+- **Database**: PostgreSQL + Drizzle ORM (`affiliate_users` table)
+- **Email**: Resend API
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
+
+## Affiliate Platform Features
+
+### Backend (artifacts/api-server)
+- `POST /api/users/register` — Register user, send welcome email via Resend
+- `GET /api/users/status/:email` — Check payment status
+- `POST /api/webhook/payment` — Generic webhook to mark payment as Paid + send confirmation email
+- `GET /api/admin/users` — List all users (supports ?status=, ?country=, ?search= filters)
+- `GET /api/admin/users/countries` — Distinct country list
+- `PATCH /api/admin/users/:id/status` — Toggle Pending/Paid (auto-generates UserKey + sends email)
+- `DELETE /api/admin/users/:id` — Delete user
+- `POST /api/admin/email/send` — Bulk email campaign (all/pending/paid, templates or custom HTML)
+
+### Frontend (artifacts/fortunex)
+- `/` — Landing page
+- `/register` — Multi-step registration form (details → bank transfer → success)
+- `/admin` — Admin dashboard (login with ADMIN_SECRET)
+
+### Required Environment Secrets
+- `RESEND_API_KEY` — Resend email API key
+- `FROM_EMAIL` — Verified sender email in Resend
+- `ADMIN_EMAIL` — Admin notification recipient
+- `ADMIN_SECRET` — Admin dashboard password
+- `DATABASE_URL` — PostgreSQL connection (auto-provisioned)
 
 ## Key Commands
 

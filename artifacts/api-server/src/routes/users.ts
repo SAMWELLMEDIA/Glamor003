@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { v4 as uuidv4 } from "uuid";
-import { User } from "../models/user.js";
+import { db, usersTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
 import { sendWelcomeEmail, sendAdminNewUserEmail } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
 
@@ -14,23 +14,21 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ error: "Missing required fields" });
     }
 
-    const existing = await User.findOne({ email: email.toLowerCase() });
-    if (existing) {
+    const existing = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
+    if (existing.length > 0) {
       return res.status(409).json({ error: "Email already registered" });
     }
 
-    const user = await User.create({
+    const [user] = await db.insert(usersTable).values({
       fullName,
-      email,
+      email: email.toLowerCase(),
       phone,
       country,
       countryCode: countryCode || "",
       currency: currency || "NGN",
       amount: amount || 14000,
       package: pkg || "Standard",
-      paymentStatus: "Pending",
-      userKey: null,
-    });
+    }).returning();
 
     sendWelcomeEmail({ fullName, email }).catch((err) => logger.error({ err }, "Welcome email error"));
     sendAdminNewUserEmail({ fullName, email, phone, country, amount: user.amount, currency: user.currency }).catch((err) =>
@@ -40,7 +38,7 @@ router.post("/register", async (req, res) => {
     return res.status(201).json({
       success: true,
       message: "Registration successful. Please complete payment to activate your account.",
-      userId: user._id,
+      userId: user.id,
     });
   } catch (err) {
     logger.error({ err }, "Registration error");
@@ -50,7 +48,7 @@ router.post("/register", async (req, res) => {
 
 router.get("/status/:email", async (req, res) => {
   try {
-    const user = await User.findOne({ email: req.params.email.toLowerCase() }).select("-__v");
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.email, req.params.email.toLowerCase())).limit(1);
     if (!user) return res.status(404).json({ error: "User not found" });
     return res.json({ paymentStatus: user.paymentStatus, userKey: user.userKey });
   } catch (err) {
