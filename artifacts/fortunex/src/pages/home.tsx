@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import {
   Briefcase, Eye, Activity, Video, Languages, Globe,
   CheckCircle, Menu, X, ArrowRight, ChevronDown, ChevronUp,
-  Users, DollarSign, MapPin, Zap,
+  DollarSign,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -51,12 +51,6 @@ const features = [
   },
 ];
 
-const stats = [
-  { icon: Users, value: "40,000+", label: "Active Members" },
-  { icon: MapPin, value: "12+", label: "Countries Reached" },
-  { icon: DollarSign, value: "€2M+", label: "Paid Out" },
-  { icon: Zap, value: "6", label: "Income Streams" },
-];
 
 const faqs = [
   {
@@ -270,7 +264,7 @@ export default function Home() {
             >
               <span className="section-chip mb-7">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold inline-block" style={{ background: GOLD }} />
-                Official Affiliate Portal
+                Official Website
               </span>
             </motion.div>
 
@@ -407,20 +401,6 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* ───────────── STATS BAR ───────────── */}
-      <section className="border-y border-white/[0.06]" style={{ background: "rgba(255,255,255,0.02)" }}>
-        <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
-          {stats.map((s, i) => (
-            <Reveal key={i} delay={i * 0.08}>
-              <div className="flex flex-col items-center text-center gap-2">
-                <s.icon size={18} style={{ color: GOLD, opacity: 0.8 }} />
-                <p className="text-2xl font-black text-white tracking-tight">{s.value}</p>
-                <p className="text-[11px] text-white/40 uppercase tracking-widest">{s.label}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
 
       {/* ───────────── ABOUT ───────────── */}
       <section id="about" className="py-28 overflow-hidden">
