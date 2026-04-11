@@ -52,26 +52,62 @@ const features = [
 ];
 
 
+const steps = [
+  {
+    number: "01",
+    title: "Create Your Account",
+    desc: "Click the Register button, fill in your full name, email address, phone number and password. The form takes under two minutes to complete.",
+  },
+  {
+    number: "02",
+    title: "Pay the One-Time Fee",
+    desc: "Complete the ₦14,000 one-time registration fee via Flutterwave — bank transfer, card, or mobile money all accepted. No recurring charges ever.",
+  },
+  {
+    number: "03",
+    title: "Activate Your Profile",
+    desc: "Log in to the Glamour app, complete your profile, choose your preferred income stream and set up your bank details for withdrawals.",
+  },
+  {
+    number: "04",
+    title: "Start Earning",
+    desc: "Begin completing tasks — post on Glam Status, apply for GlamWorks jobs, track fitness, or teach a language. Your earnings accumulate in real time.",
+  },
+  {
+    number: "05",
+    title: "Withdraw Your Earnings",
+    desc: "Request a withdrawal to your registered bank account at any time. Payments are converted from Euros at the current exchange rate.",
+  },
+];
+
 const faqs = [
   {
-    q: "What exactly is Glamour?",
-    a: "Glamour is a digital ecosystem that rewards your everyday activities — from streaming content and posting lifestyle moments, to remote work and language teaching. It connects African talent with global opportunity.",
+    q: "Is Glamour legit in Nigeria?",
+    a: "Yes — Glamour is a legitimate European-backed digital engagement platform operating across Africa. It partners with artists, brands, and European companies to connect African talent with real income opportunities. There is a one-time ₦14,000 registration fee for lifetime premium access. Glamour does not promise guaranteed returns — earnings depend on the tasks you complete.",
   },
   {
-    q: "How do I start earning after I register?",
-    a: "Once your Premium Access is active, you get immediate entry into all six income streams. Complete your profile, pick your preferred activities, and start earning from day one.",
+    q: "How does Glamour work?",
+    a: "Glamour provides six income streams: GlamWorks (remote jobs with European companies), Glam Status (earn per view on your posts), Glam Fitness (track daily activity and earn), GlamFaceTime (earn for virtual calls), Glam Lingua (teach African languages online), and Global Access (gig tasks for all skill levels). You register, pay once, and start completing tasks through the app.",
   },
   {
-    q: "Is the ₦14,000 a monthly subscription?",
-    a: "No. It is a one-time registration fee that grants you lifetime Premium Access to the full Glamour ecosystem. There are no recurring charges.",
+    q: "Is Glamour real or fake?",
+    a: "Glamour is a real platform with a verifiable online presence at glamourplatform.ng. It has active social media channels and thousands of registered users across Africa. Like any legitimate gig platform, your earnings depend on your level of activity and the tasks you complete — it is not a get-rich-quick scheme.",
   },
   {
-    q: "How are payments made to me?",
-    a: "Earnings are converted to Naira and sent directly to your registered bank account. Withdrawals are processed seamlessly within the platform.",
+    q: "Can I withdraw money from Glamour?",
+    a: "Yes. Earnings accumulated on the platform can be withdrawn directly to your registered bank account. Payments are converted from Euros at the prevailing exchange rate and processed through the platform's withdrawal system.",
   },
   {
-    q: "Is Glamour available outside Nigeria?",
-    a: "Yes. Glamour is open to anyone in Africa and beyond. Earnings are converted based on your country's currency rate.",
+    q: "How do I register on Glamour?",
+    a: "Click the 'Get Started' button on this page, fill in your details (name, email, phone, password), then complete the ₦14,000 one-time payment via Flutterwave. Your account is activated instantly after payment. You can then log in via the Glamour app and start earning.",
+  },
+  {
+    q: "Is the ₦14,000 registration fee a monthly charge?",
+    a: "No. The ₦14,000 is a one-time lifetime registration fee. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges of any kind.",
+  },
+  {
+    q: "What is the Glamour review for 2026?",
+    a: "In 2026, Glamour continues to expand its reach across Africa with new features and income streams. The platform remains consistent — a legitimate digital gig and content ecosystem that rewards real activity. As with all online platforms, results vary based on individual effort and task completion.",
   },
 ];
 
@@ -124,6 +160,7 @@ export default function Home() {
   const [navSolid, setNavSolid] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [showStickyBtn, setShowStickyBtn] = useState(false);
 
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
@@ -131,7 +168,10 @@ export default function Home() {
   const imageOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0.3]);
 
   useEffect(() => {
-    const onScroll = () => setNavSolid(window.scrollY > 50);
+    const onScroll = () => {
+      setNavSolid(window.scrollY > 50);
+      setShowStickyBtn(window.scrollY > 500);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -145,6 +185,7 @@ export default function Home() {
     { label: "About", id: "about" },
     { label: "Features", id: "features" },
     { label: "Pricing", id: "pricing" },
+    { label: "How to Register", id: "how-to-register" },
     { label: "FAQ", id: "faq" },
   ];
 
@@ -628,20 +669,89 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ───────────── HOW TO REGISTER ───────────── */}
+      <section id="how-to-register" className="py-28 border-t border-white/[0.06]">
+        <div className="max-w-6xl mx-auto px-6">
+          <Reveal className="text-center mb-16">
+            <span className="section-chip mb-6">Step-by-Step Guide</span>
+            <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-4">
+              How to Register on{" "}
+              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Glamour</span>
+            </h2>
+            <p className="text-white/45 text-[15px] max-w-md mx-auto leading-relaxed">
+              Getting started takes less than five minutes. Follow these steps and your account will be live today.
+            </p>
+          </Reveal>
+
+          <div className="relative max-w-2xl mx-auto">
+            {/* Vertical connecting line */}
+            <div
+              className="absolute left-[27px] top-0 bottom-0 w-px hidden sm:block"
+              style={{ background: "linear-gradient(to bottom, rgba(201,162,39,0.4), transparent)" }}
+            />
+
+            <div className="space-y-6">
+              {steps.map((step, i) => (
+                <Reveal key={i} delay={i * 0.09}>
+                  <div className="flex gap-6 items-start">
+                    {/* Number circle */}
+                    <div
+                      className="w-14 h-14 rounded-full flex-shrink-0 flex items-center justify-center text-base font-black z-10 border"
+                      style={{
+                        background: "linear-gradient(135deg, rgba(201,162,39,0.15), rgba(201,162,39,0.05))",
+                        borderColor: "rgba(201,162,39,0.35)",
+                        color: GOLD,
+                      }}
+                    >
+                      {step.number}
+                    </div>
+
+                    {/* Content */}
+                    <div
+                      className="flex-1 rounded-2xl p-6 border border-white/[0.07]"
+                      style={{ background: "rgba(255,255,255,0.03)" }}
+                    >
+                      <h3 className="text-base font-bold text-white mb-2">{step.title}</h3>
+                      <p className="text-sm text-white/50 leading-relaxed">{step.desc}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+
+            {/* CTA after steps */}
+            <Reveal delay={0.3} className="mt-10 text-center">
+              <Link
+                href="/register"
+                className="btn-gold inline-flex items-center gap-2 px-8 py-4 text-base font-bold"
+                style={{ borderRadius: "14px" }}
+              >
+                Register Now — Get Started Today
+                <ArrowRight size={16} />
+              </Link>
+              <p className="text-white/25 text-xs mt-4">One-time ₦14,000 · No monthly fees · Instant activation</p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
       {/* ───────────── FAQ ───────────── */}
       <section id="faq" className="py-28 border-t border-white/[0.06]">
         <div className="max-w-3xl mx-auto px-6">
           <Reveal className="text-center mb-14">
-            <span className="section-chip mb-6">Common Questions</span>
+            <span className="section-chip mb-6">Frequently Asked Questions</span>
             <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight">
-              Everything You <br />
-              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Need to Know.</span>
+              Glamour Nigeria —{" "}
+              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Your Questions Answered.</span>
             </h2>
+            <p className="text-white/40 text-sm mt-4 max-w-md mx-auto leading-relaxed">
+              Honest, clear answers about how Glamour works, whether it is legitimate, and what to expect.
+            </p>
           </Reveal>
 
           <div className="space-y-2.5">
             {faqs.map((faq, i) => (
-              <Reveal key={i} delay={i * 0.06}>
+              <Reveal key={i} delay={i * 0.05}>
                 <div
                   className="rounded-2xl overflow-hidden border cursor-pointer transition-colors duration-200"
                   style={{
@@ -651,7 +761,7 @@ export default function Home() {
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                 >
                   <div className="flex items-center justify-between px-6 py-5 gap-4">
-                    <span className="text-sm font-semibold text-white leading-snug">{faq.q}</span>
+                    <h3 className="text-sm font-semibold text-white leading-snug text-left">{faq.q}</h3>
                     <span className="flex-shrink-0" style={{ color: openFaq === i ? GOLD : "rgba(255,255,255,0.3)" }}>
                       {openFaq === i ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                     </span>
@@ -663,7 +773,7 @@ export default function Home() {
                       transition={{ duration: 0.25 }}
                     >
                       <div
-                        className="px-6 pb-5 text-sm text-white/50 leading-relaxed border-t"
+                        className="px-6 pb-5 text-sm text-white/55 leading-relaxed border-t"
                         style={{ borderColor: "rgba(201,162,39,0.12)" }}
                       >
                         <div className="pt-4">{faq.a}</div>
@@ -788,6 +898,28 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* ───────────── STICKY REGISTER BUTTON ───────────── */}
+      <motion.div
+        initial={{ y: 100, opacity: 0 }}
+        animate={{ y: showStickyBtn ? 0 : 100, opacity: showStickyBtn ? 1 : 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed bottom-0 left-0 right-0 z-40 flex justify-center pb-5 px-5 pointer-events-none"
+      >
+        <Link
+          href="/register"
+          className="pointer-events-auto inline-flex items-center gap-2 px-8 py-3.5 font-bold text-sm"
+          style={{
+            background: GOLD,
+            color: "#0C0900",
+            borderRadius: "100px",
+            boxShadow: "0 8px 40px rgba(201,162,39,0.45), 0 2px 8px rgba(0,0,0,0.6)",
+          }}
+        >
+          Register Now — ₦14,000 One-Time
+          <ArrowRight size={15} />
+        </Link>
+      </motion.div>
 
     </div>
   );
