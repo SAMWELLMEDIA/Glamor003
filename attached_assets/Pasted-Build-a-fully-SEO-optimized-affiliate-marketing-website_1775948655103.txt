@@ -1,0 +1,77 @@
+Build a fully SEO-optimized affiliate marketing website for a platform called “Glamour”, designed to rank well on Google and support Google Ads traffic.
+
+GOAL:
+The website must be structured so Google can easily crawl, index, and rank it for keywords like “Is Glamour legit”, “Glamour review Nigeria”, and “How to register on Glamour”.
+
+TECH REQUIREMENTS:
+- Clean HTML, CSS, and minimal JavaScript
+- Fast loading speed
+- Fully responsive (mobile-first design)
+
+SEO STRUCTURE:
+1. Add proper meta tags in the <head>:
+   - Title: “Is Glamour Legit in Nigeria? Full Review (2026)”
+   - Meta description with keywords
+
+2. Use correct heading structure:
+   - One <h1> only
+   - Multiple <h2> and <h3> for sections
+
+3. Include keyword-rich sections:
+   - What is Glamour?
+   - How does Glamour work?
+   - Is Glamour legit or scam?
+   - How to register on Glamour
+
+4. Add a strong FAQ section using question-based headings:
+   - Is Glamour legit in Nigeria?
+   - Is Glamour real or fake?
+   - How does Glamour work?
+   - Can I withdraw money from Glamour?
+   - How to register on Glamour?
+
+5. Add internal anchor links for smooth navigation
+
+6. Optimize images with alt text
+
+7. Ensure clean URL structure (no random characters)
+
+CRAWLING & INDEXING:
+- Generate a sitemap.xml file
+- Generate a robots.txt file
+- Ensure all pages are accessible and not blocked
+
+GOOGLE SEARCH OPTIMIZATION:
+- Naturally include keywords like:
+  • Glamour review Nigeria
+  • Is Glamour legit
+  • Glamour registration
+- Place keywords in:
+  • Title
+  • Headings
+  • First paragraph
+
+PERFORMANCE:
+- Optimize for fast load speed
+- Use lightweight styling
+- Avoid heavy scripts
+
+CONVERSION OPTIMIZATION:
+- Add clear CTA buttons: “Start Registration”
+- Place CTA at top, middle, and bottom
+- Add trust-based content (not exaggerated claims)
+
+EXTRA FEATURES:
+- Sticky navigation bar
+- Smooth scrolling
+- Clean, modern UI with good spacing
+- Section separation with cards
+
+OUTPUT:
+Provide complete working code including:
+- index.html
+- styles.css
+- sitemap.xml
+- robots.txt
+
+The final result must be clean, professional, SEO-friendly, and ready to rank on Google.
