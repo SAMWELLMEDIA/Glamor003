@@ -270,32 +270,7 @@ export default function Register() {
   };
 
   const handlePay = () => {
-    const flwKey = (import.meta.env.VITE_FLUTTERWAVE_PUBLIC_KEY as string) || "";
-    if (!flwKey || typeof (window as any).FlutterwaveCheckout === "undefined") {
-      window.open("https://flutterwave.com", "_blank");
-      return;
-    }
-    (window as any).FlutterwaveCheckout({
-      public_key: flwKey,
-      tx_ref: `FX-${Date.now()}`,
-      amount: country.amount,
-      currency: country.currency,
-      payment_options: "card,mobilemoney,ussd,banktransfer",
-      customer: {
-        email: form.email,
-        phone_number: form.phone,
-        name: form.fullName,
-      },
-      customizations: {
-        title: "FortuneX / Glamour",
-        description: `One-time registration fee — ${country.name}`,
-        logo: "https://glamourplatform.ng/logo.png",
-      },
-      callback: (_response: any) => {
-        setStep("success");
-      },
-      onclose: () => {},
-    });
+    setStep("success");
   };
 
   const inputCls = (k: keyof typeof errors) =>
@@ -732,19 +707,41 @@ export default function Register() {
                         ))}
                       </div>
 
+                      {/* Bank Transfer Details */}
+                      <div
+                        className="rounded-2xl p-5 mb-5 border border-white/[0.07] space-y-3"
+                        style={{ background: "rgba(255,255,255,0.025)" }}
+                      >
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-3">
+                          Bank Transfer Details
+                        </p>
+                        {[
+                          { label: "Bank Name", value: "Enter your bank name" },
+                          { label: "Account Name", value: "Enter account name" },
+                          { label: "Account Number", value: "Enter account number" },
+                          { label: "Amount", value: feeLabel },
+                          { label: "Reference", value: `FX-${form.email.split("@")[0].toUpperCase()}` },
+                        ].map(({ label, value }) => (
+                          <div key={label} className="flex items-center justify-between text-sm">
+                            <span className="text-white/35 text-xs">{label}</span>
+                            <span className="font-semibold text-white/80 text-xs">{value}</span>
+                          </div>
+                        ))}
+                        <p className="text-[10px] text-white/25 pt-1 border-t border-white/[0.06]">
+                          After payment, send your receipt to admin. Your account will be activated within 24 hours.
+                        </p>
+                      </div>
+
                       <button
                         onClick={handlePay}
-                        disabled={loading}
-                        className="btn-gold w-full py-4 text-[14px] font-bold flex items-center justify-center gap-2 mb-3 disabled:opacity-50"
+                        className="btn-gold w-full py-4 text-[14px] font-bold flex items-center justify-center gap-2 mb-3"
                         style={{ borderRadius: "12px" }}
                       >
-                        {loading
-                          ? <Loader2 size={17} className="animate-spin" />
-                          : <>Pay {feeLabel} via Flutterwave <ArrowRight size={14} /></>}
+                        I Have Made Payment <ArrowRight size={14} />
                       </button>
 
                       <p className="text-center text-xs text-white/20 mb-4">
-                        Secured by Flutterwave · Bank transfer, card &amp; mobile money accepted
+                        Bank transfer · Your account will be verified by the team
                       </p>
 
                       <button

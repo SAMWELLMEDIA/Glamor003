@@ -1,40 +1,33 @@
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 import { logger } from "./logger.js";
 
-function getTransporter() {
-  const host = process.env["SMTP_HOST"];
-  const port = Number(process.env["SMTP_PORT"] || "587");
-  const user = process.env["SMTP_USER"];
-  const pass = process.env["SMTP_PASS"];
-
-  if (!host || !user || !pass) {
-    logger.warn("SMTP credentials not configured — emails will not be sent");
+function getClient() {
+  const apiKey = process.env["RESEND_API_KEY"];
+  if (!apiKey) {
+    logger.warn("RESEND_API_KEY not set — emails will not be sent");
     return null;
   }
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass },
-  });
+  return new Resend(apiKey);
 }
 
 const ADMIN_EMAIL = process.env["ADMIN_EMAIL"] || "";
-const FROM_NAME = process.env["FROM_NAME"] || "FortuneX / Glamour";
-const FROM_EMAIL = process.env["SMTP_USER"] || "";
+const FROM_NAME = process.env["FROM_NAME"] || "FortuneX";
+const FROM_EMAIL = process.env["FROM_EMAIL"] || "noreply@fortunex.com";
 
 function from() {
-  return `"${FROM_NAME}" <${FROM_EMAIL}>`;
+  return `${FROM_NAME} <${FROM_EMAIL}>`;
 }
 
-/* ─── Send helper ─── */
 async function send(to: string, subject: string, html: string) {
-  const transporter = getTransporter();
-  if (!transporter) return;
+  const client = getClient();
+  if (!client) return;
   try {
-    await transporter.sendMail({ from: from(), to, subject, html });
-    logger.info({ to, subject }, "Email sent");
+    const { error } = await client.emails.send({ from: from(), to, subject, html });
+    if (error) {
+      logger.error({ error, to, subject }, "Resend email error");
+    } else {
+      logger.info({ to, subject }, "Email sent via Resend");
+    }
   } catch (err) {
     logger.error({ err, to, subject }, "Email send failed");
   }
@@ -52,13 +45,14 @@ export function welcomeEmailHtml(fullName: string) {
     <div style="padding:32px 24px;">
       <p style="font-size:16px;">Dear <strong style="color:#C9A227;">${fullName}</strong>,</p>
       <p style="line-height:1.7;">Thank you for registering on <strong>FortuneX / Glamour</strong>! Your registration has been received successfully.</p>
-      <p style="line-height:1.7;">To activate your account and gain access to all 6 income streams, please complete your one-time payment using the Flutterwave payment link provided on the registration page.</p>
+      <p style="line-height:1.7;">To activate your account and gain access to all 6 income streams, please complete your one-time payment using the bank details provided below or on the registration page.</p>
       <div style="background:#1a1200;border-left:4px solid #C9A227;padding:16px;border-radius:0 8px 8px 0;margin:24px 0;">
         <p style="margin:0;font-weight:bold;color:#C9A227;">What happens next?</p>
         <ul style="margin:8px 0 0;padding-left:20px;line-height:1.8;">
-          <li>Complete your payment via Flutterwave</li>
-          <li>Your account is activated instantly</li>
-          <li>You receive your unique User Key</li>
+          <li>Complete your payment via bank transfer</li>
+          <li>Send your payment receipt to our team</li>
+          <li>Your account is activated within 24 hours</li>
+          <li>You receive your unique User Key by email</li>
           <li>Start earning across all 6 income streams</li>
         </ul>
       </div>
@@ -182,12 +176,11 @@ function adminPaymentHtml(user: { fullName: string; email: string; country: stri
 
 export async function sendWelcomeEmail(user: { fullName: string; email: string }) {
   await send(user.email, "Welcome to FortuneX — Complete Your Registration", welcomeEmailHtml(user.fullName));
-  if (ADMIN_EMAIL) {
-    await send(ADMIN_EMAIL, `New Registration: ${user.fullName}`, "See admin dashboard for details.");
-  }
 }
 
-export async function sendPaymentConfirmationEmail(user: { fullName: string; email: string; country: string; amount: number; currency: string; userKey: string }) {
+export async function sendPaymentConfirmationEmail(user: {
+  fullName: string; email: string; country: string; amount: number; currency: string; userKey: string;
+}) {
   await send(user.email, "Payment Confirmed — Your FortuneX Account is Active!", paymentConfirmationEmailHtml(user.fullName, user.userKey));
   if (ADMIN_EMAIL) {
     await send(ADMIN_EMAIL, `Payment Received: ${user.fullName}`, adminPaymentHtml(user));
@@ -200,13 +193,13 @@ export async function sendAdminNewUserEmail(user: { fullName: string; email: str
 }
 
 export async function sendBulkEmail(recipients: string[], subject: string, html: string) {
-  const transporter = getTransporter();
-  if (!transporter) return { sent: 0, failed: recipients.length };
+  const client = getClient();
+  if (!client) return { sent: 0, failed: recipients.length };
   let sent = 0, failed = 0;
   for (const to of recipients) {
     try {
-      await transporter.sendMail({ from: from(), to, subject, html });
-      sent++;
+      const { error } = await client.emails.send({ from: from(), to, subject, html });
+      if (error) failed++; else sent++;
     } catch {
       failed++;
     }

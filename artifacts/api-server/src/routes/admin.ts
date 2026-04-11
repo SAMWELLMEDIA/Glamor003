@@ -2,6 +2,7 @@ import { Router } from "express";
 import { User } from "../models/user.js";
 import {
   sendBulkEmail,
+  sendPaymentConfirmationEmail,
   welcomeEmailHtml,
   paymentReminderEmailHtml,
   motivationEmailHtml,
@@ -71,16 +72,30 @@ router.patch("/users/:id/status", async (req, res) => {
       return res.status(400).json({ error: "Invalid status" });
     }
     const update: any = { paymentStatus };
+    let newUserKey: string | null = null;
     if (paymentStatus === "Paid") {
-      const user = await User.findById(req.params.id);
-      if (user && !user.userKey) {
+      const existing = await User.findById(req.params.id);
+      if (existing && !existing.userKey) {
         const crypto = await import("crypto");
         const timestamp = Date.now().toString(36).toUpperCase();
         const random = crypto.randomBytes(4).toString("hex").toUpperCase();
-        update.userKey = `FX-${timestamp}-${random}`;
+        newUserKey = `FX-${timestamp}-${random}`;
+        update.userKey = newUserKey;
+      } else if (existing?.userKey) {
+        newUserKey = existing.userKey;
       }
     }
     const user = await User.findByIdAndUpdate(req.params.id, update, { new: true });
+    if (paymentStatus === "Paid" && user && newUserKey) {
+      sendPaymentConfirmationEmail({
+        fullName: user.fullName,
+        email: user.email,
+        country: user.country,
+        amount: user.amount,
+        currency: user.currency,
+        userKey: newUserKey,
+      }).catch((err) => logger.error({ err }, "Confirmation email error"));
+    }
     return res.json({ success: true, user });
   } catch (err) {
     return res.status(500).json({ error: "Server error" });
