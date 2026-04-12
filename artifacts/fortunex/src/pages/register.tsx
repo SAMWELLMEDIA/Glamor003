@@ -550,7 +550,19 @@ export default function Register() {
                     <>
                       <div className="mb-8">
                         <h1 className="text-2xl font-black text-white mb-1.5">Create your account</h1>
-                        <p className="text-sm text-white/40">Fill in your details to get started on Glamour.</p>
+                        <p className="text-sm text-white/40">
+                          Fill in your details to get started on Glamour.
+                        </p>
+                        <p className="text-sm text-white/40 mt-2">
+                          Already have an account?{" "}
+                          <a
+                            href="/login"
+                            className="font-bold hover:opacity-80 transition-opacity"
+                            style={{ color: "#C9A227" }}
+                          >
+                            Sign in here
+                          </a>
+                        </p>
                       </div>
 
                       <form onSubmit={handleSubmit} className="space-y-5">
