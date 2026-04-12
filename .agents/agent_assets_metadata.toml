@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "PZdHNjHE9LMt-wl76MjqB"
@@ -18,3 +17,9 @@ id = "e-fTkoyH1LnvxvbiTTdM8"
 uri = "file://artifacts/fortunex/public/about-visual.png"
 type = "image"
 title = "Professional team meeting scene"
+
+[[outputs]]
+id = "w7arBEkIvygIfYB_-E9az"
+uri = "file://artifacts/fortunex/public/sitemap.xml"
+type = "unspecified"
+title = "sitemap.xml — glamour-site.com.ng"
