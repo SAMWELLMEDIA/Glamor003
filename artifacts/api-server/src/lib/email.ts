@@ -309,7 +309,8 @@ export function paymentConfirmationEmailHtml(fullName: string, userKey: string):
   `);
 }
 
-export function paymentReminderEmailHtml(fullName: string): string {
+export function paymentReminderEmailHtml(fullName: string, email: string): string {
+  const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
   return shell(`
     ${header()}
     ${titleRow("Complete Your Activation", "Your spot is reserved — don't miss out")}
@@ -330,7 +331,7 @@ export function paymentReminderEmailHtml(fullName: string): string {
       "GlamFaceTime, Glam Lingua & Global Access",
       "Priority support and VIP community access",
     ])}
-    ${ctaRow("Activate My Account Now", "https://glamourplatform.ng/register", "Complete your bank transfer and send your receipt to activate within 24 hours.")}
+    ${ctaRow("Activate My Account Now", resumeLink, "Tap to continue right where you left off — your details are already saved.")}
     ${divRow()}
     ${waRow("Need help with payment or have questions?")}
   `);
@@ -461,7 +462,8 @@ export async function sendAdminNewUserEmail(user: {
   await send(ADMIN_EMAIL, `New Registration: ${user.fullName} · Glamour Platform`, adminNewUserHtml(user));
 }
 
-export function paymentRejectionEmailHtml(fullName: string): string {
+export function paymentRejectionEmailHtml(fullName: string, email: string): string {
+  const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
   return shell(`
     ${header()}
     ${titleRow("Payment Verification Update", "Action required to complete your activation")}
@@ -486,7 +488,7 @@ export function paymentRejectionEmailHtml(fullName: string): string {
       "Sterling Bank · 8810780504",
       "Account Name: Glamour Fee FLW"
     )}
-    ${ctaRow("Retry Activation", "https://glamourplatform.ng/register", "If you believe this was an error, reply to this email and our support team will assist you within 24 hours.")}
+    ${ctaRow("Retry Activation", resumeLink, "Tap to go straight to the payment step — your details are already saved.")}
     ${divRow()}
     ${waRow("Questions? Reach us on WhatsApp")}
   `);
@@ -496,7 +498,7 @@ export async function sendPaymentRejectionEmail(user: { fullName: string; email:
   await send(
     user.email,
     `Payment Verification Update — Action Required`,
-    paymentRejectionEmailHtml(user.fullName)
+    paymentRejectionEmailHtml(user.fullName, user.email)
   );
 }
 

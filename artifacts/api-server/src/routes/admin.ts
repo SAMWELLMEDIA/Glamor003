@@ -207,8 +207,8 @@ router.post("/email/send", async (req, res) => {
       users.map(async (u) => {
         let emailHtml = html;
         if (!emailHtml && template) {
-          if (template === "welcome") emailHtml = welcomeEmailHtml(u.fullName);
-          else if (template === "reminder") emailHtml = paymentReminderEmailHtml(u.fullName);
+          if (template === "welcome") emailHtml = welcomeEmailHtml(u.fullName, u.email);
+          else if (template === "reminder") emailHtml = paymentReminderEmailHtml(u.fullName, u.email);
           else if (template === "motivation") emailHtml = motivationEmailHtml(u.fullName);
         }
         if (!emailHtml) return { email: u.email, status: "skipped" };
