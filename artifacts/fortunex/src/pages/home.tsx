@@ -82,32 +82,59 @@ const steps = [
 
 const faqs = [
   {
-    q: "Is Glamour legit in Nigeria?",
-    a: "Yes — Glamour is a legitimate European-backed digital engagement platform operating across Africa. It partners with artists, brands, and European companies to connect African talent with real income opportunities. There is a one-time ₦14,000 registration fee for lifetime premium access. Glamour does not promise guaranteed returns — earnings depend on the tasks you complete.",
+    q: "Is Glamour platform legit in Nigeria?",
+    a: "Yes — Glamour is a legitimate, European-backed digital engagement platform operating across Africa. It partners with artists, brands, and European companies to connect African talent with real income opportunities. There is a one-time ₦14,000 registration fee for lifetime premium access. Glamour does not promise guaranteed returns — earnings depend on the tasks you complete.",
+    tag: "Legitimacy",
+  },
+  {
+    q: "Is the Glamour platform real or fake?",
+    a: "Glamour is a real platform with a verifiable online presence at glamour.com.ng. It has active social media channels and thousands of registered users across Africa. Like any legitimate gig platform, your earnings depend on your level of activity and the tasks you complete — it is not a get-rich-quick scheme.",
+    tag: "Legitimacy",
+  },
+  {
+    q: "Is Glamour a Ponzi scheme or pyramid scheme?",
+    a: "No. Glamour is not a Ponzi or pyramid scheme. It does not pay you for recruiting other people. Earnings come entirely from completing real tasks — content, fitness, remote work, language exchange, and gig tasks. The one-time registration fee covers platform access, not a position in a referral chain.",
+    tag: "Legitimacy",
   },
   {
     q: "How does Glamour work?",
     a: "Glamour provides six income streams: GlamWorks (remote jobs with European companies), Glam Status (earn per view on your posts), Glam Fitness (track daily activity and earn), GlamFaceTime (earn for virtual calls), Glam Lingua (teach African languages online), and Global Access (gig tasks for all skill levels). You register, pay once, and start completing tasks through the app.",
+    tag: "How It Works",
   },
   {
-    q: "Is Glamour real or fake?",
-    a: "Glamour is a real platform with a verifiable online presence at glamourplatform.ng. It has active social media channels and thousands of registered users across Africa. Like any legitimate gig platform, your earnings depend on your level of activity and the tasks you complete — it is not a get-rich-quick scheme.",
+    q: "What is GlamWorks?",
+    a: "GlamWorks is Glamour's remote job matching service that connects African members with European companies offering part-time and flexible remote work opportunities. Tasks include data entry, customer engagement, content moderation, and translation work.",
+    tag: "How It Works",
+  },
+  {
+    q: "How much can I earn on Glamour?",
+    a: "Earnings on Glamour are paid in Euros and vary by task type and activity level. GlamWorks remote jobs, Glam Status content rewards, Glam Fitness trackers, and GlamFaceTime calls each have their own payout structure. Active users who complete tasks daily can accumulate meaningful earnings over time. The platform does not guarantee fixed amounts.",
+    tag: "Earnings",
   },
   {
     q: "Can I withdraw money from Glamour?",
     a: "Yes. Earnings accumulated on the platform can be withdrawn directly to your registered bank account. Payments are converted from Euros at the prevailing exchange rate and processed through the platform's withdrawal system.",
+    tag: "Earnings",
+  },
+  {
+    q: "Does Glamour work outside Nigeria?",
+    a: "Yes. Glamour is available across Africa including Ghana, Kenya, South Africa, and other countries. Registration fees are adjusted per country. All earnings are paid in Euros regardless of your location.",
+    tag: "Eligibility",
   },
   {
     q: "How do I register on Glamour?",
-    a: "Click the 'Get Started' button on this page, fill in your details (name, email, phone, password), then complete the ₦14,000 one-time payment via Flutterwave. Your account is activated instantly after payment. You can then log in via the Glamour app and start earning.",
+    a: "Click the 'Get Started' button on this page, fill in your details (full name, email, phone, password), then complete the one-time ₦14,000 payment by transferring to the provided bank account and uploading your receipt. Your account is reviewed and activated by the Glamour team, usually within 24 hours.",
+    tag: "Registration",
   },
   {
-    q: "Is the ₦14,000 registration fee a monthly charge?",
+    q: "Is the ₦14,000 Glamour registration fee a monthly charge?",
     a: "No. The ₦14,000 is a one-time lifetime registration fee. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges of any kind.",
+    tag: "Fees",
   },
   {
-    q: "What is the Glamour review for 2026?",
-    a: "In 2026, Glamour continues to expand its reach across Africa with new features and income streams. The platform remains consistent — a legitimate digital gig and content ecosystem that rewards real activity. As with all online platforms, results vary based on individual effort and task completion.",
+    q: "What is the Glamour platform review for 2026?",
+    a: "In 2026, Glamour continues to expand across Africa with new income streams and features. The platform remains consistent — a legitimate digital gig and content ecosystem that rewards real activity. Member feedback highlights the platform's transparency, the absence of recurring fees, and the variety of earning opportunities available through the six income streams.",
+    tag: "Reviews",
   },
 ];
 
@@ -736,7 +763,12 @@ export default function Home() {
       </section>
 
       {/* ───────────── FAQ ───────────── */}
-      <section id="faq" className="py-28 border-t border-white/[0.06]">
+      <section
+        id="faq"
+        className="py-28 border-t border-white/[0.06]"
+        itemScope
+        itemType="https://schema.org/FAQPage"
+      >
         <div className="max-w-3xl mx-auto px-6">
           <Reveal className="text-center mb-14">
             <span className="section-chip mb-6">Frequently Asked Questions</span>
@@ -745,25 +777,64 @@ export default function Home() {
               <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Your Questions Answered.</span>
             </h2>
             <p className="text-white/40 text-sm mt-4 max-w-md mx-auto leading-relaxed">
-              Honest, clear answers about how Glamour works, whether it is legitimate, and what to expect.
+              Honest, clear answers about whether Glamour is legit, how it works, and what to expect.
             </p>
           </Reveal>
 
+          {/* Category filter row */}
+          <div className="flex flex-wrap gap-2 justify-center mb-8">
+            {["All", "Legitimacy", "How It Works", "Earnings", "Fees", "Registration", "Eligibility", "Reviews"].map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setOpenFaq(null)}
+                className="px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wide transition-all hover:opacity-90"
+                style={{
+                  background: cat === "All" ? `rgba(201,162,39,0.15)` : "rgba(255,255,255,0.04)",
+                  border: cat === "All" ? `1px solid rgba(201,162,39,0.3)` : "1px solid rgba(255,255,255,0.07)",
+                  color: cat === "All" ? GOLD : "rgba(255,255,255,0.4)",
+                }}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
           <div className="space-y-2.5">
             {faqs.map((faq, i) => (
-              <Reveal key={i} delay={i * 0.05}>
+              <Reveal key={i} delay={Math.min(i * 0.04, 0.3)}>
                 <div
-                  className="rounded-2xl overflow-hidden border cursor-pointer transition-colors duration-200"
+                  className="rounded-2xl overflow-hidden border cursor-pointer transition-all duration-200"
                   style={{
                     borderColor: openFaq === i ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.06)",
                     background: openFaq === i ? "rgba(201,162,39,0.04)" : "rgba(255,255,255,0.025)",
                   }}
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  itemScope
+                  itemProp="mainEntity"
+                  itemType="https://schema.org/Question"
                 >
                   <div className="flex items-center justify-between px-6 py-5 gap-4">
-                    <h3 className="text-sm font-semibold text-white leading-snug text-left">{faq.q}</h3>
-                    <span className="flex-shrink-0" style={{ color: openFaq === i ? GOLD : "rgba(255,255,255,0.3)" }}>
-                      {openFaq === i ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                    <div className="flex-1 min-w-0">
+                      {faq.tag && (
+                        <span
+                          className="inline-block text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full mb-2"
+                          style={{ background: "rgba(201,162,39,0.1)", color: GOLD, border: "1px solid rgba(201,162,39,0.2)" }}
+                        >
+                          {faq.tag}
+                        </span>
+                      )}
+                      <h3
+                        className="text-sm font-semibold text-white leading-snug text-left"
+                        itemProp="name"
+                      >
+                        {faq.q}
+                      </h3>
+                    </div>
+                    <span className="flex-shrink-0 transition-transform duration-200" style={{
+                      color: openFaq === i ? GOLD : "rgba(255,255,255,0.3)",
+                      transform: openFaq === i ? "rotate(180deg)" : "rotate(0deg)",
+                    }}>
+                      <ChevronDown size={16} />
                     </span>
                   </div>
                   {openFaq === i && (
@@ -771,12 +842,15 @@ export default function Home() {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       transition={{ duration: 0.25 }}
+                      itemScope
+                      itemProp="acceptedAnswer"
+                      itemType="https://schema.org/Answer"
                     >
                       <div
-                        className="px-6 pb-5 text-sm text-white/55 leading-relaxed border-t"
+                        className="px-6 pb-5 text-sm text-white/60 leading-relaxed border-t"
                         style={{ borderColor: "rgba(201,162,39,0.12)" }}
                       >
-                        <div className="pt-4">{faq.a}</div>
+                        <p className="pt-4" itemProp="text">{faq.a}</p>
                       </div>
                     </motion.div>
                   )}
@@ -784,6 +858,22 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
+
+          {/* Bottom note */}
+          <Reveal className="text-center mt-10">
+            <p className="text-white/25 text-xs">
+              Have more questions?{" "}
+              <a
+                href="https://wa.me/2348134513137"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold hover:opacity-80 transition-opacity"
+                style={{ color: GOLD }}
+              >
+                Message us on WhatsApp
+              </a>
+            </p>
+          </Reveal>
         </div>
       </section>
 
