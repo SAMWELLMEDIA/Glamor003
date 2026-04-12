@@ -103,11 +103,8 @@ export default function Dashboard() {
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm"
-              style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG }}
-            >
-              G
+            <div className="w-9 h-9 rounded-xl overflow-hidden flex-shrink-0">
+              <img src="/logo.jpeg" alt="Glamour" className="w-full h-full object-cover" />
             </div>
             <div>
               <p className="font-black text-sm text-white leading-none">Glamour</p>

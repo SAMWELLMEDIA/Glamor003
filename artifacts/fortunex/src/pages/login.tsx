@@ -62,11 +62,8 @@ export default function Login() {
       <div className="relative w-full max-w-md">
         {/* ── Logo ── */}
         <div className="text-center mb-10">
-          <div
-            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5 shadow-xl"
-            style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)` }}
-          >
-            <span className="text-xl font-black" style={{ color: BG }}>G</span>
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-5 overflow-hidden shadow-xl">
+            <img src="/logo.jpeg" alt="Glamour" className="w-full h-full object-cover" />
           </div>
           <h1 className="text-3xl font-black text-white tracking-tight">Welcome Back</h1>
           <p className="text-white/40 text-sm mt-1.5">Sign in to your Glamour account</p>

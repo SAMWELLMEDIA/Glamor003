@@ -376,10 +376,9 @@ export default function Register() {
               <span>Back</span>
             </Link>
             <div className="flex items-center gap-2">
-              <span
-                className="w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-black"
-                style={{ background: GOLD, color: "#0C0900" }}
-              >G</span>
+              <div className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0">
+                <img src="/logo.jpeg" alt="Glamour" className="w-full h-full object-cover" />
+              </div>
               <span className="font-semibold text-sm text-white">Glamour</span>
             </div>
             <div className="w-16" />

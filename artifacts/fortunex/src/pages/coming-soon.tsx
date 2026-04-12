@@ -52,8 +52,9 @@ export default function ComingSoon() {
       {/* top bar */}
       <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 py-4 z-10">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black"
-            style={{ background: GOLD, color: "#020617" }}>G</div>
+          <div className="w-8 h-8 rounded-lg overflow-hidden flex-shrink-0">
+            <img src="/logo.jpeg" alt="Glamour" className="w-full h-full object-cover" />
+          </div>
           <span className="text-white font-bold text-sm">Glamour</span>
         </div>
         <button onClick={handleLogout}
