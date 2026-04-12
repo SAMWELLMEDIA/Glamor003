@@ -22,6 +22,7 @@ This project is a full-stack affiliate platform (FortuneX / Glamour) with user r
 ### Backend (artifacts/api-server)
 - `POST /api/users/register` — Register user, send welcome email + admin alert via Resend
 - `POST /api/users/submit-receipt` — User submits payment receipt (base64 image/PDF), alerts admin
+- `POST /api/users/login` — Authenticate user (bcrypt), returns user status for routing
 - `GET /api/users/status/:email` — Check payment status
 - `GET /api/admin/users` — List all users (supports ?status=, ?country=, ?search= filters)
 - `GET /api/admin/users/countries` — Distinct country list

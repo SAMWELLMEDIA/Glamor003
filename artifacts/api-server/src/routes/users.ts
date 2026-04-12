@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 import { sendWelcomeEmail, sendAdminNewUserEmail, sendAdminReceiptEmail } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
 
@@ -8,7 +9,7 @@ const router = Router();
 
 router.post("/register", async (req, res) => {
   try {
-    const { fullName, email, phone, country, countryCode, currency, amount, package: pkg } = req.body;
+    const { fullName, email, phone, country, countryCode, currency, amount, package: pkg, password } = req.body;
 
     if (!fullName || !email || !phone || !country) {
       return res.status(400).json({ error: "Missing required fields" });
@@ -17,6 +18,11 @@ router.post("/register", async (req, res) => {
     const existing = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
     if (existing.length > 0) {
       return res.status(409).json({ error: "Email already registered" });
+    }
+
+    let passwordHash: string | undefined;
+    if (password && password.length >= 6) {
+      passwordHash = await bcrypt.hash(password, 10);
     }
 
     const [user] = await db.insert(usersTable).values({
@@ -28,6 +34,7 @@ router.post("/register", async (req, res) => {
       currency: currency || "NGN",
       amount: amount || 14000,
       package: pkg || "Standard",
+      ...(passwordHash ? { passwordHash } : {}),
     }).returning();
 
     sendWelcomeEmail({ fullName, email }).catch((err) => logger.error({ err }, "Welcome email error"));
@@ -43,6 +50,50 @@ router.post("/register", async (req, res) => {
   } catch (err) {
     logger.error({ err }, "Registration error");
     return res.status(500).json({ error: "Registration failed. Please try again." });
+  }
+});
+
+router.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password are required" });
+    }
+
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
+
+    if (!user) {
+      return res.status(401).json({ error: "No account found with this email. Please register first." });
+    }
+
+    if (!user.passwordHash) {
+      return res.status(401).json({ error: "Password not set. Please re-register or contact support." });
+    }
+
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ error: "Incorrect password. Please try again." });
+    }
+
+    return res.json({
+      success: true,
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        phone: user.phone,
+        country: user.country,
+        currency: user.currency,
+        amount: user.amount,
+        paymentStatus: user.paymentStatus,
+        verificationStatus: user.verificationStatus,
+        userKey: user.userKey,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (err) {
+    logger.error({ err }, "Login error");
+    return res.status(500).json({ error: "Login failed. Please try again." });
   }
 });
 
