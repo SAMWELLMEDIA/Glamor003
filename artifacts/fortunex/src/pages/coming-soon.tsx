@@ -84,21 +84,13 @@ export default function ComingSoon() {
             <p className="text-white/50 text-sm mb-1">Hello, <span className="text-white font-semibold">{user.fullName.split(" ")[0]}</span></p>
           )}
 
-          <h1 className="text-2xl sm:text-3xl font-black text-white mb-2 leading-tight">
-            Glamour Platform<br />
-            <span style={{ color: GOLD }}>Coming Soon</span>
+          <h1 className="text-2xl sm:text-3xl font-black text-white mb-6 leading-tight">
+            Complete<br />
+            <span style={{ color: GOLD }}>Registration</span>
           </h1>
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6"
-            style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.25)" }}>
-            <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: GOLD }} />
-            <span className="text-xs font-bold tracking-widest uppercase" style={{ color: GOLD }}>
-              Official Launch Date: May
-            </span>
-          </div>
-
           <p className="text-white/50 text-sm mb-8 leading-relaxed">
-            Your account is registered. Complete your payment to secure your spot and get instant access on launch day.
+            Your account is registered. Complete your payment and start earning.
           </p>
 
           {/* status badge */}
