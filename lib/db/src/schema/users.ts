@@ -16,6 +16,10 @@ export const usersTable = pgTable("affiliate_users", {
   package: text("package").notNull().default("Standard"),
   paymentStatus: paymentStatusEnum("payment_status").notNull().default("Pending"),
   userKey: text("user_key"),
+  receiptUrl: text("receipt_url"),
+  receiptNote: text("receipt_note"),
+  receiptSubmittedAt: timestamp("receipt_submitted_at"),
+  verificationStatus: text("verification_status"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

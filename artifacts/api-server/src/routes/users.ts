@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { sendWelcomeEmail, sendAdminNewUserEmail } from "../lib/email.js";
+import { sendWelcomeEmail, sendAdminNewUserEmail, sendAdminReceiptEmail } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
 
 const router = Router();
@@ -43,6 +43,43 @@ router.post("/register", async (req, res) => {
   } catch (err) {
     logger.error({ err }, "Registration error");
     return res.status(500).json({ error: "Registration failed. Please try again." });
+  }
+});
+
+router.post("/submit-receipt", async (req, res) => {
+  try {
+    const { email, receiptUrl, receiptNote } = req.body;
+    if (!email || !receiptUrl) {
+      return res.status(400).json({ error: "Email and receipt are required" });
+    }
+
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
+    if (!user) return res.status(404).json({ error: "User not found. Please register first." });
+    if (user.paymentStatus === "Paid") {
+      return res.status(409).json({ error: "Your account is already activated." });
+    }
+
+    await db.update(usersTable).set({
+      receiptUrl,
+      receiptNote: receiptNote || null,
+      receiptSubmittedAt: new Date(),
+      verificationStatus: "receipt_submitted",
+      updatedAt: new Date(),
+    }).where(eq(usersTable.id, user.id));
+
+    sendAdminReceiptEmail({
+      fullName: user.fullName,
+      email: user.email,
+      country: user.country,
+      amount: user.amount,
+      currency: user.currency,
+      receiptNote: receiptNote || null,
+    }).catch((err) => logger.error({ err }, "Admin receipt email error"));
+
+    return res.json({ success: true, message: "Receipt submitted. Your payment is under review." });
+  } catch (err) {
+    logger.error({ err }, "Submit receipt error");
+    return res.status(500).json({ error: "Failed to submit receipt. Please try again." });
   }
 });
 

@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import {
   ArrowLeft, User, Mail, Phone, Eye, EyeOff,
   CheckCircle, Loader2, ArrowRight, Lock, Globe, Search, X,
+  Upload, Image, Clock,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -218,8 +219,11 @@ export default function Register() {
   const [showPw, setShowPw] = useState(false);
   const [showCpw, setShowCpw] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof FormData | "submit", string>>>({});
-  const [step, setStep] = useState<"form" | "payment" | "success">("form");
+  const [step, setStep] = useState<"form" | "payment" | "receipt" | "success">("form");
   const [loading, setLoading] = useState(false);
+  const [receiptDataUrl, setReceiptDataUrl] = useState<string | null>(null);
+  const [receiptNote, setReceiptNote] = useState("");
+  const [receiptError, setReceiptError] = useState("");
 
   const set = (k: keyof FormData, v: string | boolean) =>
     setForm((p) => ({ ...p, [k]: v }));
@@ -270,7 +274,40 @@ export default function Register() {
   };
 
   const handlePay = () => {
-    setStep("success");
+    setStep("receipt");
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      setReceiptError("File too large. Please upload an image under 8 MB.");
+      return;
+    }
+    setReceiptError("");
+    const reader = new FileReader();
+    reader.onload = () => setReceiptDataUrl(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const handleReceiptSubmit = async () => {
+    if (!receiptDataUrl) { setReceiptError("Please upload your payment receipt first."); return; }
+    setLoading(true);
+    setReceiptError("");
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}api/users/submit-receipt`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.email, receiptUrl: receiptDataUrl, receiptNote }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setReceiptError(data.error || "Submission failed. Please try again."); setLoading(false); return; }
+      setStep("success");
+    } catch {
+      setReceiptError("Network error. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const inputCls = (k: keyof typeof errors) =>
@@ -312,9 +349,11 @@ export default function Register() {
         {step !== "success" && (
           <div className="border-b border-white/[0.05] bg-white/[0.015]">
             <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center gap-0">
-              {["Your Details", "Payment"].map((label, i) => {
-                const done = step === "payment" && i === 0;
-                const active = (step === "form" && i === 0) || (step === "payment" && i === 1);
+              {["Your Details", "Payment", "Receipt"].map((label, i) => {
+                const stepOrder = ["form", "payment", "receipt"];
+                const currentIdx = stepOrder.indexOf(step);
+                const done = currentIdx > i;
+                const active = currentIdx === i;
                 return (
                   <div key={i} className="flex items-center gap-0 flex-1 last:flex-none">
                     <div className="flex items-center gap-2">
@@ -334,7 +373,7 @@ export default function Register() {
                         {label}
                       </span>
                     </div>
-                    {i < 1 && (
+                    {i < 2 && (
                       <div
                         className="flex-1 h-px mx-4"
                         style={{ background: done ? GOLD : "rgba(255,255,255,0.07)" }}
@@ -709,26 +748,28 @@ export default function Register() {
 
                       {/* Bank Transfer Details */}
                       <div
-                        className="rounded-2xl p-5 mb-5 border border-white/[0.07] space-y-3"
-                        style={{ background: "rgba(255,255,255,0.025)" }}
+                        className="rounded-2xl p-5 mb-5 border"
+                        style={{ background: "rgba(201,162,39,0.04)", borderColor: "rgba(201,162,39,0.25)" }}
                       >
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-3">
-                          Bank Transfer Details
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-4">
+                          Transfer to this account
                         </p>
                         {[
-                          { label: "Bank Name", value: "Enter your bank name" },
-                          { label: "Account Name", value: "Enter account name" },
-                          { label: "Account Number", value: "Enter account number" },
-                          { label: "Amount", value: feeLabel },
-                          { label: "Reference", value: `FX-${form.email.split("@")[0].toUpperCase()}` },
-                        ].map(({ label, value }) => (
-                          <div key={label} className="flex items-center justify-between text-sm">
+                          { label: "Bank Name", value: "Sterling Bank", highlight: false },
+                          { label: "Account Name", value: "Glamour Fee FLW", highlight: false },
+                          { label: "Account Number", value: "8810780504", highlight: true },
+                          { label: "Amount", value: feeLabel, highlight: true },
+                          { label: "Reference", value: `FX-${form.email.split("@")[0].toUpperCase()}`, highlight: false },
+                        ].map(({ label, value, highlight }) => (
+                          <div key={label} className="flex items-center justify-between py-2 border-b border-white/[0.05] last:border-0">
                             <span className="text-white/35 text-xs">{label}</span>
-                            <span className="font-semibold text-white/80 text-xs">{value}</span>
+                            <span className={`font-bold text-xs ${highlight ? "" : "text-white/80"}`} style={highlight ? { color: GOLD } : {}}>
+                              {value}
+                            </span>
                           </div>
                         ))}
-                        <p className="text-[10px] text-white/25 pt-1 border-t border-white/[0.06]">
-                          After payment, send your receipt to admin. Your account will be activated within 24 hours.
+                        <p className="text-[10px] text-white/20 pt-3 mt-1">
+                          After transfer, tap the button below and upload your payment receipt.
                         </p>
                       </div>
 
@@ -741,7 +782,7 @@ export default function Register() {
                       </button>
 
                       <p className="text-center text-xs text-white/20 mb-4">
-                        Bank transfer · Your account will be verified by the team
+                        You'll upload your receipt on the next step
                       </p>
 
                       <button
@@ -753,7 +794,101 @@ export default function Register() {
                     </>
                   )}
 
-                  {/* ── STEP 3: SUCCESS ── */}
+                  {/* ── STEP 3: RECEIPT UPLOAD ── */}
+                  {step === "receipt" && (
+                    <>
+                      <div className="mb-8">
+                        <h1 className="text-2xl font-black text-white mb-1.5">Upload your receipt</h1>
+                        <p className="text-sm text-white/40">Take a clear photo or screenshot of your bank transfer confirmation.</p>
+                      </div>
+
+                      {/* Receipt upload dropzone */}
+                      <label
+                        className="block rounded-2xl border-2 border-dashed cursor-pointer transition-all mb-5"
+                        style={{
+                          borderColor: receiptDataUrl ? GOLD : "rgba(255,255,255,0.12)",
+                          background: receiptDataUrl ? "rgba(201,162,39,0.04)" : "rgba(255,255,255,0.02)",
+                        }}
+                      >
+                        <input
+                          type="file"
+                          accept="image/*,application/pdf"
+                          className="sr-only"
+                          onChange={handleFileChange}
+                        />
+                        {receiptDataUrl ? (
+                          <div className="p-4">
+                            {receiptDataUrl.startsWith("data:image") ? (
+                              <img
+                                src={receiptDataUrl}
+                                alt="Receipt preview"
+                                className="w-full max-h-52 object-contain rounded-xl"
+                              />
+                            ) : (
+                              <div className="flex flex-col items-center py-8 text-center">
+                                <Image size={36} style={{ color: GOLD }} className="mb-3" />
+                                <p className="text-sm font-semibold text-white">File uploaded</p>
+                                <p className="text-xs text-white/35 mt-1">PDF document</p>
+                              </div>
+                            )}
+                            <p className="text-center text-xs mt-3" style={{ color: GOLD }}>
+                              Tap to change receipt
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center py-12 px-6 text-center">
+                            <div
+                              className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
+                              style={{ background: "rgba(201,162,39,0.08)" }}
+                            >
+                              <Upload size={24} style={{ color: GOLD }} />
+                            </div>
+                            <p className="font-semibold text-white text-sm mb-1">Tap to upload receipt</p>
+                            <p className="text-xs text-white/30">JPG, PNG, or PDF · Max 8 MB</p>
+                          </div>
+                        )}
+                      </label>
+
+                      {/* Optional note */}
+                      <div className="mb-5">
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1.5 block">
+                          Note to Admin (optional)
+                        </label>
+                        <textarea
+                          rows={2}
+                          placeholder="e.g. I transferred ₦14,000 on 11 Apr, 2026 at 3pm"
+                          value={receiptNote}
+                          onChange={(e) => setReceiptNote(e.target.value)}
+                          className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none focus:border-yellow-500/40 transition-all resize-none"
+                        />
+                      </div>
+
+                      {receiptError && (
+                        <p className="text-red-400 text-xs mb-4 flex items-center gap-1.5">
+                          <span className="w-1 h-1 rounded-full bg-red-400 flex-shrink-0" />
+                          {receiptError}
+                        </p>
+                      )}
+
+                      <button
+                        onClick={handleReceiptSubmit}
+                        disabled={loading || !receiptDataUrl}
+                        className="btn-gold w-full py-4 text-[14px] font-bold flex items-center justify-center gap-2 mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                        style={{ borderRadius: "12px" }}
+                      >
+                        {loading ? <Loader2 size={17} className="animate-spin" /> : <>Submit Receipt <ArrowRight size={14} /></>}
+                      </button>
+
+                      <button
+                        onClick={() => setStep("payment")}
+                        className="w-full text-center text-xs text-white/25 hover:text-white/55 transition-colors"
+                      >
+                        ← Back to payment details
+                      </button>
+                    </>
+                  )}
+
+                  {/* ── STEP 4: SUCCESS / PENDING ── */}
                   {step === "success" && (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.96 }}
@@ -771,15 +906,15 @@ export default function Register() {
                           boxShadow: `0 0 40px rgba(201,162,39,0.18)`,
                         }}
                       >
-                        <CheckCircle size={38} style={{ color: GOLD }} />
+                        <Clock size={38} style={{ color: GOLD }} />
                       </motion.div>
 
-                      <h2 className="text-3xl font-black text-white mb-3">Welcome to Glamour!</h2>
+                      <h2 className="text-3xl font-black text-white mb-3">Receipt Submitted!</h2>
                       <p className="text-white/50 text-sm leading-relaxed mb-2 max-w-xs">
-                        Your registration is complete and your Premium Access is now active.
+                        Your payment receipt is now under review. We'll verify and activate your account within <strong className="text-white/70">24 hours.</strong>
                       </p>
                       <p className="text-white/30 text-xs mb-10">
-                        Confirmation sent to{" "}
+                        Confirmation will be sent to{" "}
                         <span className="text-white/60 font-medium">{form.email}</span>
                       </p>
 
@@ -787,13 +922,13 @@ export default function Register() {
                         className="w-full rounded-2xl p-6 border border-white/[0.07] mb-8 text-left"
                         style={{ background: "rgba(255,255,255,0.025)" }}
                       >
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-4">Next Steps</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-4">What happens next</p>
                         <ul className="space-y-4">
                           {[
-                            "Check your email for login credentials",
-                            "Download the Glamour app and log in",
-                            "Complete your profile to unlock all streams",
-                            "Start your first task and earn today",
+                            "Our team reviews your receipt (within 24 hours)",
+                            "You receive your User Key via email once approved",
+                            "Download the Glamour app and log in with your key",
+                            "All 6 income streams unlock instantly on approval",
                           ].map((s, i) => (
                             <li key={i} className="flex items-center gap-3 text-sm text-white/55">
                               <span

@@ -4,6 +4,7 @@ import { eq, ilike, or, and, type SQL } from "drizzle-orm";
 import {
   sendBulkEmail,
   sendPaymentConfirmationEmail,
+  sendPaymentRejectionEmail,
   welcomeEmailHtml,
   paymentReminderEmailHtml,
   motivationEmailHtml,
@@ -122,6 +123,63 @@ router.patch("/users/:id/status", async (req, res) => {
     return res.json({ success: true, user });
   } catch (err) {
     logger.error({ err }, "Status update error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.patch("/users/:id/review", async (req, res) => {
+  try {
+    const { action } = req.body;
+    if (!["accept", "reject"].includes(action)) {
+      return res.status(400).json({ error: "action must be 'accept' or 'reject'" });
+    }
+
+    const [existing] = await db.select().from(usersTable).where(eq(usersTable.id, req.params.id)).limit(1);
+    if (!existing) return res.status(404).json({ error: "User not found" });
+
+    if (action === "accept") {
+      let newUserKey = existing.userKey;
+      if (!newUserKey) {
+        const crypto = await import("crypto");
+        const timestamp = Date.now().toString(36).toUpperCase();
+        const random = crypto.randomBytes(4).toString("hex").toUpperCase();
+        newUserKey = `FX-${timestamp}-${random}`;
+      }
+
+      const [user] = await db.update(usersTable).set({
+        paymentStatus: "Paid",
+        userKey: newUserKey,
+        verificationStatus: "accepted",
+        updatedAt: new Date(),
+      }).where(eq(usersTable.id, req.params.id)).returning();
+
+      sendPaymentConfirmationEmail({
+        fullName: user.fullName,
+        email: user.email,
+        country: user.country,
+        amount: user.amount,
+        currency: user.currency,
+        userKey: newUserKey!,
+      }).catch((err) => logger.error({ err }, "Confirmation email error"));
+
+      return res.json({ success: true, action: "accepted", user });
+    } else {
+      const [user] = await db.update(usersTable).set({
+        verificationStatus: "rejected",
+        receiptUrl: null,
+        receiptNote: null,
+        receiptSubmittedAt: null,
+        updatedAt: new Date(),
+      }).where(eq(usersTable.id, req.params.id)).returning();
+
+      sendPaymentRejectionEmail({ fullName: user.fullName, email: user.email }).catch(
+        (err) => logger.error({ err }, "Rejection email error")
+      );
+
+      return res.json({ success: true, action: "rejected", user });
+    }
+  } catch (err) {
+    logger.error({ err }, "Review error");
     return res.status(500).json({ error: "Server error" });
   }
 });

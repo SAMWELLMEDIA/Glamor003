@@ -459,6 +459,75 @@ export async function sendAdminNewUserEmail(user: {
   await send(ADMIN_EMAIL, `New Registration: ${user.fullName} · Glamour Platform`, adminNewUserHtml(user));
 }
 
+export function paymentRejectionEmailHtml(fullName: string): string {
+  return shell(`
+    ${header()}
+    ${titleRow("Payment Verification Update", "Action required to complete your activation")}
+    ${bodyRow(`
+      <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
+      <p>We were unable to verify your recent payment submission at this time.</p>
+      <p>This may happen due to:</p>
+    `)}
+    <tr>
+      <td style="padding:0 25px 10px;">
+        <ul style="color:${T3};font-size:14px;line-height:2;padding-left:20px;margin:0;">
+          <li>Unclear or incomplete receipt image</li>
+          <li>Transaction details not matching our records</li>
+          <li>Transfer not yet reflecting on our end</li>
+          <li>Wrong account or amount transferred</li>
+        </ul>
+      </td>
+    </tr>
+    ${bodyRow(`<p>You can easily complete your activation by submitting a valid payment again — your account slot is still reserved for you.</p>`)}
+    ${infoCard(
+      "Bank details for payment",
+      "Sterling Bank · 8810780504",
+      "Account Name: Glamour Fee FLW"
+    )}
+    ${ctaRow("Retry Activation", "https://glamourplatform.ng/register", "If you believe this was an error, reply to this email and our support team will assist you within 24 hours.")}
+    ${divRow()}
+    ${waRow("Questions? Reach us on WhatsApp")}
+  `);
+}
+
+export async function sendPaymentRejectionEmail(user: { fullName: string; email: string }) {
+  await send(
+    user.email,
+    `Payment Verification Update — Action Required`,
+    paymentRejectionEmailHtml(user.fullName)
+  );
+}
+
+export async function sendAdminReceiptEmail(user: { fullName: string; email: string; country: string; amount: number; currency: string; receiptNote?: string | null }) {
+  if (!ADMIN_EMAIL) return;
+  const noteRow = user.receiptNote
+    ? `<tr><td style="padding:0 25px 16px;color:${T3};font-size:13px;font-style:italic;">"${user.receiptNote}"</td></tr>`
+    : "";
+  const inner = `
+    <tr><td style="padding:24px 25px 10px;background-color:${CARD_HDR};">
+      <p style="margin:0 0 2px;font-size:10px;font-weight:700;letter-spacing:2px;color:#60a5fa;text-transform:uppercase;">Admin Alert</p>
+      <h2 style="margin:0;color:${T1};font-size:20px;">📎 Receipt Submitted</h2>
+    </td></tr>
+    <tr><td style="padding:12px 25px 8px;color:${T2};font-size:14px;line-height:1.8;">
+      <strong style="color:${T1};">${user.fullName}</strong> has submitted a payment receipt. Please review it in the admin dashboard and accept or reject it.
+    </td></tr>
+    ${noteRow}
+    <tr>
+      <td style="padding:10px 25px;">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:10px;overflow:hidden;border:1px solid ${DIVIDER};">
+          <tr><td style="padding:10px 16px;font-size:12px;color:${T4};width:140px;border-right:1px solid ${DIVIDER};">Full Name</td><td style="padding:10px 16px;font-size:13px;font-weight:700;color:${GOLD};">${user.fullName}</td></tr>
+          <tr style="background:rgba(201,162,39,0.04);"><td style="padding:10px 16px;font-size:12px;color:${T4};border-right:1px solid ${DIVIDER};">Email</td><td style="padding:10px 16px;font-size:13px;color:${T2};">${user.email}</td></tr>
+          <tr><td style="padding:10px 16px;font-size:12px;color:${T4};border-right:1px solid ${DIVIDER};">Country</td><td style="padding:10px 16px;font-size:13px;color:${T2};">${user.country}</td></tr>
+          <tr style="background:rgba(201,162,39,0.04);"><td style="padding:10px 16px;font-size:12px;color:${T4};border-right:1px solid ${DIVIDER};">Amount Due</td><td style="padding:10px 16px;font-size:13px;font-weight:700;color:${GOLD};">${user.currency} ${user.amount.toLocaleString()}</td></tr>
+        </table>
+      </td>
+    </tr>
+    <tr><td style="padding:16px 25px 24px;color:${T4};font-size:12px;">Log in to the admin dashboard to view the receipt image and accept or reject it.</td></tr>
+    <tr><td style="text-align:center;padding:16px;font-size:11px;color:${T5};">Admin notification · Glamour Platform · © 2026</td></tr>
+  `;
+  await send(ADMIN_EMAIL, `Receipt Submitted: ${user.fullName}`, adminShell(inner));
+}
+
 export async function sendBulkEmail(recipients: string[], subject: string, html: string) {
   const client = getClient();
   if (!client) return { sent: 0, failed: recipients.length };

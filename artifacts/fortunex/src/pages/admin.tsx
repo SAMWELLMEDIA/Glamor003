@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import {
   Users, Mail, CheckCircle, Clock, Globe, Search, X, LogOut, RefreshCw,
-  Send, Trash2, ChevronDown, BarChart3, Filter, Edit3, AlertCircle, Eye, EyeOff,
+  Send, Trash2, ChevronDown, BarChart3, Filter, AlertCircle, Eye, EyeOff,
+  FileImage, ThumbsUp, ThumbsDown, Bell,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -9,7 +10,7 @@ const GOLD = "#C9A227";
 const API = `${import.meta.env.BASE_URL}api/admin`;
 
 interface User {
-  _id: string;
+  id: string;
   fullName: string;
   email: string;
   phone: string;
@@ -20,6 +21,10 @@ interface User {
   package: string;
   paymentStatus: "Pending" | "Paid";
   userKey: string | null;
+  receiptUrl: string | null;
+  receiptNote: string | null;
+  receiptSubmittedAt: string | null;
+  verificationStatus: string | null;
   createdAt: string;
 }
 
@@ -298,6 +303,8 @@ export default function Admin() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [receiptModal, setReceiptModal] = useState<User | null>(null);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
 
   const headers = { "x-admin-secret": secret || "" };
 
@@ -351,7 +358,7 @@ export default function Admin() {
     setDeletingId(id);
     try {
       await fetch(`${API}/users/${id}`, { method: "DELETE", headers });
-      setUsers((prev) => prev.filter((u) => u._id !== id));
+      setUsers((prev) => prev.filter((u) => u.id !== id));
       setStats((prev) => ({ ...prev, total: prev.total - 1 }));
     } catch {}
     setDeletingId(null);
@@ -359,16 +366,16 @@ export default function Admin() {
 
   const handleStatusToggle = async (user: User) => {
     const newStatus = user.paymentStatus === "Pending" ? "Paid" : "Pending";
-    setUpdatingId(user._id);
+    setUpdatingId(user.id);
     try {
-      const res = await fetch(`${API}/users/${user._id}/status`, {
+      const res = await fetch(`${API}/users/${user.id}/status`, {
         method: "PATCH",
         headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify({ paymentStatus: newStatus }),
       });
       const data = await res.json();
       if (data.success) {
-        setUsers((prev) => prev.map((u) => (u._id === user._id ? { ...u, ...data.user } : u)));
+        setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, ...data.user } : u)));
         setStats((prev) => ({
           ...prev,
           paid: newStatus === "Paid" ? prev.paid + 1 : prev.paid - 1,
@@ -379,12 +386,84 @@ export default function Admin() {
     setUpdatingId(null);
   };
 
+  const handleReview = async (user: User, action: "accept" | "reject") => {
+    setReviewingId(user.id);
+    try {
+      const res = await fetch(`${API}/users/${user.id}/review`, {
+        method: "PATCH",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, ...data.user } : u)));
+        if (action === "accept") {
+          setStats((prev) => ({ ...prev, paid: prev.paid + 1, pending: Math.max(0, prev.pending - 1) }));
+        }
+        setReceiptModal(null);
+      }
+    } catch {}
+    setReviewingId(null);
+  };
+
   if (!secret) return <LoginScreen onLogin={handleLogin} />;
+
+  const receiptPending = users.filter((u) => u.verificationStatus === "receipt_submitted").length;
 
   return (
     <div className="min-h-screen bg-[#0C0900] text-white font-sans">
       {showEmailer && secret && (
         <EmailComposer secret={secret} onClose={() => setShowEmailer(false)} />
+      )}
+
+      {/* Receipt Viewer Modal */}
+      {receiptModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-2xl overflow-hidden border border-white/[0.1]" style={{ background: "#130f02" }}>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+              <div>
+                <h3 className="font-bold text-white text-sm">Payment Receipt</h3>
+                <p className="text-[10px] text-white/35 mt-0.5">{receiptModal.fullName} · {receiptModal.email}</p>
+              </div>
+              <button onClick={() => setReceiptModal(null)} className="text-white/30 hover:text-white transition-colors"><X size={18} /></button>
+            </div>
+            <div className="p-5">
+              {receiptModal.receiptUrl && receiptModal.receiptUrl.startsWith("data:image") ? (
+                <img src={receiptModal.receiptUrl} alt="Receipt" className="w-full rounded-xl max-h-80 object-contain bg-black/30" />
+              ) : (
+                <div className="flex flex-col items-center py-10 text-white/40">
+                  <FileImage size={40} className="mb-3" />
+                  <p className="text-sm">PDF receipt — cannot preview</p>
+                </div>
+              )}
+              {receiptModal.receiptNote && (
+                <div className="mt-4 p-3 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                  <p className="text-[10px] text-white/30 mb-1 uppercase tracking-widest">User Note</p>
+                  <p className="text-sm text-white/70 italic">"{receiptModal.receiptNote}"</p>
+                </div>
+              )}
+              <div className="flex gap-3 mt-5">
+                <button
+                  onClick={() => handleReview(receiptModal, "reject")}
+                  disabled={reviewingId === receiptModal.id}
+                  className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-40"
+                >
+                  {reviewingId === receiptModal.id ? <RefreshCw size={14} className="animate-spin" /> : <ThumbsDown size={14} />}
+                  Reject
+                </button>
+                <button
+                  onClick={() => handleReview(receiptModal, "accept")}
+                  disabled={reviewingId === receiptModal.id}
+                  className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-40"
+                  style={{ background: "#22c55e", color: "#fff" }}
+                >
+                  {reviewingId === receiptModal.id ? <RefreshCw size={14} className="animate-spin" /> : <ThumbsUp size={14} />}
+                  Accept & Activate
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Header */}
@@ -434,15 +513,16 @@ export default function Admin() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-3 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {[
             { label: "Total Registered", value: stats.total, icon: Users, color: "#6366f1" },
             { label: "Paid Members", value: stats.paid, icon: CheckCircle, color: "#22c55e" },
             { label: "Pending Payment", value: stats.pending, icon: Clock, color: GOLD },
+            { label: "Receipts Pending", value: receiptPending, icon: Bell, color: "#60a5fa" },
           ].map(({ label, value, icon: Icon, color }) => (
             <div
               key={label}
-              className="rounded-2xl p-4 border border-white/[0.06]"
+              className="rounded-2xl p-4 border border-white/[0.06] relative overflow-hidden"
               style={{ background: "rgba(255,255,255,0.025)" }}
             >
               <div className="flex items-center justify-between mb-2">
@@ -452,6 +532,9 @@ export default function Admin() {
                 </div>
               </div>
               <p className="text-3xl font-black" style={{ color }}>{value}</p>
+              {label === "Receipts Pending" && value > 0 && (
+                <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
+              )}
             </div>
           ))}
         </div>
@@ -551,7 +634,7 @@ export default function Admin() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-white/[0.06]">
-                    {["User", "Contact", "Country", "Amount", "Status", "User Key", "Joined", "Actions"].map((h) => (
+                    {["User", "Contact", "Country", "Amount", "Status", "Receipt", "User Key", "Joined", "Actions"].map((h) => (
                       <th key={h} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-widest text-white/25">
                         {h}
                       </th>
@@ -559,80 +642,118 @@ export default function Admin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {users.map((user, i) => (
-                    <tr
-                      key={user._id}
-                      className="border-b border-white/[0.04] hover:bg-white/[0.025] transition-colors"
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <div
-                            className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-black"
-                            style={{ background: "rgba(201,162,39,0.12)", color: GOLD }}
-                          >
-                            {user.fullName.charAt(0).toUpperCase()}
+                  {users.map((user) => {
+                    const hasReceipt = user.verificationStatus === "receipt_submitted";
+                    const isRejected = user.verificationStatus === "rejected";
+                    return (
+                      <tr
+                        key={user.id}
+                        className="border-b border-white/[0.04] hover:bg-white/[0.025] transition-colors"
+                        style={hasReceipt ? { background: "rgba(96,165,250,0.03)" } : undefined}
+                      >
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-black"
+                              style={{ background: "rgba(201,162,39,0.12)", color: GOLD }}
+                            >
+                              {user.fullName.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                              <p className="font-semibold text-white text-xs">{user.fullName}</p>
+                              <p className="text-white/35 text-[10px]">{user.email}</p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-semibold text-white text-xs">{user.fullName}</p>
-                            <p className="text-white/35 text-[10px]">{user.email}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-white/50 text-xs">{user.phone}</td>
-                      <td className="px-4 py-3 text-white/60 text-xs">{user.country}</td>
-                      <td className="px-4 py-3 text-xs font-semibold" style={{ color: GOLD }}>
-                        {user.currency} {user.amount.toLocaleString()}
-                      </td>
-                      <td className="px-4 py-3">
-                        <button
-                          onClick={() => handleStatusToggle(user)}
-                          disabled={updatingId === user._id}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all hover:scale-105"
-                          style={{
-                            background: user.paymentStatus === "Paid" ? "rgba(34,197,94,0.12)" : "rgba(234,179,8,0.12)",
-                            color: user.paymentStatus === "Paid" ? "#86efac" : "#fde047",
-                            border: `1px solid ${user.paymentStatus === "Paid" ? "rgba(34,197,94,0.25)" : "rgba(234,179,8,0.25)"}`,
-                          }}
-                          title="Click to toggle status"
-                        >
-                          {updatingId === user._id ? (
-                            <RefreshCw size={9} className="animate-spin" />
-                          ) : user.paymentStatus === "Paid" ? (
-                            <CheckCircle size={9} />
-                          ) : (
-                            <Clock size={9} />
-                          )}
-                          {user.paymentStatus}
-                        </button>
-                      </td>
-                      <td className="px-4 py-3 font-mono text-[10px] text-white/40">
-                        {user.userKey ? (
-                          <span style={{ color: GOLD }}>{user.userKey}</span>
-                        ) : (
-                          <span className="text-white/20">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-white/35 text-[10px]">
-                        {new Date(user.createdAt).toLocaleDateString("en-GB", {
-                          day: "2-digit", month: "short", year: "numeric",
-                        })}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-1">
+                        </td>
+                        <td className="px-4 py-3 text-white/50 text-xs">{user.phone}</td>
+                        <td className="px-4 py-3 text-white/60 text-xs">{user.country}</td>
+                        <td className="px-4 py-3 text-xs font-semibold" style={{ color: GOLD }}>
+                          {user.currency} {user.amount.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3">
                           <button
-                            onClick={() => handleDelete(user._id)}
-                            disabled={deletingId === user._id}
-                            className="p-1.5 rounded-lg text-white/25 hover:text-red-400 hover:bg-red-500/10 transition-all"
-                            title="Delete user"
+                            onClick={() => handleStatusToggle(user)}
+                            disabled={updatingId === user.id}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all hover:scale-105"
+                            style={{
+                              background: user.paymentStatus === "Paid" ? "rgba(34,197,94,0.12)" : "rgba(234,179,8,0.12)",
+                              color: user.paymentStatus === "Paid" ? "#86efac" : "#fde047",
+                              border: `1px solid ${user.paymentStatus === "Paid" ? "rgba(34,197,94,0.25)" : "rgba(234,179,8,0.25)"}`,
+                            }}
+                            title="Click to toggle status"
                           >
-                            {deletingId === user._id
-                              ? <RefreshCw size={13} className="animate-spin" />
-                              : <Trash2 size={13} />}
+                            {updatingId === user.id ? (
+                              <RefreshCw size={9} className="animate-spin" />
+                            ) : user.paymentStatus === "Paid" ? (
+                              <CheckCircle size={9} />
+                            ) : (
+                              <Clock size={9} />
+                            )}
+                            {user.paymentStatus}
                           </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td className="px-4 py-3">
+                          {hasReceipt ? (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                onClick={() => setReceiptModal(user)}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold transition-all hover:scale-105"
+                                style={{ background: "rgba(96,165,250,0.12)", color: "#93c5fd", border: "1px solid rgba(96,165,250,0.25)" }}
+                              >
+                                <FileImage size={9} /> View
+                              </button>
+                              <button
+                                onClick={() => handleReview(user, "accept")}
+                                disabled={reviewingId === user.id}
+                                className="p-1 rounded-lg text-green-400 hover:bg-green-500/10 transition-all"
+                                title="Accept"
+                              >
+                                {reviewingId === user.id ? <RefreshCw size={11} className="animate-spin" /> : <ThumbsUp size={11} />}
+                              </button>
+                              <button
+                                onClick={() => handleReview(user, "reject")}
+                                disabled={reviewingId === user.id}
+                                className="p-1 rounded-lg text-red-400 hover:bg-red-500/10 transition-all"
+                                title="Reject"
+                              >
+                                <ThumbsDown size={11} />
+                              </button>
+                            </div>
+                          ) : isRejected ? (
+                            <span className="text-[10px] text-red-400/70">Rejected</span>
+                          ) : (
+                            <span className="text-white/15 text-[10px]">—</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[10px] text-white/40">
+                          {user.userKey ? (
+                            <span style={{ color: GOLD }}>{user.userKey}</span>
+                          ) : (
+                            <span className="text-white/20">—</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-white/35 text-[10px]">
+                          {new Date(user.createdAt).toLocaleDateString("en-GB", {
+                            day: "2-digit", month: "short", year: "numeric",
+                          })}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleDelete(user.id)}
+                              disabled={deletingId === user.id}
+                              className="p-1.5 rounded-lg text-white/25 hover:text-red-400 hover:bg-red-500/10 transition-all"
+                              title="Delete user"
+                            >
+                              {deletingId === user.id
+                                ? <RefreshCw size={13} className="animate-spin" />
+                                : <Trash2 size={13} />}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

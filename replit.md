@@ -20,14 +20,20 @@ This project is a full-stack affiliate platform (FortuneX / Glamour) with user r
 ## Affiliate Platform Features
 
 ### Backend (artifacts/api-server)
-- `POST /api/users/register` — Register user, send welcome email via Resend
+- `POST /api/users/register` — Register user, send welcome email + admin alert via Resend
+- `POST /api/users/submit-receipt` — User submits payment receipt (base64 image/PDF), alerts admin
 - `GET /api/users/status/:email` — Check payment status
-- `POST /api/webhook/payment` — Generic webhook to mark payment as Paid + send confirmation email
 - `GET /api/admin/users` — List all users (supports ?status=, ?country=, ?search= filters)
 - `GET /api/admin/users/countries` — Distinct country list
 - `PATCH /api/admin/users/:id/status` — Toggle Pending/Paid (auto-generates UserKey + sends email)
+- `PATCH /api/admin/users/:id/review` — Accept (activate + UserKey email) or Reject (rejection email) receipt
 - `DELETE /api/admin/users/:id` — Delete user
 - `POST /api/admin/email/send` — Bulk email campaign (all/pending/paid, templates or custom HTML)
+
+### Bank Transfer Details
+- Bank: Sterling Bank
+- Account Number: 8810780504
+- Account Name: Glamour Fee FLW
 
 ### Frontend (artifacts/fortunex)
 - `/` — Landing page
