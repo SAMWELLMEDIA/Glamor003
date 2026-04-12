@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import {
   ArrowLeft, User, Mail, Phone, Eye, EyeOff,
   CheckCircle, Loader2, ArrowRight, Lock, Globe, Search, X,
-  Upload, Image, Clock,
+  Upload, Image, Clock, Copy, Check,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -224,6 +224,14 @@ export default function Register() {
   const [receiptDataUrl, setReceiptDataUrl] = useState<string | null>(null);
   const [receiptNote, setReceiptNote] = useState("");
   const [receiptError, setReceiptError] = useState("");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const copyText = (text: string, key: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2000);
+    });
+  };
 
   const set = (k: keyof FormData, v: string | boolean) =>
     setForm((p) => ({ ...p, [k]: v }));
@@ -755,19 +763,55 @@ export default function Register() {
                           Transfer to this account
                         </p>
                         {[
-                          { label: "Bank Name", value: "Sterling Bank", highlight: false },
-                          { label: "Account Name", value: "Glamour Fee FLW", highlight: false },
-                          { label: "Account Number", value: "8810780504", highlight: true },
-                          { label: "Amount", value: feeLabel, highlight: true },
-                          { label: "Reference", value: `FX-${form.email.split("@")[0].toUpperCase()}`, highlight: false },
+                          { label: "Bank Name",       value: "Sterling Bank",                                       highlight: false },
+                          { label: "Account Name",    value: "Glamour Fee FLW",                                     highlight: false },
+                          { label: "Account Number",  value: "8810780504",                                          highlight: true  },
+                          { label: "Amount",          value: feeLabel,                                              highlight: true  },
+                          { label: "Reference",       value: `FX-${form.email.split("@")[0].toUpperCase()}`,        highlight: false },
                         ].map(({ label, value, highlight }) => (
-                          <div key={label} className="flex items-center justify-between py-2 border-b border-white/[0.05] last:border-0">
-                            <span className="text-white/35 text-xs">{label}</span>
-                            <span className={`font-bold text-xs ${highlight ? "" : "text-white/80"}`} style={highlight ? { color: GOLD } : {}}>
-                              {value}
-                            </span>
+                          <div key={label} className="flex items-center justify-between py-2.5 border-b border-white/[0.05] last:border-0 gap-2">
+                            <span className="text-white/35 text-xs flex-shrink-0">{label}</span>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="font-bold text-xs truncate" style={{ color: highlight ? GOLD : "rgba(255,255,255,0.8)" }}>
+                                {value}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => copyText(value, label)}
+                                className="flex-shrink-0 w-6 h-6 rounded-md flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+                                style={{
+                                  background: copiedKey === label ? "rgba(34,197,94,0.15)" : "rgba(255,255,255,0.07)",
+                                  border: `1px solid ${copiedKey === label ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)"}`,
+                                }}
+                                title={`Copy ${label}`}
+                              >
+                                {copiedKey === label
+                                  ? <Check size={11} style={{ color: "#86efac" }} />
+                                  : <Copy size={11} style={{ color: "rgba(255,255,255,0.4)" }} />}
+                              </button>
+                            </div>
                           </div>
                         ))}
+
+                        {/* Copy all details button */}
+                        <button
+                          type="button"
+                          onClick={() => copyText(
+                            `Bank: Sterling Bank\nAccount Name: Glamour Fee FLW\nAccount Number: 8810780504\nAmount: ${feeLabel}\nReference: FX-${form.email.split("@")[0].toUpperCase()}`,
+                            "all"
+                          )}
+                          className="w-full mt-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                          style={{
+                            background: copiedKey === "all" ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.05)",
+                            border: `1px solid ${copiedKey === "all" ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)"}`,
+                            color: copiedKey === "all" ? "#86efac" : "rgba(255,255,255,0.5)",
+                          }}
+                        >
+                          {copiedKey === "all"
+                            ? <><Check size={13} /> All Details Copied!</>
+                            : <><Copy size={13} /> Copy All Account Details</>}
+                        </button>
+
                         <p className="text-[10px] text-white/20 pt-3 mt-1">
                           After transfer, tap the button below and upload your payment receipt.
                         </p>
