@@ -226,36 +226,58 @@ export default function Register() {
   const [receiptError, setReceiptError] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  /* ── If user is resuming from coming-soon page, jump to payment step ── */
+  /* ── If user is resuming (from email link or coming-soon page), jump to payment step ── */
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("resume") !== "1") return;
 
-    const raw = sessionStorage.getItem("glamour_user");
-    if (!raw) return;
+    const emailParam = params.get("email");
 
-    try {
-      const u = JSON.parse(raw);
-      /* pre-fill form with saved user details */
+    function applyUser(u: { fullName?: string; email?: string; phone?: string; country?: string; currency?: string; amount?: number }) {
       setForm((prev) => ({
         ...prev,
-        fullName: u.fullName  || "",
-        email:    u.email     || "",
-        phone:    u.phone     || "",
+        fullName: u.fullName || "",
+        email:    u.email    || "",
+        phone:    u.phone    || "",
       }));
-
-      /* try to match country by name */
       if (u.country) {
-        const match = COUNTRIES.find(
-          (c) => c.name.toLowerCase() === u.country.toLowerCase()
-        );
+        const match = COUNTRIES.find((c) => c.name.toLowerCase() === u.country!.toLowerCase());
         if (match) setCountry(match);
       }
-
-      /* jump straight to payment */
       setStep("payment");
+    }
+
+    /* — Path 1: email in URL → fetch user data from backend (works from email links) — */
+    if (emailParam) {
+      fetch(`/api/users/by-email?email=${encodeURIComponent(emailParam)}`)
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.email) {
+            /* if already paid or receipt submitted, redirect appropriately */
+            if (data.paymentStatus === "Paid") {
+              sessionStorage.setItem("glamour_user", JSON.stringify(data));
+              window.location.href = "/dashboard";
+              return;
+            }
+            if (data.verificationStatus === "receipt_submitted") {
+              sessionStorage.setItem("glamour_user", JSON.stringify(data));
+              window.location.href = "/payment-pending";
+              return;
+            }
+            applyUser(data);
+          }
+        })
+        .catch(() => { /* silently fall through to form step */ });
+      return;
+    }
+
+    /* — Path 2: no email param → fall back to sessionStorage (works from coming-soon page) — */
+    const raw = sessionStorage.getItem("glamour_user");
+    if (!raw) return;
+    try {
+      applyUser(JSON.parse(raw));
     } catch {
-      /* ignore parse errors — just stay on form step */
+      /* ignore parse errors — stay on form step */
     }
   }, []);
 

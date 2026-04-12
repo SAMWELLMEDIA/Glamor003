@@ -241,13 +241,15 @@ function divRow(): string {
    EMAIL TEMPLATES
 ══════════════════════════════════════════════════════ */
 
-export function welcomeEmailHtml(fullName: string): string {
+export function welcomeEmailHtml(fullName: string, email: string): string {
+  const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
   return shell(`
     ${header()}
     ${titleRow("Activate Your Account", "Complete setup to unlock your Glamour dashboard")}
     ${bodyRow(`
       <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
-      <p>Your account has been successfully created. To access your full dashboard and activate all earning features, complete your one-time account activation using the bank transfer details provided on the registration page.</p>
+      <p>Your account has been successfully created. To access your full dashboard and activate all earning features, complete your one-time payment using the bank transfer details on the next page.</p>
+      <p style="color:${T4};font-size:13px;">Your registration details are already saved — clicking the button below takes you straight to the payment step.</p>
     `)}
     ${benefitCard("What you unlock after activation:", [
       "Full dashboard access",
@@ -262,7 +264,7 @@ export function welcomeEmailHtml(fullName: string): string {
       "Glamour Access Activation",
       "Secure one-time payment. No recurring charges."
     )}
-    ${ctaRow("Activate Now", "https://glamourplatform.ng/register", "Secure one-time payment. No recurring charges.")}
+    ${ctaRow("Activate My Account", resumeLink, "Tap the button to continue right where you left off.")}
     ${divRow()}
     ${waRow("Need help with activation or have questions?")}
   `);
@@ -435,7 +437,7 @@ export async function sendWelcomeEmail(user: { fullName: string; email: string }
   await send(
     user.email,
     `Welcome to Glamour Platform — Activate Your Account, ${user.fullName}`,
-    welcomeEmailHtml(user.fullName)
+    welcomeEmailHtml(user.fullName, user.email)
   );
 }
 

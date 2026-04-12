@@ -99,6 +99,30 @@ router.post("/login", async (req, res) => {
   }
 });
 
+router.get("/by-email", async (req, res) => {
+  try {
+    const email = (req.query.email as string || "").toLowerCase().trim();
+    if (!email) return res.status(400).json({ error: "Email is required" });
+
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    return res.json({
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      country: user.country,
+      currency: user.currency,
+      amount: user.amount,
+      paymentStatus: user.paymentStatus,
+      verificationStatus: user.verificationStatus,
+    });
+  } catch (err) {
+    logger.error({ err }, "by-email error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
 router.post("/submit-receipt", async (req, res) => {
   try {
     const { email, receiptUrl, receiptNote } = req.body;
