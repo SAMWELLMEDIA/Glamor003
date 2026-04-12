@@ -793,25 +793,6 @@ export default function Register() {
                           </div>
                         ))}
 
-                        {/* Copy all details button */}
-                        <button
-                          type="button"
-                          onClick={() => copyText(
-                            `Bank: Sterling Bank\nAccount Name: Glamour Fee FLW\nAccount Number: 8810780504\nAmount: ${feeLabel}\nReference: FX-${form.email.split("@")[0].toUpperCase()}`,
-                            "all"
-                          )}
-                          className="w-full mt-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
-                          style={{
-                            background: copiedKey === "all" ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.05)",
-                            border: `1px solid ${copiedKey === "all" ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)"}`,
-                            color: copiedKey === "all" ? "#86efac" : "rgba(255,255,255,0.5)",
-                          }}
-                        >
-                          {copiedKey === "all"
-                            ? <><Check size={13} /> All Details Copied!</>
-                            : <><Copy size={13} /> Copy All Account Details</>}
-                        </button>
-
                         <p className="text-[10px] text-white/20 pt-3 mt-1">
                           After transfer, tap the button below and upload your payment receipt.
                         </p>
