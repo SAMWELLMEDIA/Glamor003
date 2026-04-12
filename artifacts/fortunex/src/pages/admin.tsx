@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Users, Mail, CheckCircle, Clock, Globe, Search, X, LogOut, RefreshCw,
   Send, Trash2, ChevronDown, BarChart3, Filter, AlertCircle, Eye, EyeOff,
-  FileImage, ThumbsUp, ThumbsDown, Bell, Copy, Phone, UserCircle, Info,
-  ClipboardList, Check,
+  FileImage, ThumbsUp, ThumbsDown, Bell, Phone, Info,
+  ClipboardList, Check, Wallet,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -37,26 +37,36 @@ const TEMPLATES = [
   { id: "custom",     label: "Custom Email"     },
 ];
 
-/* ─── helpers ─── */
-function username(email: string) { return email.split("@")[0]; }
+/* ── helpers ── */
+const uname = (email: string) => email.split("@")[0];
+const fmt   = (d: string)     => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+/* A user "has a deposit to review" if they uploaded a receipt and haven't been accepted yet */
+const needsReview = (u: User) =>
+  !!u.receiptUrl && u.verificationStatus !== "accepted" && u.paymentStatus !== "Paid";
 
-function fmt(date: string) {
-  return new Date(date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+/* ── clipboard helper ── */
+function useCopy() {
+  const [copied, setCopied] = useState<string | null>(null);
+  const copy = (text: string, key: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(key); setTimeout(() => setCopied(null), 2000);
+    });
+  };
+  return { copied, copy };
 }
 
-/* ─── Login ─── */
+/* ── Login ── */
 function LoginScreen({ onLogin }: { onLogin: (s: string) => void }) {
-  const [secret, setSecret] = useState("");
-  const [show,   setShow]   = useState(false);
-  const [error,  setError]  = useState("");
+  const [secret,  setSecret]  = useState("");
+  const [show,    setShow]    = useState(false);
+  const [error,   setError]   = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handle = async (e: React.FormEvent) => {
     e.preventDefault(); setLoading(true); setError("");
     try {
-      const res = await fetch(`${API}/users?secret=${encodeURIComponent(secret)}`);
-      if (res.status === 401) setError("Invalid admin secret. Please try again.");
-      else onLogin(secret);
+      const r = await fetch(`${API}/users?secret=${encodeURIComponent(secret)}`);
+      if (r.status === 401) setError("Invalid admin secret."); else onLogin(secret);
     } catch { setError("Connection failed."); }
     finally { setLoading(false); }
   };
@@ -66,24 +76,19 @@ function LoginScreen({ onLogin }: { onLogin: (s: string) => void }) {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: GOLD }}>
-            <BarChart3 size={26} color="#0C0900" />
+            <BarChart3 size={26} color="#020617" />
           </div>
           <h1 className="text-2xl font-black text-white">Admin Dashboard</h1>
           <p className="text-sm text-white/40 mt-1">Glamour Platform</p>
         </div>
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handle} className="space-y-4">
           <div className="relative">
-            <input
-              type={show ? "text" : "password"}
-              placeholder="Enter admin secret key"
-              value={secret}
-              onChange={(e) => setSecret(e.target.value)}
-              className="w-full border rounded-xl px-4 py-3 pr-11 text-white text-sm placeholder-white/20 outline-none transition-all"
-              style={{ background: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)" }}
-              autoFocus
-            />
+            <input type={show ? "text" : "password"} placeholder="Enter admin secret key"
+              value={secret} onChange={(e) => setSecret(e.target.value)} autoFocus
+              className="w-full border rounded-xl px-4 py-3 pr-11 text-white text-sm placeholder-white/20 outline-none"
+              style={{ background: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)" }} />
             <button type="button" onClick={() => setShow(!show)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70">
               {show ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
           </div>
@@ -94,8 +99,8 @@ function LoginScreen({ onLogin }: { onLogin: (s: string) => void }) {
             </div>
           )}
           <button type="submit" disabled={loading || !secret}
-            className="w-full py-3 font-bold text-sm rounded-xl transition-all disabled:opacity-40"
-            style={{ background: GOLD, color: "#0C0900" }}>
+            className="w-full py-3 font-bold text-sm rounded-xl disabled:opacity-40"
+            style={{ background: GOLD, color: "#020617" }}>
             {loading ? "Verifying…" : "Sign In"}
           </button>
         </form>
@@ -104,104 +109,84 @@ function LoginScreen({ onLogin }: { onLogin: (s: string) => void }) {
   );
 }
 
-/* ─── Email Composer ─── */
+/* ── Email Composer modal ── */
 function EmailComposer({ secret, onClose }: { secret: string; onClose: () => void }) {
   const [target,     setTarget]     = useState<"all"|"pending"|"paid">("all");
   const [template,   setTemplate]   = useState("welcome");
   const [subject,    setSubject]    = useState("");
   const [customHtml, setCustomHtml] = useState("");
   const [sending,    setSending]    = useState(false);
-  const [result,     setResult]     = useState<{ sent: number; failed: number } | null>(null);
+  const [result,     setResult]     = useState<{ sent: number; failed: number }|null>(null);
 
-  const handleSend = async () => {
+  const send = async () => {
     setSending(true); setResult(null);
     try {
-      const body: Record<string, string> = { target };
+      const body: Record<string,string> = { target };
       if (template === "custom") { body.subject = subject; body.html = customHtml; }
       else { body.template = template; body.subject = subject || "Message from Glamour"; }
-      const res  = await fetch(`${API}/email/send`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-admin-secret": secret },
+      const r = await fetch(`${API}/email/send`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-admin-secret": secret },
         body: JSON.stringify(body),
       });
-      const data = await res.json();
-      setResult({ sent: data.sent, failed: data.failed });
+      const d = await r.json();
+      setResult({ sent: d.sent, failed: d.failed });
     } catch { setResult({ sent: 0, failed: -1 }); }
     finally { setSending(false); }
   };
 
+  const inp = "w-full border rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none";
+  const inpStyle = { background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.08)" };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/70 backdrop-blur-sm">
       <div className="w-full max-w-lg rounded-2xl border border-white/[0.08] overflow-hidden" style={{ background: "#0f172a" }}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07]">
-          <div className="flex items-center gap-2">
-            <Mail size={18} style={{ color: GOLD }} />
-            <h2 className="font-bold text-white">Send Email Campaign</h2>
-          </div>
-          <button onClick={onClose} className="text-white/30 hover:text-white transition-colors"><X size={18} /></button>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07]" style={{ background: "#0b1220" }}>
+          <div className="flex items-center gap-2"><Mail size={18} style={{ color: GOLD }} /><h2 className="font-bold text-white">Send Email Campaign</h2></div>
+          <button onClick={onClose} className="text-white/30 hover:text-white"><X size={18} /></button>
         </div>
-        <div className="p-6 space-y-5">
+        <div className="p-6 space-y-4">
           <div>
             <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">Send To</label>
             <div className="flex gap-2">
               {(["all","pending","paid"] as const).map((t) => (
                 <button key={t} onClick={() => setTarget(t)}
-                  className="flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all"
-                  style={{
-                    background: target === t ? GOLD : "rgba(255,255,255,0.05)",
-                    color:      target === t ? "#0C0900" : "rgba(255,255,255,0.5)",
-                    border:     target === t ? "none" : "1px solid rgba(255,255,255,0.08)",
-                  }}>
-                  {t === "all" ? "All Users" : t === "pending" ? "Pending" : "Paid"}
+                  className="flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider"
+                  style={{ background: target===t ? GOLD : "rgba(255,255,255,0.05)", color: target===t ? "#020617" : "rgba(255,255,255,0.5)", border: target===t ? "none" : "1px solid rgba(255,255,255,0.08)" }}>
+                  {t === "all" ? "All" : t === "pending" ? "Pending" : "Paid"}
                 </button>
               ))}
             </div>
           </div>
           <div>
             <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">Template</label>
-            <select value={template} onChange={(e) => setTemplate(e.target.value)}
-              className="w-full border rounded-xl px-4 py-3 text-white text-sm outline-none transition-all"
-              style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.08)" }}>
-              {TEMPLATES.map((t) => (
-                <option key={t.id} value={t.id} style={{ background: "#0f172a" }}>{t.label}</option>
-              ))}
+            <select value={template} onChange={(e) => setTemplate(e.target.value)} className={inp} style={inpStyle}>
+              {TEMPLATES.map((t) => <option key={t.id} value={t.id} style={{ background: "#0f172a" }}>{t.label}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">Subject Line</label>
-            <input type="text" placeholder="Email subject (optional)" value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              className="w-full border rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none transition-all"
-              style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.08)" }} />
+            <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">Subject</label>
+            <input type="text" placeholder="Email subject (optional)" value={subject} onChange={(e) => setSubject(e.target.value)} className={inp} style={inpStyle} />
           </div>
           {template === "custom" && (
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">HTML Content</label>
-              <textarea placeholder="Paste your HTML…" value={customHtml} onChange={(e) => setCustomHtml(e.target.value)}
-                rows={5} className="w-full border rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none resize-none font-mono transition-all"
-                style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.08)" }} />
+              <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">HTML Body</label>
+              <textarea value={customHtml} onChange={(e) => setCustomHtml(e.target.value)} rows={5} className={`${inp} resize-none font-mono`} style={inpStyle} />
             </div>
           )}
           {result && (
             <div className="rounded-xl px-4 py-3 text-sm" style={{
-              background: result.failed === -1 ? "rgba(239,68,68,0.1)" : "rgba(34,197,94,0.1)",
-              border:     `1px solid ${result.failed === -1 ? "rgba(239,68,68,0.3)" : "rgba(34,197,94,0.3)"}`,
-              color:      result.failed === -1 ? "#f87171" : "#86efac",
+              background: result.failed===-1 ? "rgba(239,68,68,0.1)" : "rgba(34,197,94,0.1)",
+              border: `1px solid ${result.failed===-1 ? "rgba(239,68,68,0.3)" : "rgba(34,197,94,0.3)"}`,
+              color:  result.failed===-1 ? "#f87171" : "#86efac",
             }}>
-              {result.failed === -1
-                ? "Send failed. Check your API key."
-                : `Sent ${result.sent} email(s). ${result.failed > 0 ? `${result.failed} failed.` : ""}`}
+              {result.failed===-1 ? "Send failed." : `Sent ${result.sent} email(s). ${result.failed>0 ? `${result.failed} failed.` : ""}`}
             </div>
           )}
           <div className="flex gap-3 pt-1">
-            <button onClick={onClose}
-              className="flex-1 py-3 rounded-xl text-sm font-bold border text-white/50 hover:text-white transition-all"
-              style={{ borderColor: "rgba(255,255,255,0.08)" }}>
-              Cancel
-            </button>
-            <button onClick={handleSend} disabled={sending || (template === "custom" && !customHtml)}
-              className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-40"
-              style={{ background: GOLD, color: "#0C0900" }}>
+            <button onClick={onClose} className="flex-1 py-3 rounded-xl text-sm font-bold border text-white/50 hover:text-white" style={{ borderColor: "rgba(255,255,255,0.08)" }}>Cancel</button>
+            <button onClick={send} disabled={sending || (template==="custom" && !customHtml)}
+              className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-40"
+              style={{ background: GOLD, color: "#020617" }}>
               {sending ? <RefreshCw size={14} className="animate-spin" /> : <><Send size={14} /> Send</>}
             </button>
           </div>
@@ -211,154 +196,258 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
   );
 }
 
-/* ─── User Detail Modal ─── */
-function UserDetailModal({ user, onClose, onDelete, onStatusToggle, onReceipt, onReview, updatingId, deletingId, reviewingId }: {
-  user: User;
-  onClose: () => void;
-  onDelete: (id: string) => void;
-  onStatusToggle: (user: User) => void;
-  onReceipt: (user: User) => void;
-  onReview: (user: User, action: "accept"|"reject") => void;
-  updatingId: string | null;
-  deletingId: string | null;
+/* ── Receipt Viewer modal ── */
+function ReceiptModal({ user, onClose, onAccept, onReject, reviewingId }: {
+  user: User; onClose: () => void;
+  onAccept: () => void; onReject: () => void;
   reviewingId: string | null;
 }) {
-  const [copied, setCopied] = useState<string | null>(null);
-
-  const copy = (text: string, key: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(key);
-      setTimeout(() => setCopied(null), 2000);
-    });
-  };
-
-  const hasReceipt = user.verificationStatus === "receipt_submitted";
-
-  const rows = [
-    { label: "Full Name",   value: user.fullName  },
-    { label: "Username",    value: username(user.email) },
-    { label: "Email",       value: user.email     },
-    { label: "Phone",       value: user.phone     },
-    { label: "Country",     value: user.country   },
-    { label: "Currency",    value: user.currency  },
-    { label: "Amount Due",  value: `${user.currency} ${user.amount.toLocaleString()}` },
-    { label: "Package",     value: user.package   },
-    { label: "Status",      value: user.paymentStatus },
-    { label: "User Key",    value: user.userKey || "Not assigned" },
-    { label: "Registered",  value: fmt(user.createdAt) },
-  ];
-
+  const busy = reviewingId === user.id;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-lg rounded-2xl overflow-hidden border border-white/[0.1] max-h-[90vh] overflow-y-auto"
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm" onClick={onClose}>
+      <div className="w-full max-w-lg rounded-2xl overflow-hidden border border-white/[0.12] shadow-2xl"
         style={{ background: "#0f172a" }} onClick={(e) => e.stopPropagation()}>
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]"
-          style={{ background: "#0b1220" }}>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0"
-              style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>
-              {user.fullName.charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <p className="font-bold text-white text-sm">{user.fullName}</p>
-              <p className="text-[10px] text-white/35">@{username(user.email)}</p>
-            </div>
+        {/* header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]" style={{ background: "#0b1220" }}>
+          <div>
+            <h3 className="font-bold text-white">Payment Receipt</h3>
+            <p className="text-[10px] text-white/40 mt-0.5">{user.fullName} · {user.email}</p>
           </div>
           <button onClick={onClose} className="text-white/30 hover:text-white transition-colors"><X size={18} /></button>
         </div>
 
-        {/* Status badge */}
-        <div className="px-5 py-3 flex items-center gap-2 border-b border-white/[0.06]">
+        {/* receipt image */}
+        <div className="p-5">
+          {user.receiptUrl ? (
+            user.receiptUrl.startsWith("data:image") ? (
+              <img src={user.receiptUrl} alt="Receipt"
+                className="w-full rounded-xl object-contain max-h-72 border border-white/[0.06]"
+                style={{ background: "rgba(0,0,0,0.4)" }} />
+            ) : (
+              <a href={user.receiptUrl} target="_blank" rel="noreferrer"
+                className="flex flex-col items-center gap-3 py-10 rounded-xl border border-dashed border-white/[0.12] hover:border-white/[0.25] transition-colors text-white/50 hover:text-white/70">
+                <FileImage size={40} />
+                <span className="text-sm font-medium">PDF Receipt — click to open</span>
+              </a>
+            )
+          ) : (
+            <div className="flex flex-col items-center gap-3 py-10 text-white/30">
+              <FileImage size={40} />
+              <p className="text-sm">No receipt file</p>
+            </div>
+          )}
+
+          {/* note */}
+          {user.receiptNote && (
+            <div className="mt-4 p-3 rounded-xl border border-white/[0.07]" style={{ background: "rgba(255,255,255,0.03)" }}>
+              <p className="text-[10px] uppercase tracking-widest text-white/30 mb-1">User Note</p>
+              <p className="text-sm text-white/70 italic">"{user.receiptNote}"</p>
+            </div>
+          )}
+
+          {/* info strip */}
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {[
+              { label: "Amount",  value: `${user.currency} ${user.amount.toLocaleString()}` },
+              { label: "Country", value: user.country },
+              { label: "Phone",   value: user.phone   },
+            ].map((r) => (
+              <div key={r.label} className="rounded-xl p-3 border border-white/[0.06]" style={{ background: "rgba(255,255,255,0.025)" }}>
+                <p className="text-[9px] uppercase tracking-widest text-white/30 mb-1">{r.label}</p>
+                <p className="text-xs text-white/75 font-semibold truncate">{r.value}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* actions */}
+          {user.paymentStatus !== "Paid" && (
+            <div className="flex gap-3 mt-5">
+              <button onClick={onReject} disabled={busy}
+                className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 border border-red-500/30 text-red-400 hover:bg-red-500/10 disabled:opacity-40 transition-all">
+                {busy ? <RefreshCw size={14} className="animate-spin" /> : <ThumbsDown size={14} />}
+                Reject
+              </button>
+              <button onClick={onAccept} disabled={busy}
+                className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-40 transition-all"
+                style={{ background: "#22c55e", color: "#fff" }}>
+                {busy ? <RefreshCw size={14} className="animate-spin" /> : <ThumbsUp size={14} />}
+                Accept & Activate
+              </button>
+            </div>
+          )}
+          {user.paymentStatus === "Paid" && (
+            <div className="mt-4 rounded-xl p-3 text-sm text-center font-semibold"
+              style={{ background: "rgba(34,197,94,0.1)", color: "#86efac", border: "1px solid rgba(34,197,94,0.2)" }}>
+              <CheckCircle size={14} className="inline mr-2" />This deposit has already been approved.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── User Detail modal ── */
+function UserDetailModal({ user, onClose, onDelete, onStatusToggle, onOpenReceipt, onReview, updatingId, deletingId, reviewingId }: {
+  user: User; onClose: () => void;
+  onDelete: (id: string) => void;
+  onStatusToggle: (u: User) => void;
+  onOpenReceipt: (u: User) => void;
+  onReview: (u: User, a: "accept"|"reject") => void;
+  updatingId: string|null; deletingId: string|null; reviewingId: string|null;
+}) {
+  const { copied, copy } = useCopy();
+  const hasDeposit = needsReview(user);
+
+  const infoRows = [
+    { l: "Full Name",   v: user.fullName },
+    { l: "Username",    v: `@${uname(user.email)}` },
+    { l: "Email",       v: user.email },
+    { l: "Phone",       v: user.phone },
+    { l: "Country",     v: user.country },
+    { l: "Currency",    v: user.currency },
+    { l: "Amount Due",  v: `${user.currency} ${user.amount.toLocaleString()}` },
+    { l: "Package",     v: user.package },
+    { l: "Status",      v: user.paymentStatus },
+    { l: "User Key",    v: user.userKey || "Not yet assigned", gold: !!user.userKey },
+    { l: "Registered",  v: fmt(user.createdAt) },
+    ...(user.receiptSubmittedAt ? [{ l: "Receipt Sent", v: fmt(user.receiptSubmittedAt) }] : []),
+  ];
+
+  const fullText = `Name: ${user.fullName}\nUsername: @${uname(user.email)}\nEmail: ${user.email}\nPhone: ${user.phone}\nCountry: ${user.country}\nAmount: ${user.currency} ${user.amount.toLocaleString()}\nStatus: ${user.paymentStatus}\nUser Key: ${user.userKey||"N/A"}\nRegistered: ${fmt(user.createdAt)}`;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={onClose}>
+      <div className="w-full max-w-lg rounded-2xl overflow-hidden border border-white/[0.1] max-h-[90vh] overflow-y-auto shadow-2xl"
+        style={{ background: "#0f172a" }} onClick={(e) => e.stopPropagation()}>
+        {/* header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]" style={{ background: "#0b1220" }}>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-black"
+              style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>
+              {user.fullName.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <p className="font-bold text-white">{user.fullName}</p>
+              <p className="text-[10px] text-white/35">@{uname(user.email)}</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="text-white/30 hover:text-white"><X size={18} /></button>
+        </div>
+
+        {/* badges */}
+        <div className="px-5 py-3 flex flex-wrap gap-2 border-b border-white/[0.06]">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
             style={{
-              background: user.paymentStatus === "Paid" ? "rgba(34,197,94,0.12)" : "rgba(234,179,8,0.12)",
-              color:      user.paymentStatus === "Paid" ? "#86efac" : "#fde047",
-              border:     `1px solid ${user.paymentStatus === "Paid" ? "rgba(34,197,94,0.25)" : "rgba(234,179,8,0.25)"}`,
+              background: user.paymentStatus==="Paid" ? "rgba(34,197,94,0.12)" : "rgba(234,179,8,0.12)",
+              color:      user.paymentStatus==="Paid" ? "#86efac" : "#fde047",
+              border:     `1px solid ${user.paymentStatus==="Paid" ? "rgba(34,197,94,0.25)" : "rgba(234,179,8,0.25)"}`,
             }}>
-            {user.paymentStatus === "Paid" ? <CheckCircle size={10} /> : <Clock size={10} />}
+            {user.paymentStatus==="Paid" ? <CheckCircle size={10} /> : <Clock size={10} />}
             {user.paymentStatus}
           </span>
-          {hasReceipt && (
+          {hasDeposit && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
               style={{ background: "rgba(96,165,250,0.12)", color: "#93c5fd", border: "1px solid rgba(96,165,250,0.25)" }}>
-              <FileImage size={10} /> Receipt Submitted
+              <FileImage size={10} /> Receipt Pending Review
+            </span>
+          )}
+          {user.verificationStatus==="rejected" && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+              style={{ background: "rgba(239,68,68,0.1)", color: "#f87171", border: "1px solid rgba(239,68,68,0.2)" }}>
+              Rejected
             </span>
           )}
         </div>
 
-        {/* Info rows */}
-        <div className="p-5">
-          <div className="rounded-xl overflow-hidden border border-white/[0.07] mb-4">
-            {rows.map((r, i) => (
-              <div key={r.label}
-                className="flex items-center justify-between px-4 py-2.5 text-sm"
-                style={{ background: i % 2 === 0 ? "rgba(255,255,255,0.02)" : "transparent", borderBottom: i < rows.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none" }}>
-                <span className="text-white/35 text-xs w-28 flex-shrink-0">{r.label}</span>
-                <span className="text-white/85 text-xs font-medium text-right break-all" style={r.label === "User Key" && user.userKey ? { color: GOLD } : undefined}>{r.value}</span>
+        <div className="p-5 space-y-5">
+          {/* info table */}
+          <div className="rounded-xl overflow-hidden border border-white/[0.07]">
+            {infoRows.map((r, i) => (
+              <div key={r.l} className="flex items-center justify-between px-4 py-2.5"
+                style={{ background: i%2===0 ? "rgba(255,255,255,0.02)" : "transparent", borderBottom: i<infoRows.length-1 ? "1px solid rgba(255,255,255,0.04)" : "none" }}>
+                <span className="text-[10px] text-white/35 w-28 flex-shrink-0">{r.l}</span>
+                <span className="text-xs font-medium text-right break-all" style={{ color: (r as any).gold ? GOLD : "rgba(255,255,255,0.8)" }}>{r.v}</span>
               </div>
             ))}
           </div>
 
-          {/* Copy Actions */}
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-3">Quick Copy</p>
-          <div className="grid grid-cols-3 gap-2 mb-5">
-            {[
-              { key: "phone", label: "Phone",        icon: Phone,         text: user.phone },
-              { key: "email", label: "Email",         icon: Mail,          text: user.email },
-              { key: "all",   label: "Full Details",  icon: ClipboardList, text:
-                  `Name: ${user.fullName}\nUsername: @${username(user.email)}\nEmail: ${user.email}\nPhone: ${user.phone}\nCountry: ${user.country}\nAmount: ${user.currency} ${user.amount.toLocaleString()}\nStatus: ${user.paymentStatus}\nUser Key: ${user.userKey || "N/A"}\nRegistered: ${fmt(user.createdAt)}`,
-              },
-            ].map(({ key, label, icon: Icon, text }) => (
-              <button key={key} onClick={() => copy(text, key)}
-                className="flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-semibold transition-all hover:scale-105 active:scale-95"
-                style={{
-                  background: copied === key ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.04)",
-                  border:     `1px solid ${copied === key ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.08)"}`,
-                  color:      copied === key ? "#86efac" : "rgba(255,255,255,0.6)",
-                }}>
-                {copied === key ? <Check size={14} /> : <Icon size={14} />}
-                {copied === key ? "Copied!" : label}
-              </button>
-            ))}
+          {/* copy buttons */}
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-2">Quick Copy</p>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { k: "phone", label: "Phone",       icon: Phone,         text: user.phone },
+                { k: "email", label: "Email",        icon: Mail,          text: user.email },
+                { k: "all",   label: "Full Details", icon: ClipboardList, text: fullText   },
+              ].map(({ k, label, icon: Icon, text }) => (
+                <button key={k} onClick={() => copy(text, k)}
+                  className="flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-semibold transition-all hover:scale-105 active:scale-95"
+                  style={{
+                    background: copied===k ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.04)",
+                    border:     `1px solid ${copied===k ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.08)"}`,
+                    color:      copied===k ? "#86efac" : "rgba(255,255,255,0.55)",
+                  }}>
+                  {copied===k ? <Check size={14} /> : <Icon size={14} />}
+                  {copied===k ? "Copied!" : label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Receipt actions */}
-          {hasReceipt && (
-            <>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-3">Receipt Review</p>
-              <div className="flex gap-2 mb-4">
-                <button onClick={() => onReceipt(user)}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-                  style={{ background: "rgba(96,165,250,0.1)", color: "#93c5fd", border: "1px solid rgba(96,165,250,0.25)" }}>
-                  <FileImage size={13} /> View Receipt
-                </button>
-                <button onClick={() => onReview(user, "accept")} disabled={reviewingId === user.id}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
-                  style={{ background: "#22c55e", color: "#fff" }}>
-                  {reviewingId === user.id ? <RefreshCw size={12} className="animate-spin" /> : <ThumbsUp size={12} />} Accept
-                </button>
-                <button onClick={() => onReview(user, "reject")} disabled={reviewingId === user.id}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-40">
-                  <ThumbsDown size={12} /> Reject
-                </button>
+          {/* deposit review */}
+          {(hasDeposit || user.receiptUrl) && (
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-2">Deposit / Receipt</p>
+              <div className="rounded-xl border border-blue-500/20 p-4" style={{ background: "rgba(96,165,250,0.05)" }}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <FileImage size={15} className="text-blue-400" />
+                    <span className="text-sm text-white/70 font-medium">
+                      {user.receiptSubmittedAt ? `Submitted ${fmt(user.receiptSubmittedAt)}` : "Receipt on file"}
+                    </span>
+                  </div>
+                  <button onClick={() => onOpenReceipt(user)}
+                    className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:scale-105"
+                    style={{ background: "rgba(96,165,250,0.15)", color: "#93c5fd", border: "1px solid rgba(96,165,250,0.3)" }}>
+                    View Receipt
+                  </button>
+                </div>
+                {user.receiptNote && (
+                  <p className="text-xs text-white/50 italic mb-3">"{user.receiptNote}"</p>
+                )}
+                {user.paymentStatus !== "Paid" && (
+                  <div className="flex gap-2">
+                    <button onClick={() => onReview(user, "reject")} disabled={reviewingId===user.id}
+                      className="flex-1 py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 border border-red-500/30 text-red-400 hover:bg-red-500/10 disabled:opacity-40">
+                      {reviewingId===user.id ? <RefreshCw size={11} className="animate-spin" /> : <ThumbsDown size={11} />} Reject
+                    </button>
+                    <button onClick={() => onReview(user, "accept")} disabled={reviewingId===user.id}
+                      className="flex-1 py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40"
+                      style={{ background: "#22c55e", color: "#fff" }}>
+                      {reviewingId===user.id ? <RefreshCw size={11} className="animate-spin" /> : <ThumbsUp size={11} />} Accept & Activate
+                    </button>
+                  </div>
+                )}
+                {user.paymentStatus === "Paid" && (
+                  <p className="text-xs text-green-400 flex items-center gap-1.5"><CheckCircle size={12} /> Already approved</p>
+                )}
               </div>
-            </>
+            </div>
           )}
 
-          {/* Footer actions */}
-          <div className="flex gap-2">
-            <button onClick={() => onStatusToggle(user)} disabled={updatingId === user.id}
+          {/* footer */}
+          <div className="flex gap-2 pt-1">
+            <button onClick={() => onStatusToggle(user)} disabled={updatingId===user.id}
               className="flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
-              style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: "1px solid rgba(201,162,39,0.2)" }}>
-              {updatingId === user.id ? <RefreshCw size={12} className="animate-spin" /> : null}
+              style={{ background: "rgba(201,162,39,0.1)", color: GOLD, border: "1px solid rgba(201,162,39,0.2)" }}>
+              {updatingId===user.id && <RefreshCw size={11} className="animate-spin" />}
               Toggle Status
             </button>
             <button onClick={() => { if (confirm(`Delete ${user.fullName}?`)) { onDelete(user.id); onClose(); } }}
-              disabled={deletingId === user.id}
-              className="py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-red-400 hover:bg-red-500/10 border border-red-500/20 transition-all disabled:opacity-40">
-              {deletingId === user.id ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={13} />}
+              disabled={deletingId===user.id}
+              className="py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-red-400 hover:bg-red-500/10 border border-red-500/20 disabled:opacity-40">
+              {deletingId===user.id ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={13} />}
             </button>
           </div>
         </div>
@@ -367,62 +456,173 @@ function UserDetailModal({ user, onClose, onDelete, onStatusToggle, onReceipt, o
   );
 }
 
-/* ─── Main Dashboard ─── */
-export default function Admin() {
-  const [secret,       setSecret]       = useState<string | null>(() => sessionStorage.getItem("admin_secret"));
-  const [users,        setUsers]        = useState<User[]>([]);
-  const [stats,        setStats]        = useState<Stats>({ total: 0, paid: 0, pending: 0 });
-  const [loading,      setLoading]      = useState(false);
-  const [search,       setSearch]       = useState("");
-  const [statusFilter, setStatusFilter] = useState<"" | "Pending" | "Paid">("");
-  const [countryFilter,setCountryFilter]= useState("");
-  const [countries,    setCountries]    = useState<string[]>([]);
-  const [showEmailer,  setShowEmailer]  = useState(false);
-  const [deletingId,   setDeletingId]   = useState<string | null>(null);
-  const [updatingId,   setUpdatingId]   = useState<string | null>(null);
-  const [reviewingId,  setReviewingId]  = useState<string | null>(null);
-  const [error,        setError]        = useState("");
-  const [receiptModal, setReceiptModal] = useState<User | null>(null);
-  const [detailUser,   setDetailUser]   = useState<User | null>(null);
-  const [copiedCell,   setCopiedCell]   = useState<string | null>(null);
+/* ── Deposit Card (used in Deposits tab) ── */
+function DepositCard({ user, onView, onAccept, onReject, reviewingId }: {
+  user: User;
+  onView: () => void;
+  onAccept: () => void;
+  onReject: () => void;
+  reviewingId: string | null;
+}) {
+  const busy = reviewingId === user.id;
+  const approved = user.paymentStatus === "Paid";
+  return (
+    <div className="rounded-2xl border overflow-hidden"
+      style={{ background: "#0f172a", borderColor: approved ? "rgba(34,197,94,0.2)" : "rgba(96,165,250,0.18)" }}>
+      {/* top bar */}
+      <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]" style={{ background: "#0b1220" }}>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0"
+            style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>
+            {user.fullName.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <p className="font-bold text-white text-sm">{user.fullName}</p>
+            <p className="text-[10px] text-white/40">{user.email} · {user.country}</p>
+          </div>
+        </div>
+        {approved ? (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold"
+            style={{ background: "rgba(34,197,94,0.12)", color: "#86efac", border: "1px solid rgba(34,197,94,0.25)" }}>
+            <CheckCircle size={9} /> Approved
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold animate-pulse"
+            style={{ background: "rgba(96,165,250,0.12)", color: "#93c5fd", border: "1px solid rgba(96,165,250,0.25)" }}>
+            <Clock size={9} /> Pending
+          </span>
+        )}
+      </div>
 
-  const headers = { "x-admin-secret": secret || "" };
+      {/* body */}
+      <div className="p-5">
+        {/* receipt preview */}
+        {user.receiptUrl?.startsWith("data:image") ? (
+          <div className="relative mb-4 cursor-pointer group" onClick={onView}>
+            <img src={user.receiptUrl} alt="Receipt"
+              className="w-full h-40 object-cover rounded-xl border border-white/[0.06]"
+              style={{ background: "rgba(0,0,0,0.4)" }} />
+            <div className="absolute inset-0 flex items-center justify-center rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
+              style={{ background: "rgba(0,0,0,0.55)" }}>
+              <div className="flex items-center gap-2 text-white font-bold text-sm">
+                <Eye size={18} /> View Full Receipt
+              </div>
+            </div>
+          </div>
+        ) : (
+          <button onClick={onView}
+            className="w-full h-24 rounded-xl border border-dashed border-blue-500/30 flex flex-col items-center justify-center gap-2 hover:border-blue-500/50 transition-colors mb-4 text-blue-400 hover:text-blue-300">
+            <FileImage size={24} />
+            <span className="text-xs font-semibold">{user.receiptUrl ? "View PDF Receipt" : "No receipt file"}</span>
+          </button>
+        )}
+
+        {/* meta */}
+        <div className="grid grid-cols-2 gap-2 mb-4">
+          <div className="rounded-lg p-2.5 border border-white/[0.06]" style={{ background: "rgba(255,255,255,0.025)" }}>
+            <p className="text-[9px] text-white/30 uppercase tracking-widest mb-0.5">Amount</p>
+            <p className="text-sm font-black" style={{ color: GOLD }}>{user.currency} {user.amount.toLocaleString()}</p>
+          </div>
+          <div className="rounded-lg p-2.5 border border-white/[0.06]" style={{ background: "rgba(255,255,255,0.025)" }}>
+            <p className="text-[9px] text-white/30 uppercase tracking-widest mb-0.5">Phone</p>
+            <p className="text-sm font-semibold text-white/80">{user.phone}</p>
+          </div>
+        </div>
+
+        {user.receiptNote && (
+          <div className="rounded-lg p-3 mb-4 border border-white/[0.06] text-xs text-white/50 italic"
+            style={{ background: "rgba(255,255,255,0.02)" }}>
+            "{user.receiptNote}"
+          </div>
+        )}
+
+        {/* actions */}
+        {!approved ? (
+          <div className="flex gap-2">
+            <button onClick={onReject} disabled={busy}
+              className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 border border-red-500/30 text-red-400 hover:bg-red-500/10 disabled:opacity-40 transition-all">
+              {busy ? <RefreshCw size={13} className="animate-spin" /> : <ThumbsDown size={13} />} Reject
+            </button>
+            <button onClick={onAccept} disabled={busy}
+              className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-40 transition-all"
+              style={{ background: "#22c55e", color: "#fff" }}>
+              {busy ? <RefreshCw size={13} className="animate-spin" /> : <ThumbsUp size={13} />} Approve
+            </button>
+          </div>
+        ) : (
+          <button onClick={onView}
+            className="w-full py-3 rounded-xl text-xs font-bold border border-white/[0.08] text-white/40 hover:text-white/60 transition-colors">
+            View Receipt
+          </button>
+        )}
+
+        {user.receiptSubmittedAt && (
+          <p className="text-center text-[10px] text-white/25 mt-3">
+            Submitted {fmt(user.receiptSubmittedAt)}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ════════════════ Main Dashboard ════════════════ */
+export default function Admin() {
+  const [secret,        setSecret]        = useState<string|null>(() => sessionStorage.getItem("admin_secret"));
+  const [users,         setUsers]         = useState<User[]>([]);
+  const [stats,         setStats]         = useState<Stats>({ total:0, paid:0, pending:0 });
+  const [loading,       setLoading]       = useState(false);
+  const [search,        setSearch]        = useState("");
+  const [statusFilter,  setStatusFilter]  = useState<""|"Pending"|"Paid">("");
+  const [countryFilter, setCountryFilter] = useState("");
+  const [countries,     setCountries]     = useState<string[]>([]);
+  const [showEmailer,   setShowEmailer]   = useState(false);
+  const [deletingId,    setDeletingId]    = useState<string|null>(null);
+  const [updatingId,    setUpdatingId]    = useState<string|null>(null);
+  const [reviewingId,   setReviewingId]   = useState<string|null>(null);
+  const [error,         setError]         = useState("");
+  const [receiptModal,  setReceiptModal]  = useState<User|null>(null);
+  const [detailUser,    setDetailUser]    = useState<User|null>(null);
+  const [tab,           setTab]           = useState<"users"|"deposits">("users");
+  const { copied: cellCopied, copy: copyCell } = useCopy();
+
+  const hdrs = { "x-admin-secret": secret || "" };
 
   const fetchUsers = useCallback(async () => {
     if (!secret) return;
     setLoading(true); setError("");
     try {
-      const params = new URLSearchParams();
-      if (statusFilter)  params.set("status",  statusFilter);
-      if (countryFilter) params.set("country", countryFilter);
-      if (search)        params.set("search",  search);
-      const res  = await fetch(`${API}/users?${params}`, { headers });
-      if (res.status === 401) { setSecret(null); sessionStorage.removeItem("admin_secret"); return; }
-      const data = await res.json();
-      setUsers(data.users || []);
-      setStats(data.stats || { total: 0, paid: 0, pending: 0 });
+      const p = new URLSearchParams();
+      if (statusFilter)  p.set("status",  statusFilter);
+      if (countryFilter) p.set("country", countryFilter);
+      if (search)        p.set("search",  search);
+      const r = await fetch(`${API}/users?${p}`, { headers: hdrs });
+      if (r.status === 401) { setSecret(null); sessionStorage.removeItem("admin_secret"); return; }
+      const d = await r.json();
+      setUsers(d.users || []);
+      setStats(d.stats || { total:0, paid:0, pending:0 });
     } catch { setError("Failed to load users."); }
-    finally  { setLoading(false); }
+    finally { setLoading(false); }
   }, [secret, statusFilter, countryFilter, search]);
 
   const fetchCountries = useCallback(async () => {
     if (!secret) return;
     try {
-      const res  = await fetch(`${API}/users/countries`, { headers });
-      const data = await res.json();
-      setCountries(data.countries || []);
+      const r = await fetch(`${API}/users/countries`, { headers: hdrs });
+      const d = await r.json();
+      setCountries(d.countries || []);
     } catch {}
   }, [secret]);
 
   useEffect(() => { fetchUsers(); fetchCountries(); }, [fetchUsers, fetchCountries]);
 
   const handleLogin  = (s: string) => { sessionStorage.setItem("admin_secret", s); setSecret(s); };
-  const handleLogout = ()           => { sessionStorage.removeItem("admin_secret");  setSecret(null); };
+  const handleLogout = ()           => { sessionStorage.removeItem("admin_secret"); setSecret(null); };
 
   const handleDelete = async (id: string) => {
     setDeletingId(id);
     try {
-      await fetch(`${API}/users/${id}`, { method: "DELETE", headers });
+      await fetch(`${API}/users/${id}`, { method: "DELETE", headers: hdrs });
       setUsers((p) => p.filter((u) => u.id !== id));
       setStats((p) => ({ ...p, total: p.total - 1 }));
     } catch {} finally { setDeletingId(null); }
@@ -432,102 +632,65 @@ export default function Admin() {
     const next = user.paymentStatus === "Pending" ? "Paid" : "Pending";
     setUpdatingId(user.id);
     try {
-      const res  = await fetch(`${API}/users/${user.id}/status`, {
-        method: "PATCH", headers: { ...headers, "Content-Type": "application/json" },
+      const r = await fetch(`${API}/users/${user.id}/status`, {
+        method:"PATCH", headers:{ ...hdrs,"Content-Type":"application/json" },
         body: JSON.stringify({ paymentStatus: next }),
       });
-      const data = await res.json();
-      if (data.success) {
-        setUsers((p) => p.map((u) => (u.id === user.id ? { ...u, ...data.user } : u)));
-        setStats((p) => ({ ...p, paid: next === "Paid" ? p.paid + 1 : p.paid - 1, pending: next === "Pending" ? p.pending + 1 : p.pending - 1 }));
+      const d = await r.json();
+      if (d.success) {
+        setUsers((p) => p.map((u) => u.id===user.id ? { ...u,...d.user } : u));
+        setStats((p) => ({ ...p, paid:next==="Paid"?p.paid+1:p.paid-1, pending:next==="Pending"?p.pending+1:p.pending-1 }));
       }
     } catch {} finally { setUpdatingId(null); }
   };
 
-  const handleReview = async (user: User, action: "accept" | "reject") => {
+  const handleReview = async (user: User, action: "accept"|"reject") => {
     setReviewingId(user.id);
     try {
-      const res  = await fetch(`${API}/users/${user.id}/review`, {
-        method: "PATCH", headers: { ...headers, "Content-Type": "application/json" },
+      const r = await fetch(`${API}/users/${user.id}/review`, {
+        method:"PATCH", headers:{ ...hdrs,"Content-Type":"application/json" },
         body: JSON.stringify({ action }),
       });
-      const data = await res.json();
-      if (data.success) {
-        setUsers((p) => p.map((u) => (u.id === user.id ? { ...u, ...data.user } : u)));
-        if (action === "accept") setStats((p) => ({ ...p, paid: p.paid + 1, pending: Math.max(0, p.pending - 1) }));
-        setReceiptModal(null);
-        setDetailUser((prev) => prev?.id === user.id ? { ...prev, ...data.user } : prev);
+      const d = await r.json();
+      if (d.success) {
+        setUsers((p) => p.map((u) => u.id===user.id ? { ...u,...d.user } : u));
+        if (action === "accept") setStats((p) => ({ ...p, paid:p.paid+1, pending:Math.max(0,p.pending-1) }));
+        /* refresh the receipt modal & detail modal if open */
+        setReceiptModal((prev) => prev?.id===user.id ? { ...prev,...d.user } : prev);
+        setDetailUser((prev)   => prev?.id===user.id ? { ...prev,...d.user } : prev);
       }
     } catch {} finally { setReviewingId(null); }
   };
 
-  const copyCell = (text: string, key: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopiedCell(key);
-      setTimeout(() => setCopiedCell(null), 2000);
-    });
-  };
-
   if (!secret) return <LoginScreen onLogin={handleLogin} />;
 
-  const receiptPending = users.filter((u) => u.verificationStatus === "receipt_submitted").length;
+  const depositUsers    = users.filter((u) => !!u.receiptUrl);
+  const pendingDeposits = depositUsers.filter((u) => needsReview(u)).length;
+  const receiptPending  = pendingDeposits;
 
   return (
     <div className="min-h-screen text-white font-sans" style={{ background: "#020617" }}>
 
-      {/* ── Modals ── */}
+      {/* ── modals ── */}
       {showEmailer && <EmailComposer secret={secret} onClose={() => setShowEmailer(false)} />}
 
-      {/* Receipt Viewer */}
       {receiptModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl overflow-hidden border border-white/[0.1]" style={{ background: "#0f172a" }}>
-            <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]" style={{ background: "#0b1220" }}>
-              <div>
-                <h3 className="font-bold text-white text-sm">Payment Receipt</h3>
-                <p className="text-[10px] text-white/35 mt-0.5">{receiptModal.fullName} · {receiptModal.email}</p>
-              </div>
-              <button onClick={() => setReceiptModal(null)} className="text-white/30 hover:text-white"><X size={18} /></button>
-            </div>
-            <div className="p-5">
-              {receiptModal.receiptUrl?.startsWith("data:image") ? (
-                <img src={receiptModal.receiptUrl} alt="Receipt" className="w-full rounded-xl max-h-80 object-contain" style={{ background: "rgba(0,0,0,0.3)" }} />
-              ) : (
-                <div className="flex flex-col items-center py-10 text-white/40">
-                  <FileImage size={40} className="mb-3" />
-                  <p className="text-sm">PDF — cannot preview inline</p>
-                </div>
-              )}
-              {receiptModal.receiptNote && (
-                <div className="mt-4 p-3 rounded-xl border border-white/[0.07]" style={{ background: "rgba(255,255,255,0.04)" }}>
-                  <p className="text-[10px] text-white/30 mb-1 uppercase tracking-widest">User Note</p>
-                  <p className="text-sm text-white/70 italic">"{receiptModal.receiptNote}"</p>
-                </div>
-              )}
-              <div className="flex gap-3 mt-5">
-                <button onClick={() => handleReview(receiptModal, "reject")} disabled={reviewingId === receiptModal.id}
-                  className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-40">
-                  {reviewingId === receiptModal.id ? <RefreshCw size={14} className="animate-spin" /> : <ThumbsDown size={14} />} Reject
-                </button>
-                <button onClick={() => handleReview(receiptModal, "accept")} disabled={reviewingId === receiptModal.id}
-                  className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-40"
-                  style={{ background: "#22c55e", color: "#fff" }}>
-                  {reviewingId === receiptModal.id ? <RefreshCw size={14} className="animate-spin" /> : <ThumbsUp size={14} />} Accept & Activate
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ReceiptModal
+          user={receiptModal}
+          onClose={() => setReceiptModal(null)}
+          onAccept={() => handleReview(receiptModal, "accept")}
+          onReject={() => handleReview(receiptModal, "reject")}
+          reviewingId={reviewingId}
+        />
       )}
 
-      {/* User Detail */}
       {detailUser && (
         <UserDetailModal
           user={detailUser}
           onClose={() => setDetailUser(null)}
           onDelete={handleDelete}
           onStatusToggle={handleStatusToggle}
-          onReceipt={(u) => { setReceiptModal(u); setDetailUser(null); }}
+          onOpenReceipt={(u) => { setReceiptModal(u); }}
           onReview={handleReview}
           updatingId={updatingId}
           deletingId={deletingId}
@@ -535,13 +698,13 @@ export default function Admin() {
         />
       )}
 
-      {/* ── Header ── */}
+      {/* ── header ── */}
       <header className="sticky top-0 z-40 border-b border-white/[0.07]"
-        style={{ background: "rgba(2,6,23,0.95)", backdropFilter: "blur(16px)" }}>
+        style={{ background: "rgba(2,6,23,0.96)", backdropFilter: "blur(16px)" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: GOLD }}>
-              <BarChart3 size={16} color="#0C0900" />
+              <BarChart3 size={16} color="#020617" />
             </div>
             <div>
               <h1 className="font-black text-sm text-white leading-none">Admin Dashboard</h1>
@@ -550,14 +713,14 @@ export default function Admin() {
           </div>
           <div className="flex items-center gap-2">
             <button onClick={() => setShowEmailer(true)}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold"
               style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: `1px solid rgba(201,162,39,0.2)` }}>
               <Mail size={13} /> Email Campaign
             </button>
-            <button onClick={fetchUsers} className="p-2 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-all" title="Refresh">
+            <button onClick={fetchUsers} className="p-2 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-all">
               <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
             </button>
-            <button onClick={handleLogout} className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-all" title="Log out">
+            <button onClick={handleLogout} className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-all">
               <LogOut size={15} />
             </button>
           </div>
@@ -566,308 +729,331 @@ export default function Admin() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
 
-        {/* ── Stats ── */}
+        {/* ── stats ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {[
-            { label: "Total Registered", value: stats.total,      icon: Users,       color: "#6366f1" },
-            { label: "Paid Members",     value: stats.paid,       icon: CheckCircle, color: "#22c55e" },
-            { label: "Pending Payment",  value: stats.pending,    icon: Clock,       color: GOLD      },
-            { label: "Receipts Pending", value: receiptPending,   icon: Bell,        color: "#60a5fa" },
+            { label: "Total Registered", value: stats.total,    icon: Users,       color: "#6366f1" },
+            { label: "Paid Members",     value: stats.paid,     icon: CheckCircle, color: "#22c55e" },
+            { label: "Pending Payment",  value: stats.pending,  icon: Clock,       color: GOLD      },
+            { label: "Deposits Pending", value: receiptPending, icon: Wallet,      color: "#60a5fa" },
           ].map(({ label, value, icon: Icon, color }) => (
-            <div key={label} className="rounded-2xl p-4 border border-white/[0.06] relative overflow-hidden"
-              style={{ background: "rgba(255,255,255,0.025)" }}>
+            <div key={label}
+              className="rounded-2xl p-4 border border-white/[0.06] relative overflow-hidden cursor-pointer transition-all hover:border-white/[0.12]"
+              style={{ background: "rgba(255,255,255,0.025)" }}
+              onClick={() => label === "Deposits Pending" && setTab("deposits")}>
               <div className="flex items-center justify-between mb-2">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/30">{label}</p>
-                <div className="p-1.5 rounded-lg" style={{ background: `${color}18` }}>
-                  <Icon size={14} style={{ color }} />
-                </div>
+                <div className="p-1.5 rounded-lg" style={{ background: `${color}18` }}><Icon size={14} style={{ color }} /></div>
               </div>
               <p className="text-3xl font-black" style={{ color }}>{value}</p>
-              {label === "Receipts Pending" && value > 0 && (
+              {label === "Deposits Pending" && value > 0 && (
                 <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
               )}
             </div>
           ))}
         </div>
 
-        {/* ── Filters ── */}
-        <div className="flex flex-wrap gap-3 mb-5">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/25" />
-            <input type="text" placeholder="Search by name, email or phone…" value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full border rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-white/20 outline-none transition-all"
-              style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.07)" }} />
-            {search && (
-              <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60">
-                <X size={13} />
-              </button>
-            )}
-          </div>
-          <div className="relative">
-            <Filter size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="border rounded-xl pl-9 pr-8 py-2.5 text-sm text-white outline-none appearance-none transition-all"
-              style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.07)" }}>
-              <option value="" style={{ background: "#0f172a" }}>All Status</option>
-              <option value="Pending" style={{ background: "#0f172a" }}>Pending</option>
-              <option value="Paid"    style={{ background: "#0f172a" }}>Paid</option>
-            </select>
-            <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
-          </div>
-          {countries.length > 0 && (
-            <div className="relative">
-              <Globe size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
-              <select value={countryFilter} onChange={(e) => setCountryFilter(e.target.value)}
-                className="border rounded-xl pl-9 pr-8 py-2.5 text-sm text-white outline-none appearance-none transition-all"
-                style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.07)" }}>
-                <option value="" style={{ background: "#0f172a" }}>All Countries</option>
-                {countries.map((c) => <option key={c} value={c} style={{ background: "#0f172a" }}>{c}</option>)}
-              </select>
-              <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
-            </div>
-          )}
-          <button onClick={() => setShowEmailer(true)}
-            className="sm:hidden flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold"
-            style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: `1px solid rgba(201,162,39,0.2)` }}>
-            <Mail size={13} /> Email
-          </button>
+        {/* ── tab bar ── */}
+        <div className="flex gap-1 mb-6 p-1 rounded-xl w-fit" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
+          {([
+            { id: "users",    label: "All Users",     icon: Users,  count: stats.total    },
+            { id: "deposits", label: "Deposits",       icon: Wallet, count: depositUsers.length, alert: pendingDeposits > 0 },
+          ] as const).map(({ id, label, icon: Icon, count, alert }) => (
+            <button key={id} onClick={() => setTab(id)}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all"
+              style={{
+                background: tab===id ? (id==="deposits" ? "rgba(96,165,250,0.15)" : "rgba(255,255,255,0.08)") : "transparent",
+                color:      tab===id ? (id==="deposits" ? "#93c5fd" : "rgba(255,255,255,0.9)") : "rgba(255,255,255,0.4)",
+              }}>
+              <Icon size={13} />
+              {label}
+              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black"
+                style={{ background: (alert && tab!==id) ? "rgba(96,165,250,0.25)" : "rgba(255,255,255,0.08)", color: (alert && tab!==id) ? "#93c5fd" : "inherit" }}>
+                {count}
+              </span>
+              {alert && tab!==id && <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />}
+            </button>
+          ))}
         </div>
 
-        {/* ── Error ── */}
-        {error && (
-          <div className="flex items-center gap-2 text-red-400 text-sm rounded-xl px-4 py-3 mb-4"
-            style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.2)" }}>
-            <AlertCircle size={15} /> {error}
+        {/* ═══════════════ DEPOSITS TAB ═══════════════ */}
+        {tab === "deposits" && (
+          <div>
+            {depositUsers.length === 0 ? (
+              <div className="text-center py-24 text-white/30">
+                <Wallet size={40} className="mx-auto mb-3 opacity-30" />
+                <p className="text-sm">No deposit receipts submitted yet</p>
+                <p className="text-xs mt-1 text-white/20">Receipts will appear here when users upload them</p>
+              </div>
+            ) : (
+              <>
+                {pendingDeposits > 0 && (
+                  <div className="flex items-center gap-3 px-4 py-3 rounded-xl mb-5 border border-blue-500/20"
+                    style={{ background: "rgba(96,165,250,0.05)" }}>
+                    <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse flex-shrink-0" />
+                    <p className="text-sm text-blue-300 font-semibold">
+                      {pendingDeposits} deposit{pendingDeposits > 1 ? "s" : ""} waiting for your review
+                    </p>
+                  </div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {depositUsers.map((user) => (
+                    <DepositCard
+                      key={user.id}
+                      user={user}
+                      onView={() => setReceiptModal(user)}
+                      onAccept={() => handleReview(user, "accept")}
+                      onReject={() => handleReview(user, "reject")}
+                      reviewingId={reviewingId}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         )}
 
-        {/* ── Table ── */}
-        <div className="rounded-2xl border border-white/[0.06] overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
-          {loading && users.length === 0 ? (
-            <div className="flex items-center justify-center py-20">
-              <RefreshCw size={24} className="animate-spin text-white/20" />
+        {/* ═══════════════ USERS TAB ═══════════════ */}
+        {tab === "users" && (
+          <>
+            {/* filters */}
+            <div className="flex flex-wrap gap-3 mb-5">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/25" />
+                <input type="text" placeholder="Search name, email or phone…" value={search} onChange={(e) => setSearch(e.target.value)}
+                  className="w-full border rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-white/20 outline-none"
+                  style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.07)" }} />
+                {search && (
+                  <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60"><X size={13} /></button>
+                )}
+              </div>
+              <div className="relative">
+                <Filter size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
+                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)}
+                  className="border rounded-xl pl-9 pr-8 py-2.5 text-sm text-white outline-none appearance-none"
+                  style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.07)" }}>
+                  <option value=""        style={{ background: "#0f172a" }}>All Status</option>
+                  <option value="Pending" style={{ background: "#0f172a" }}>Pending</option>
+                  <option value="Paid"    style={{ background: "#0f172a" }}>Paid</option>
+                </select>
+                <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
+              </div>
+              {countries.length > 0 && (
+                <div className="relative">
+                  <Globe size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
+                  <select value={countryFilter} onChange={(e) => setCountryFilter(e.target.value)}
+                    className="border rounded-xl pl-9 pr-8 py-2.5 text-sm text-white outline-none appearance-none"
+                    style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.07)" }}>
+                    <option value="" style={{ background: "#0f172a" }}>All Countries</option>
+                    {countries.map((c) => <option key={c} value={c} style={{ background: "#0f172a" }}>{c}</option>)}
+                  </select>
+                  <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
+                </div>
+              )}
+              <button onClick={() => setShowEmailer(true)}
+                className="sm:hidden flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold"
+                style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: `1px solid rgba(201,162,39,0.2)` }}>
+                <Mail size={13} /> Email
+              </button>
             </div>
-          ) : users.length === 0 ? (
-            <div className="text-center py-20 text-white/30">
-              <Users size={36} className="mx-auto mb-3 opacity-30" />
-              <p className="text-sm">No users found</p>
-              {(statusFilter || countryFilter || search) && (
-                <button onClick={() => { setStatusFilter(""); setCountryFilter(""); setSearch(""); }}
-                  className="mt-2 text-xs hover:opacity-80 transition-opacity" style={{ color: GOLD }}>
-                  Clear filters
-                </button>
+
+            {error && (
+              <div className="flex items-center gap-2 text-red-400 text-sm rounded-xl px-4 py-3 mb-4"
+                style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.2)" }}>
+                <AlertCircle size={15} /> {error}
+              </div>
+            )}
+
+            {/* table */}
+            <div className="rounded-2xl border border-white/[0.06] overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
+              {loading && users.length === 0 ? (
+                <div className="flex items-center justify-center py-20"><RefreshCw size={24} className="animate-spin text-white/20" /></div>
+              ) : users.length === 0 ? (
+                <div className="text-center py-20 text-white/30">
+                  <Users size={36} className="mx-auto mb-3 opacity-30" />
+                  <p className="text-sm">No users found</p>
+                  {(statusFilter || countryFilter || search) && (
+                    <button onClick={() => { setStatusFilter(""); setCountryFilter(""); setSearch(""); }}
+                      className="mt-2 text-xs" style={{ color: GOLD }}>Clear filters</button>
+                  )}
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm min-w-[960px]">
+                    <thead>
+                      <tr className="border-b border-white/[0.06]" style={{ background: "rgba(255,255,255,0.02)" }}>
+                        {["Full Name","Username","Email","Phone Number","Payment Status","Date Registered","Actions"].map((h) => (
+                          <th key={h} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-widest text-white/25 whitespace-nowrap">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {users.map((user) => {
+                        const hasDeposit = needsReview(user);
+                        const rk = user.id;
+                        return (
+                          <tr key={user.id} className="border-b border-white/[0.04] transition-colors group"
+                            style={{ background: hasDeposit ? "rgba(96,165,250,0.03)" : undefined }}
+                            onMouseEnter={(e) => { if (!hasDeposit) e.currentTarget.style.background = "rgba(255,255,255,0.02)"; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.background = hasDeposit ? "rgba(96,165,250,0.03)" : ""; }}>
+
+                            {/* full name */}
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-black"
+                                  style={{ background: "rgba(201,162,39,0.12)", color: GOLD }}>
+                                  {user.fullName.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                  <p className="font-semibold text-white text-xs leading-none mb-0.5">{user.fullName}</p>
+                                  <p className="text-white/30 text-[10px]">{user.country}</p>
+                                </div>
+                              </div>
+                            </td>
+
+                            {/* username */}
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <span className="text-xs font-mono" style={{ color: GOLD }}>@{uname(user.email)}</span>
+                            </td>
+
+                            {/* email */}
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-white/60 text-xs">{user.email}</span>
+                                <button onClick={() => copyCell(user.email, `e-${rk}`)}
+                                  className="opacity-0 group-hover:opacity-100 p-1 rounded text-white/30 hover:text-white/70 transition-all">
+                                  {cellCopied===`e-${rk}` ? <Check size={11} className="text-green-400" /> : <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>}
+                                </button>
+                              </div>
+                            </td>
+
+                            {/* phone */}
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-white/60 text-xs">{user.phone}</span>
+                                <button onClick={() => copyCell(user.phone, `p-${rk}`)}
+                                  className="opacity-0 group-hover:opacity-100 p-1 rounded text-white/30 hover:text-white/70 transition-all">
+                                  {cellCopied===`p-${rk}` ? <Check size={11} className="text-green-400" /> : <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>}
+                                </button>
+                              </div>
+                            </td>
+
+                            {/* status */}
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <div className="flex flex-col gap-1">
+                                <button onClick={() => handleStatusToggle(user)} disabled={updatingId===user.id}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider hover:scale-105 w-fit"
+                                  style={{
+                                    background: user.paymentStatus==="Paid" ? "rgba(34,197,94,0.12)" : "rgba(234,179,8,0.12)",
+                                    color:      user.paymentStatus==="Paid" ? "#86efac" : "#fde047",
+                                    border:     `1px solid ${user.paymentStatus==="Paid" ? "rgba(34,197,94,0.25)" : "rgba(234,179,8,0.25)"}`,
+                                  }}>
+                                  {updatingId===user.id ? <RefreshCw size={9} className="animate-spin" /> : user.paymentStatus==="Paid" ? <CheckCircle size={9} /> : <Clock size={9} />}
+                                  {user.paymentStatus}
+                                </button>
+                                {hasDeposit && (
+                                  <button onClick={() => { setReceiptModal(user); }}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold w-fit hover:opacity-80"
+                                    style={{ background:"rgba(96,165,250,0.12)", color:"#93c5fd", border:"1px solid rgba(96,165,250,0.2)" }}>
+                                    <FileImage size={8} /> Receipt
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+
+                            {/* date */}
+                            <td className="px-4 py-3 text-white/40 text-xs whitespace-nowrap">{fmt(user.createdAt)}</td>
+
+                            {/* actions */}
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <div className="flex items-center gap-1">
+                                {/* Details */}
+                                <button onClick={() => setDetailUser(user)}
+                                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-all hover:scale-105"
+                                  style={{ background:"rgba(99,102,241,0.12)", color:"#a5b4fc", border:"1px solid rgba(99,102,241,0.2)" }}>
+                                  <Info size={11} /> Details
+                                </button>
+
+                                {/* View Deposit — prominent when receipt exists */}
+                                {user.receiptUrl && (
+                                  <button onClick={() => setReceiptModal(user)}
+                                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-all hover:scale-105"
+                                    style={{
+                                      background: hasDeposit ? "rgba(96,165,250,0.15)" : "rgba(255,255,255,0.04)",
+                                      color:      hasDeposit ? "#93c5fd" : "rgba(255,255,255,0.35)",
+                                      border:     `1px solid ${hasDeposit ? "rgba(96,165,250,0.3)" : "rgba(255,255,255,0.08)"}`,
+                                    }}>
+                                    <Wallet size={11} />
+                                    {hasDeposit ? "Deposit" : "Receipt"}
+                                  </button>
+                                )}
+
+                                {/* Quick accept */}
+                                {hasDeposit && (
+                                  <button onClick={() => handleReview(user, "accept")} disabled={reviewingId===user.id}
+                                    className="p-1.5 rounded-lg text-green-400 hover:bg-green-500/10 transition-all disabled:opacity-40" title="Approve">
+                                    {reviewingId===user.id ? <RefreshCw size={11} className="animate-spin" /> : <ThumbsUp size={11} />}
+                                  </button>
+                                )}
+
+                                {/* Quick reject */}
+                                {hasDeposit && (
+                                  <button onClick={() => handleReview(user, "reject")} disabled={reviewingId===user.id}
+                                    className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-40" title="Reject">
+                                    <ThumbsDown size={11} />
+                                  </button>
+                                )}
+
+                                {/* Copy phone */}
+                                <button onClick={() => copyCell(user.phone, `cp-${rk}`)}
+                                  className="p-1.5 rounded-lg transition-all hover:scale-105"
+                                  style={{ color: cellCopied===`cp-${rk}` ? "#86efac" : "rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.04)" }}>
+                                  {cellCopied===`cp-${rk}` ? <Check size={11} /> : <Phone size={11} />}
+                                </button>
+
+                                {/* Copy all */}
+                                <button onClick={() => copyCell(
+                                  `Name: ${user.fullName}\nEmail: ${user.email}\nPhone: ${user.phone}\nCountry: ${user.country}\nAmount: ${user.currency} ${user.amount.toLocaleString()}\nStatus: ${user.paymentStatus}\nKey: ${user.userKey||"N/A"}`,
+                                  `ca-${rk}`
+                                )}
+                                  className="p-1.5 rounded-lg transition-all hover:scale-105"
+                                  style={{ color: cellCopied===`ca-${rk}` ? "#86efac" : GOLD, background: "rgba(201,162,39,0.06)", border:"1px solid rgba(201,162,39,0.15)" }}>
+                                  {cellCopied===`ca-${rk}` ? <Check size={11} /> : <ClipboardList size={11} />}
+                                </button>
+
+                                {/* Delete */}
+                                <button onClick={() => { if (confirm(`Delete ${user.fullName}?`)) handleDelete(user.id); }}
+                                  disabled={deletingId===user.id}
+                                  className="p-1.5 rounded-lg text-white/20 hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-40">
+                                  {deletingId===user.id ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* footer */}
+              {users.length > 0 && (
+                <div className="px-4 py-3 border-t border-white/[0.05] flex items-center justify-between"
+                  style={{ background: "rgba(255,255,255,0.01)" }}>
+                  <p className="text-xs text-white/30">
+                    Showing <span className="text-white/55 font-semibold">{users.length}</span> of <span className="text-white/55 font-semibold">{stats.total}</span> users
+                  </p>
+                  <div className="flex items-center gap-4 text-[10px] text-white/25">
+                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-green-400/60" /> Paid</span>
+                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-yellow-400/60" /> Pending</span>
+                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-400/60" /> Has Deposit</span>
+                  </div>
+                </div>
               )}
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm min-w-[900px]">
-                <thead>
-                  <tr className="border-b border-white/[0.06]" style={{ background: "rgba(255,255,255,0.02)" }}>
-                    {[
-                      "Full Name", "Username", "Email", "Phone Number",
-                      "Payment Status", "Date Registered", "Actions",
-                    ].map((h) => (
-                      <th key={h} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-widest text-white/25 whitespace-nowrap">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((user) => {
-                    const hasReceipt = user.verificationStatus === "receipt_submitted";
-                    const isRejected = user.verificationStatus === "rejected";
-                    const rowKey     = user.id;
-                    return (
-                      <tr key={user.id}
-                        className="border-b border-white/[0.04] transition-colors group"
-                        style={{
-                          background: hasReceipt ? "rgba(96,165,250,0.03)" : undefined,
-                        }}
-                        onMouseEnter={(e) => { if (!hasReceipt) e.currentTarget.style.background = "rgba(255,255,255,0.02)"; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.background = hasReceipt ? "rgba(96,165,250,0.03)" : ""; }}>
-
-                        {/* Full Name */}
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-black"
-                              style={{ background: "rgba(201,162,39,0.12)", color: GOLD }}>
-                              {user.fullName.charAt(0).toUpperCase()}
-                            </div>
-                            <div>
-                              <p className="font-semibold text-white text-xs leading-none mb-0.5">{user.fullName}</p>
-                              <p className="text-white/30 text-[10px]">{user.country}</p>
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* Username */}
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="text-xs font-mono" style={{ color: GOLD }}>@{username(user.email)}</span>
-                        </td>
-
-                        {/* Email */}
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-white/60 text-xs">{user.email}</span>
-                            <button onClick={() => copyCell(user.email, `email-${rowKey}`)}
-                              className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-white/30 hover:text-white/70 transition-all"
-                              title="Copy email">
-                              {copiedCell === `email-${rowKey}` ? <Check size={11} className="text-green-400" /> : <Copy size={11} />}
-                            </button>
-                          </div>
-                        </td>
-
-                        {/* Phone */}
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-white/60 text-xs">{user.phone}</span>
-                            <button onClick={() => copyCell(user.phone, `phone-${rowKey}`)}
-                              className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-white/30 hover:text-white/70 transition-all"
-                              title="Copy phone">
-                              {copiedCell === `phone-${rowKey}` ? <Check size={11} className="text-green-400" /> : <Copy size={11} />}
-                            </button>
-                          </div>
-                        </td>
-
-                        {/* Status */}
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex flex-col gap-1">
-                            <button onClick={() => handleStatusToggle(user)} disabled={updatingId === user.id}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all hover:scale-105 w-fit"
-                              style={{
-                                background: user.paymentStatus === "Paid" ? "rgba(34,197,94,0.12)" : "rgba(234,179,8,0.12)",
-                                color:      user.paymentStatus === "Paid" ? "#86efac" : "#fde047",
-                                border:     `1px solid ${user.paymentStatus === "Paid" ? "rgba(34,197,94,0.25)" : "rgba(234,179,8,0.25)"}`,
-                              }}
-                              title="Click to toggle">
-                              {updatingId === user.id
-                                ? <RefreshCw size={9} className="animate-spin" />
-                                : user.paymentStatus === "Paid" ? <CheckCircle size={9} /> : <Clock size={9} />}
-                              {user.paymentStatus}
-                            </button>
-                            {hasReceipt && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold w-fit"
-                                style={{ background: "rgba(96,165,250,0.12)", color: "#93c5fd", border: "1px solid rgba(96,165,250,0.2)" }}>
-                                <FileImage size={8} /> Receipt
-                              </span>
-                            )}
-                            {isRejected && (
-                              <span className="text-[9px] text-red-400/70 px-1">Rejected</span>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Date */}
-                        <td className="px-4 py-3 text-white/40 text-xs whitespace-nowrap">{fmt(user.createdAt)}</td>
-
-                        {/* Actions */}
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center gap-1">
-
-                            {/* View Details */}
-                            <button onClick={() => setDetailUser(user)}
-                              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-all hover:scale-105"
-                              style={{ background: "rgba(99,102,241,0.12)", color: "#a5b4fc", border: "1px solid rgba(99,102,241,0.2)" }}
-                              title="View details">
-                              <Info size={11} /> Details
-                            </button>
-
-                            {/* Copy Phone */}
-                            <button onClick={() => copyCell(user.phone, `cp-${rowKey}`)}
-                              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-all hover:scale-105"
-                              style={{
-                                background: copiedCell === `cp-${rowKey}` ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.05)",
-                                color:      copiedCell === `cp-${rowKey}` ? "#86efac" : "rgba(255,255,255,0.45)",
-                                border:     `1px solid ${copiedCell === `cp-${rowKey}` ? "rgba(34,197,94,0.25)" : "rgba(255,255,255,0.08)"}`,
-                              }}
-                              title="Copy phone">
-                              {copiedCell === `cp-${rowKey}` ? <Check size={11} /> : <Phone size={11} />}
-                            </button>
-
-                            {/* Copy Email */}
-                            <button onClick={() => copyCell(user.email, `ce-${rowKey}`)}
-                              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-all hover:scale-105"
-                              style={{
-                                background: copiedCell === `ce-${rowKey}` ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.05)",
-                                color:      copiedCell === `ce-${rowKey}` ? "#86efac" : "rgba(255,255,255,0.45)",
-                                border:     `1px solid ${copiedCell === `ce-${rowKey}` ? "rgba(34,197,94,0.25)" : "rgba(255,255,255,0.08)"}`,
-                              }}
-                              title="Copy email">
-                              {copiedCell === `ce-${rowKey}` ? <Check size={11} /> : <Mail size={11} />}
-                            </button>
-
-                            {/* Copy All */}
-                            <button onClick={() => copyCell(
-                              `Name: ${user.fullName}\nUsername: @${username(user.email)}\nEmail: ${user.email}\nPhone: ${user.phone}\nCountry: ${user.country}\nAmount: ${user.currency} ${user.amount.toLocaleString()}\nStatus: ${user.paymentStatus}\nUser Key: ${user.userKey || "N/A"}\nRegistered: ${fmt(user.createdAt)}`,
-                              `ca-${rowKey}`
-                            )}
-                              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-all hover:scale-105"
-                              style={{
-                                background: copiedCell === `ca-${rowKey}` ? "rgba(34,197,94,0.12)" : "rgba(201,162,39,0.08)",
-                                color:      copiedCell === `ca-${rowKey}` ? "#86efac" : GOLD,
-                                border:     `1px solid ${copiedCell === `ca-${rowKey}` ? "rgba(34,197,94,0.25)" : "rgba(201,162,39,0.2)"}`,
-                              }}
-                              title="Copy full details">
-                              {copiedCell === `ca-${rowKey}` ? <Check size={11} /> : <ClipboardList size={11} />}
-                            </button>
-
-                            {/* Receipt actions */}
-                            {hasReceipt && (
-                              <>
-                                <button onClick={() => setReceiptModal(user)}
-                                  className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-semibold transition-all hover:scale-105"
-                                  style={{ background: "rgba(96,165,250,0.12)", color: "#93c5fd", border: "1px solid rgba(96,165,250,0.25)" }}
-                                  title="View receipt">
-                                  <FileImage size={11} />
-                                </button>
-                                <button onClick={() => handleReview(user, "accept")} disabled={reviewingId === user.id}
-                                  className="p-1.5 rounded-lg text-green-400 hover:bg-green-500/10 transition-all disabled:opacity-40"
-                                  title="Accept">
-                                  {reviewingId === user.id ? <RefreshCw size={11} className="animate-spin" /> : <ThumbsUp size={11} />}
-                                </button>
-                                <button onClick={() => handleReview(user, "reject")} disabled={reviewingId === user.id}
-                                  className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-40"
-                                  title="Reject">
-                                  <ThumbsDown size={11} />
-                                </button>
-                              </>
-                            )}
-
-                            {/* Delete */}
-                            <button onClick={() => { if (confirm(`Delete ${user.fullName}?`)) handleDelete(user.id); }}
-                              disabled={deletingId === user.id}
-                              className="p-1.5 rounded-lg text-white/20 hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-40"
-                              title="Delete user">
-                              {deletingId === user.id ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {/* Table footer */}
-          {users.length > 0 && (
-            <div className="px-4 py-3 border-t border-white/[0.05] flex items-center justify-between"
-              style={{ background: "rgba(255,255,255,0.01)" }}>
-              <p className="text-xs text-white/30">
-                Showing <span className="text-white/55 font-semibold">{users.length}</span> of{" "}
-                <span className="text-white/55 font-semibold">{stats.total}</span> users
-              </p>
-              <div className="flex items-center gap-4 text-[10px] text-white/25">
-                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-green-400/60" /> Paid</span>
-                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-yellow-400/60" /> Pending</span>
-                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-400/60" /> Receipt</span>
-              </div>
-            </div>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </div>
   );
