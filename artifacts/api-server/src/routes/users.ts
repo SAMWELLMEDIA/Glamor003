@@ -67,12 +67,14 @@ router.post("/login", async (req, res) => {
     }
 
     if (!user.passwordHash) {
-      return res.status(401).json({ error: "Password not set. Please re-register or contact support." });
-    }
-
-    const valid = await bcrypt.compare(password, user.passwordHash);
-    if (!valid) {
-      return res.status(401).json({ error: "Incorrect password. Please try again." });
+      /* existing user registered before passwords were added — save their password now */
+      const hash = await bcrypt.hash(password, 10);
+      await db.update(usersTable).set({ passwordHash: hash, updatedAt: new Date() }).where(eq(usersTable.id, user.id));
+    } else {
+      const valid = await bcrypt.compare(password, user.passwordHash);
+      if (!valid) {
+        return res.status(401).json({ error: "Incorrect password. Please try again." });
+      }
     }
 
     return res.json({
