@@ -226,6 +226,39 @@ export default function Register() {
   const [receiptError, setReceiptError] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  /* ── If user is resuming from coming-soon page, jump to payment step ── */
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("resume") !== "1") return;
+
+    const raw = sessionStorage.getItem("glamour_user");
+    if (!raw) return;
+
+    try {
+      const u = JSON.parse(raw);
+      /* pre-fill form with saved user details */
+      setForm((prev) => ({
+        ...prev,
+        fullName: u.fullName  || "",
+        email:    u.email     || "",
+        phone:    u.phone     || "",
+      }));
+
+      /* try to match country by name */
+      if (u.country) {
+        const match = COUNTRIES.find(
+          (c) => c.name.toLowerCase() === u.country.toLowerCase()
+        );
+        if (match) setCountry(match);
+      }
+
+      /* jump straight to payment */
+      setStep("payment");
+    } catch {
+      /* ignore parse errors — just stay on form step */
+    }
+  }, []);
+
   const copyText = (text: string, key: string) => {
     navigator.clipboard.writeText(text).then(() => {
       setCopiedKey(key);

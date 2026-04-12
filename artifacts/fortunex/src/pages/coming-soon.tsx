@@ -105,7 +105,7 @@ export default function ComingSoon() {
 
           {/* complete payment */}
           <a
-            href="/register"
+            href="/register?resume=1"
             className="block w-full py-4 rounded-2xl font-black text-sm mb-3 transition-all hover:opacity-90 active:scale-[0.98] shadow-lg"
             style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: "#020617", boxShadow: `0 8px 32px rgba(201,162,39,0.35)` }}
           >
