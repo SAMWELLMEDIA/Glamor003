@@ -3,6 +3,7 @@ import { db, usersTable } from "@workspace/db";
 import { eq, ilike, or, and, type SQL } from "drizzle-orm";
 import {
   sendBulkEmail,
+  sendBatchEmails,
   sendPaymentConfirmationEmail,
   sendPaymentRejectionEmail,
   welcomeEmailHtml,
@@ -234,23 +235,23 @@ router.post("/email/send", async (req, res) => {
       return res.json({ sent: 0, failed: 0, message: "No recipients found" });
     }
 
-    const results = await Promise.all(
-      users.map(async (u) => {
-        let emailHtml = html;
-        if (!emailHtml && template) {
-          if (template === "welcome") emailHtml = welcomeEmailHtml(u.fullName, u.email);
-          else if (template === "reminder") emailHtml = paymentReminderEmailHtml(u.fullName, u.email);
-          else if (template === "motivation") emailHtml = motivationEmailHtml(u.fullName);
-        }
-        if (!emailHtml) return { email: u.email, status: "skipped" };
-        const result = await sendBulkEmail([u.email], subject || "Message from FortuneX", emailHtml);
-        return { email: u.email, status: result.sent > 0 ? "sent" : "failed" };
-      })
-    );
+    const emailSubject = subject || "Message from Glamour Platform";
+    const batch: { to: string; subject: string; html: string }[] = [];
+    let skipped = 0;
 
-    const sent = results.filter((r) => r.status === "sent").length;
-    const failed = results.filter((r) => r.status === "failed").length;
-    return res.json({ sent, failed, total: users.length });
+    for (const u of users) {
+      let emailHtml = html;
+      if (!emailHtml && template) {
+        if (template === "welcome") emailHtml = welcomeEmailHtml(u.fullName, u.email);
+        else if (template === "reminder") emailHtml = paymentReminderEmailHtml(u.fullName, u.email);
+        else if (template === "motivation") emailHtml = motivationEmailHtml(u.fullName);
+      }
+      if (!emailHtml) { skipped++; continue; }
+      batch.push({ to: u.email, subject: emailSubject, html: emailHtml });
+    }
+
+    const { sent, failed } = await sendBatchEmails(batch);
+    return res.json({ sent, failed, skipped, total: users.length });
   } catch (err) {
     logger.error({ err }, "Admin email send error");
     return res.status(500).json({ error: "Email send failed" });

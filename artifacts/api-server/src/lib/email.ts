@@ -535,13 +535,59 @@ export async function sendAdminReceiptEmail(user: { fullName: string; email: str
 export async function sendBulkEmail(recipients: string[], subject: string, html: string) {
   const client = getClient();
   if (!client) return { sent: 0, failed: recipients.length };
+
+  const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
-  for (const to of recipients) {
+
+  for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
+    const chunk = recipients.slice(i, i + BATCH_SIZE);
+    const messages = chunk.map((to) => ({ from: from(), to, subject, html }));
     try {
-      const { error } = await client.emails.send({ from: from(), to, subject, html });
-      if (error) failed++; else sent++;
-    } catch { failed++; }
+      const { data, error } = await (client as any).batch.send(messages);
+      if (error) {
+        failed += chunk.length;
+        logger.error({ error }, "Batch send error");
+      } else {
+        const results = (data as any[]) || [];
+        sent += results.filter((r: any) => r?.id).length;
+        failed += results.filter((r: any) => !r?.id).length;
+      }
+    } catch (err) {
+      logger.error({ err }, "Batch send exception");
+      failed += chunk.length;
+    }
   }
-  logger.info({ sent, failed }, "Bulk email completed");
+
+  logger.info({ sent, failed, total: recipients.length }, "Bulk email completed");
+  return { sent, failed };
+}
+
+export async function sendBatchEmails(emails: { to: string; subject: string; html: string }[]) {
+  const client = getClient();
+  if (!client) return { sent: 0, failed: emails.length };
+
+  const BATCH_SIZE = 100;
+  let sent = 0, failed = 0;
+
+  for (let i = 0; i < emails.length; i += BATCH_SIZE) {
+    const chunk = emails.slice(i, i + BATCH_SIZE);
+    const messages = chunk.map((e) => ({ from: from(), to: e.to, subject: e.subject, html: e.html }));
+    try {
+      const { data, error } = await (client as any).batch.send(messages);
+      if (error) {
+        failed += chunk.length;
+        logger.error({ error }, "Batch send error");
+      } else {
+        const results = (data as any[]) || [];
+        sent += results.filter((r: any) => r?.id).length;
+        failed += results.filter((r: any) => !r?.id).length;
+      }
+    } catch (err) {
+      logger.error({ err }, "Batch send exception");
+      failed += chunk.length;
+    }
+  }
+
+  logger.info({ sent, failed, total: emails.length }, "Batch emails completed");
   return { sent, failed };
 }
