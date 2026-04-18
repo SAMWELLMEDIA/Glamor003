@@ -25,6 +25,37 @@ function adminAuth(req: any, res: any, next: any) {
 
 router.use(adminAuth);
 
+router.post("/users/import", async (req, res) => {
+  try {
+    const users = req.body;
+    if (!Array.isArray(users)) return res.status(400).json({ error: "Expected an array of users" });
+    const inserted: string[] = [];
+    const skipped: string[] = [];
+    for (const u of users) {
+      try {
+        await db.insert(usersTable).values({
+          fullName: u.fullName,
+          email: u.email,
+          phone: u.phone,
+          country: u.country,
+          countryCode: u.countryCode || "NG",
+          currency: u.currency || "NGN",
+          amount: u.amount || 14000,
+          package: "Standard",
+          paymentStatus: "Pending",
+        });
+        inserted.push(u.email);
+      } catch {
+        skipped.push(u.email);
+      }
+    }
+    return res.json({ inserted: inserted.length, skipped: skipped.length, insertedEmails: inserted, skippedEmails: skipped });
+  } catch (err) {
+    logger.error({ err }, "Bulk import error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
 router.get("/users", async (req, res) => {
   try {
     const { status, country, search } = req.query;
