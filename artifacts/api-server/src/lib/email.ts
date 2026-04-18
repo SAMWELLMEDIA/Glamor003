@@ -548,9 +548,10 @@ export async function sendBulkEmail(recipients: string[], subject: string, html:
         failed += chunk.length;
         logger.error({ error }, "Batch send error");
       } else {
-        const results = (data as any[]) || [];
-        sent += results.filter((r: any) => r?.id).length;
-        failed += results.filter((r: any) => !r?.id).length;
+        const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
+        const succeeded = results.filter((r: any) => r?.id).length;
+        sent += succeeded;
+        failed += chunk.length - succeeded;
       }
     } catch (err) {
       logger.error({ err }, "Batch send exception");
@@ -578,9 +579,10 @@ export async function sendBatchEmails(emails: { to: string; subject: string; htm
         failed += chunk.length;
         logger.error({ error }, "Batch send error");
       } else {
-        const results = (data as any[]) || [];
-        sent += results.filter((r: any) => r?.id).length;
-        failed += results.filter((r: any) => !r?.id).length;
+        const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
+        const succeeded = results.filter((r: any) => r?.id).length;
+        sent += succeeded;
+        failed += chunk.length - succeeded;
       }
     } catch (err) {
       logger.error({ err }, "Batch send exception");
