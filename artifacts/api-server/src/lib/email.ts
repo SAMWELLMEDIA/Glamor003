@@ -43,7 +43,7 @@ const T4        = "#94a3b8";
 const T5        = "#64748b";
 const DIVIDER   = "#1f2937";
 const WA_GREEN  = "#16a34a";
-const WA_LINK   = "https://chat.whatsapp.com/EMkDJlMyBuVAvOgnU37AGN";
+const WA_LINK   = "https://chat.whatsapp.com/FTpOMYepTw73wgyJ4cjwMC?mode=gi_t";
 
 /* Inline "G" logo SVG as base64 data URI */
 const LOGO_SVG      = `<svg width="120" height="40" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="${GOLD}"/><text x="20" y="27" font-family="Georgia,serif" font-size="20" font-weight="900" text-anchor="middle" fill="#020617">G</text><text x="50" y="26" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="${GOLD}">GLAMOUR</text></svg>`;
@@ -303,7 +303,7 @@ export function paymentConfirmationEmailHtml(fullName: string, userKey: string):
         <a href="${WA_LINK}" style="display:inline-block;padding:13px 28px;border-radius:10px;background:${WA_GREEN};color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;box-shadow:0 8px 20px rgba(22,163,74,0.35);">
           📲 Join VIP WhatsApp Group
         </a>
-        <p style="color:${T5};font-size:11px;margin:12px 0 0;">For paid members only · chat.whatsapp.com/EMkDJlMyBuVAvOgnU37AGN</p>
+        <p style="color:${T5};font-size:11px;margin:12px 0 0;">For paid members only · chat.whatsapp.com/FTpOMYepTw73wgyJ4cjwMC</p>
       </td>
     </tr>
   `);
