@@ -75,6 +75,8 @@ const REGIONS = ["West Africa", "East Africa", "North Africa", "Southern Africa"
 
 const NIGERIA = COUNTRIES[0];
 
+const KORAPAY_SUPPORTED = new Set(["NGN", "GHS", "KES", "USD", "ZAR"]);
+
 const benefits = [
   "6 active income streams",
   "GlamWorks remote job matching",
@@ -386,7 +388,10 @@ export default function Register() {
     `w-full bg-white/[0.04] border rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none transition-all
      focus:bg-white/[0.07] ${errors[k] ? "border-red-500/50 focus:border-red-500/70" : "border-white/[0.08] focus:border-yellow-500/50"}`;
 
-  const feeLabel = `${country.symbol}${country.amount.toLocaleString()} ${country.currency}`;
+  const nativeSupported = KORAPAY_SUPPORTED.has(country.currency);
+  const feeLabel = nativeSupported
+    ? `${country.symbol}${country.amount.toLocaleString()} ${country.currency}`
+    : `$10 USD`;
 
   return (
     <>
@@ -517,9 +522,9 @@ export default function Register() {
                       </div>
                       <div className="text-right">
                         <p className="text-2xl font-black" style={{ color: GOLD }}>
-                          {country.symbol}{country.amount.toLocaleString()}
+                          {nativeSupported ? `${country.symbol}${country.amount.toLocaleString()}` : "$10"}
                         </p>
-                        <p className="text-[10px] text-white/30">{country.currency} · One-time</p>
+                        <p className="text-[10px] text-white/30">{nativeSupported ? country.currency : "USD"} · One-time</p>
                       </div>
                     </div>
 
@@ -588,7 +593,7 @@ export default function Register() {
                           <div>
                             <p className="font-semibold text-white text-sm">{country.name}</p>
                             <p className="text-xs font-bold" style={{ color: GOLD }}>
-                              {country.symbol}{country.amount.toLocaleString()} {country.currency}
+                              {nativeSupported ? `${country.symbol}${country.amount.toLocaleString()} ${country.currency}` : "$10 USD"}
                             </p>
                           </div>
                         </div>
@@ -803,10 +808,13 @@ export default function Register() {
                       >
                         <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-3">Amount Due</p>
                         <div className="flex items-center justify-center gap-1 mb-2">
-                          <span className="text-2xl font-bold mt-1.5" style={{ color: GOLD }}>{country.symbol}</span>
-                          <span className="text-6xl font-black text-white leading-none">{country.amount.toLocaleString()}</span>
+                          <span className="text-2xl font-bold mt-1.5" style={{ color: GOLD }}>{nativeSupported ? country.symbol : "$"}</span>
+                          <span className="text-6xl font-black text-white leading-none">{nativeSupported ? country.amount.toLocaleString() : "10"}</span>
                         </div>
-                        <p className="text-xs text-white/25">{country.currency} · One-time payment · Lifetime access</p>
+                        <p className="text-xs text-white/25">{nativeSupported ? country.currency : "USD"} · One-time payment · Lifetime access</p>
+                        {!nativeSupported && (
+                          <p className="text-[10px] text-white/25 mt-1">Equivalent to {country.symbol}{country.amount.toLocaleString()} {country.currency}</p>
+                        )}
 
                         {/* Change country link */}
                         <button

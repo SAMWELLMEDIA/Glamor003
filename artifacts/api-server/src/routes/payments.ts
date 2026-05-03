@@ -7,6 +7,9 @@ import { logger } from "../lib/logger.js";
 
 const router = Router();
 
+const KORAPAY_SUPPORTED_CURRENCIES = new Set(["NGN", "GHS", "KES", "USD", "ZAR"]);
+const USD_FALLBACK_AMOUNT = 10;
+
 function generateUserKey(): string {
   const timestamp = Date.now().toString(36).toUpperCase();
   const random = crypto.randomBytes(4).toString("hex").toUpperCase();
@@ -28,10 +31,15 @@ router.post("/initiate", async (req: Request, res: Response) => {
     const reference = `GLM-${Date.now()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
     const appUrl = process.env["APP_URL"] || "https://glamour-site.com.ng";
+
+    const chargeSupported = KORAPAY_SUPPORTED_CURRENCIES.has(user.currency);
+    const chargeCurrency = chargeSupported ? user.currency : "USD";
+    const chargeAmount   = chargeSupported ? user.amount  : USD_FALLBACK_AMOUNT;
+
     const payload: Record<string, unknown> = {
       reference,
-      amount: user.amount,
-      currency: user.currency,
+      amount: chargeAmount,
+      currency: chargeCurrency,
       customer: {
         email: user.email,
         name: user.fullName,
@@ -64,6 +72,8 @@ router.post("/initiate", async (req: Request, res: Response) => {
     return res.json({
       checkoutUrl: data.data.checkout_url,
       reference: data.data.reference,
+      chargeCurrency,
+      chargeAmount,
     });
   } catch (err) {
     logger.error({ err }, "Payment initiate error");
