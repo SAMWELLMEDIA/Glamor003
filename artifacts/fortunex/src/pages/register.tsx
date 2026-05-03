@@ -190,9 +190,11 @@ function CountryModal({
                         <span className="text-xl leading-none">{c.flag}</span>
                         <span className="text-sm text-white font-medium">{c.name}</span>
                       </div>
-                      <span className="text-sm font-bold" style={{ color: GOLD }}>
-                        {c.symbol}{c.amount.toLocaleString()}
-                      </span>
+                      <div className="text-right">
+                        <span className="text-sm font-bold" style={{ color: GOLD }}>
+                          {KORAPAY_SUPPORTED.has(c.currency) ? `${c.symbol}${c.amount.toLocaleString()} ${c.currency}` : "$10 USD"}
+                        </span>
+                      </div>
                     </button>
                   ))}
                 </div>
