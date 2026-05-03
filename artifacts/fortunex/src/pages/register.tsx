@@ -818,14 +818,12 @@ export default function Register() {
                           <p className="text-[10px] text-white/25 mt-1">Equivalent to {country.symbol}{country.amount.toLocaleString()} {country.currency}</p>
                         )}
 
-                        {/* Change country link */}
                         <button
-                          onClick={() => setShowModal(true)}
+                          onClick={() => setStep("form")}
                           className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors hover:opacity-80"
-                          style={{ color: GOLD }}
+                          style={{ color: "rgba(255,255,255,0.3)" }}
                         >
-                          <Globe size={11} />
-                          Not in {country.name}? Change country
+                          ← Wrong country? Go back to edit details
                         </button>
                       </div>
 
