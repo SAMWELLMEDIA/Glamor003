@@ -336,6 +336,27 @@ export default function Register() {
     }
   };
 
+  const [payLoading, setPayLoading] = useState(false);
+  const [payError, setPayError] = useState("");
+
+  const handleKoraPay = async () => {
+    setPayLoading(true);
+    setPayError("");
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}api/payments/initiate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.email }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setPayError(data.error || "Could not start payment. Please try again."); setPayLoading(false); return; }
+      window.location.href = data.checkoutUrl;
+    } catch {
+      setPayError("Network error. Please check your connection and try again.");
+      setPayLoading(false);
+    }
+  };
+
   const handlePay = () => {
     setStep("receipt");
   };
@@ -820,10 +841,37 @@ export default function Register() {
                         ))}
                       </div>
 
+                      {/* Korapay Pay Button */}
+                      <button
+                        onClick={handleKoraPay}
+                        disabled={payLoading}
+                        className="btn-gold w-full py-4 text-[15px] font-bold flex items-center justify-center gap-2 mb-3 disabled:opacity-60 disabled:cursor-not-allowed"
+                        style={{ borderRadius: "12px" }}
+                      >
+                        {payLoading
+                          ? <Loader2 size={18} className="animate-spin" />
+                          : <>Pay Now — {feeLabel} <ArrowRight size={14} /></>}
+                      </button>
+
+                      {payError && (
+                        <p className="text-red-400 text-xs text-center mb-3">{payError}</p>
+                      )}
+
+                      <p className="text-center text-xs text-white/25 mb-6">
+                        Secured by Korapay · Card, Bank Transfer & USSD accepted
+                      </p>
+
+                      {/* Divider */}
+                      <div className="flex items-center gap-3 mb-5">
+                        <div className="flex-1 h-px bg-white/[0.07]" />
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-white/20">Or pay manually via bank transfer</span>
+                        <div className="flex-1 h-px bg-white/[0.07]" />
+                      </div>
+
                       {/* Bank Transfer Details */}
                       <div
                         className="rounded-2xl p-5 mb-5 border"
-                        style={{ background: "rgba(201,162,39,0.04)", borderColor: "rgba(201,162,39,0.25)" }}
+                        style={{ background: "rgba(201,162,39,0.04)", borderColor: "rgba(201,162,39,0.15)" }}
                       >
                         <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-4">
                           Transfer to this account
@@ -858,7 +906,6 @@ export default function Register() {
                             </div>
                           </div>
                         ))}
-
                         <p className="text-[10px] text-white/20 pt-3 mt-1">
                           After transfer, tap the button below and upload your payment receipt.
                         </p>
@@ -866,15 +913,16 @@ export default function Register() {
 
                       <button
                         onClick={handlePay}
-                        className="btn-gold w-full py-4 text-[14px] font-bold flex items-center justify-center gap-2 mb-3"
-                        style={{ borderRadius: "12px" }}
+                        className="w-full py-3 text-[13px] font-bold flex items-center justify-center gap-2 mb-4 transition-all hover:opacity-80"
+                        style={{
+                          borderRadius: "12px",
+                          border: "1px solid rgba(255,255,255,0.12)",
+                          background: "rgba(255,255,255,0.04)",
+                          color: "rgba(255,255,255,0.6)",
+                        }}
                       >
-                        I Have Made Payment <ArrowRight size={14} />
+                        I Have Made Bank Transfer <ArrowRight size={13} />
                       </button>
-
-                      <p className="text-center text-xs text-white/20 mb-4">
-                        You'll upload your receipt on the next step
-                      </p>
 
                       <button
                         onClick={() => setStep("form")}
