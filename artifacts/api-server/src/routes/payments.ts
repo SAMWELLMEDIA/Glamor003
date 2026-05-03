@@ -38,7 +38,7 @@ router.post("/initiate", async (req: Request, res: Response) => {
       },
       notification_url: `${appUrl}/api/payments/webhook`,
       redirect_url: `${appUrl}/payment-callback`,
-      merchant_bears_cost: false,
+      merchant_bears_cost: true,
       metadata: {
         userId: user.id,
         email: user.email,
