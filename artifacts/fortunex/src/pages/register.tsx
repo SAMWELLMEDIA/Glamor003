@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import {
   ArrowLeft, User, Mail, Phone, Eye, EyeOff,
   CheckCircle, Loader2, ArrowRight, Lock, Globe, Search, X,
-  Upload, Image, Clock, Copy, Check,
+  Upload, Image, Clock,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -224,7 +224,6 @@ export default function Register() {
   const [receiptDataUrl, setReceiptDataUrl] = useState<string | null>(null);
   const [receiptNote, setReceiptNote] = useState("");
   const [receiptError, setReceiptError] = useState("");
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   /* ── If user is resuming (from email link or coming-soon page), jump to payment step ── */
   useEffect(() => {
@@ -280,13 +279,6 @@ export default function Register() {
       /* ignore parse errors — stay on form step */
     }
   }, []);
-
-  const copyText = (text: string, key: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 2000);
-    });
-  };
 
   const set = (k: keyof FormData, v: string | boolean) =>
     setForm((p) => ({ ...p, [k]: v }));
@@ -355,10 +347,6 @@ export default function Register() {
       setPayError("Network error. Please check your connection and try again.");
       setPayLoading(false);
     }
-  };
-
-  const handlePay = () => {
-    setStep("receipt");
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -860,69 +848,6 @@ export default function Register() {
                       <p className="text-center text-xs text-white/25 mb-6">
                         Secured by Korapay · Card, Bank Transfer & USSD accepted
                       </p>
-
-                      {/* Divider */}
-                      <div className="flex items-center gap-3 mb-5">
-                        <div className="flex-1 h-px bg-white/[0.07]" />
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-white/20">Or pay manually via bank transfer</span>
-                        <div className="flex-1 h-px bg-white/[0.07]" />
-                      </div>
-
-                      {/* Bank Transfer Details */}
-                      <div
-                        className="rounded-2xl p-5 mb-5 border"
-                        style={{ background: "rgba(201,162,39,0.04)", borderColor: "rgba(201,162,39,0.15)" }}
-                      >
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-4">
-                          Transfer to this account
-                        </p>
-                        {[
-                          { label: "Bank Name",       value: "Sterling Bank",                                       highlight: false },
-                          { label: "Account Name",    value: "Glamour Fee FLW",                                     highlight: false },
-                          { label: "Account Number",  value: "8810780504",                                          highlight: true  },
-                          { label: "Amount",          value: feeLabel,                                              highlight: true  },
-                          { label: "Reference",       value: `FX-${form.email.split("@")[0].toUpperCase()}`,        highlight: false },
-                        ].map(({ label, value, highlight }) => (
-                          <div key={label} className="flex items-center justify-between py-2.5 border-b border-white/[0.05] last:border-0 gap-2">
-                            <span className="text-white/35 text-xs flex-shrink-0">{label}</span>
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="font-bold text-xs truncate" style={{ color: highlight ? GOLD : "rgba(255,255,255,0.8)" }}>
-                                {value}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => copyText(value, label)}
-                                className="flex-shrink-0 w-6 h-6 rounded-md flex items-center justify-center transition-all hover:scale-110 active:scale-95"
-                                style={{
-                                  background: copiedKey === label ? "rgba(34,197,94,0.15)" : "rgba(255,255,255,0.07)",
-                                  border: `1px solid ${copiedKey === label ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)"}`,
-                                }}
-                                title={`Copy ${label}`}
-                              >
-                                {copiedKey === label
-                                  ? <Check size={11} style={{ color: "#86efac" }} />
-                                  : <Copy size={11} style={{ color: "rgba(255,255,255,0.4)" }} />}
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                        <p className="text-[10px] text-white/20 pt-3 mt-1">
-                          After transfer, tap the button below and upload your payment receipt.
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={handlePay}
-                        className="w-full py-3 text-[13px] font-bold flex items-center justify-center gap-2 mb-4 transition-all hover:opacity-80"
-                        style={{
-                          borderRadius: "12px",
-                          border: "1px solid rgba(255,255,255,0.12)",
-                          background: "rgba(255,255,255,0.04)",
-                          color: "rgba(255,255,255,0.6)",
-                        }}
-                      >
-                        I Have Made Bank Transfer <ArrowRight size={13} />
-                      </button>
 
                       <button
                         onClick={() => setStep("form")}
