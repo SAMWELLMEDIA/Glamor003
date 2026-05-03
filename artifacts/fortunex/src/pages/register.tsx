@@ -75,7 +75,7 @@ const REGIONS = ["West Africa", "East Africa", "North Africa", "Southern Africa"
 
 const NIGERIA = COUNTRIES[0];
 
-const KORAPAY_SUPPORTED = new Set(["NGN", "GHS", "KES", "USD", "ZAR"]);
+const KORAPAY_SUPPORTED = new Set(["NGN", "USD"]);
 
 const benefits = [
   "6 active income streams",

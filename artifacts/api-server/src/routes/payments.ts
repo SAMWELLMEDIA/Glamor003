@@ -7,7 +7,7 @@ import { logger } from "../lib/logger.js";
 
 const router = Router();
 
-const KORAPAY_SUPPORTED_CURRENCIES = new Set(["NGN", "GHS", "KES", "USD", "ZAR"]);
+const KORAPAY_SUPPORTED_CURRENCIES = new Set(["NGN", "USD"]);
 const USD_FALLBACK_AMOUNT = 10;
 
 function generateUserKey(): string {
