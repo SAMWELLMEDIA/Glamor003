@@ -187,10 +187,10 @@ router.get("/verify/:reference", async (req: Request, res: Response) => {
           userKey,
         }).catch((err) => logger.error({ err }, "Confirmation email error"));
 
-        return res.json({ status: "success", activated: true, userKey });
+        return res.json({ status: "success", activated: true, userKey, fullName: updated.fullName });
       }
       if (user?.paymentStatus === "Paid") {
-        return res.json({ status: "success", activated: true, userKey: user.userKey });
+        return res.json({ status: "success", activated: true, userKey: user.userKey, fullName: user.fullName });
       }
     }
 
