@@ -59,6 +59,11 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 
 const ROBOTS_TXT = `User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /payment-callback
+Disallow: /payment-pending
+Disallow: /thank-you
 
 Sitemap: https://glamour-site.com.ng/sitemap.xml
 `;
@@ -133,6 +138,9 @@ export default defineConfig({
     port,
     host: "0.0.0.0",
     allowedHosts: true,
+    headers: {
+      "X-Robots-Tag": "index, follow",
+    },
     fs: {
       strict: true,
       deny: ["**/.*"],
@@ -142,5 +150,8 @@ export default defineConfig({
     port,
     host: "0.0.0.0",
     allowedHosts: true,
+    headers: {
+      "X-Robots-Tag": "index, follow",
+    },
   },
 });
