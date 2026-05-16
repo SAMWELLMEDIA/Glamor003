@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { sendWelcomeEmail, sendAdminNewUserEmail, sendAdminReceiptEmail } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
+import { mongoUpsertUser } from "../lib/mongo.js";
 
 const router = Router();
 
@@ -41,6 +42,7 @@ router.post("/register", async (req, res) => {
     sendAdminNewUserEmail({ fullName, email, phone, country, amount: user.amount, currency: user.currency }).catch((err) =>
       logger.error({ err }, "Admin email error")
     );
+    mongoUpsertUser({ ...user }).catch(() => {});
 
     return res.status(201).json({
       success: true,
@@ -152,6 +154,9 @@ router.post("/submit-receipt", async (req, res) => {
       currency: user.currency,
       receiptNote: receiptNote || null,
     }).catch((err) => logger.error({ err }, "Admin receipt email error"));
+
+    const [synced] = await db.select().from(usersTable).where(eq(usersTable.id, user.id)).limit(1);
+    if (synced) mongoUpsertUser({ ...synced }).catch(() => {});
 
     return res.json({ success: true, message: "Receipt submitted. Your payment is under review." });
   } catch (err) {

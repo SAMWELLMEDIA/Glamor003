@@ -47,6 +47,7 @@ This project is a full-stack affiliate platform (FortuneX / Glamour) with user r
 - `ADMIN_EMAIL` — Admin notification recipient
 - `ADMIN_SECRET` — Admin dashboard password
 - `DATABASE_URL` — PostgreSQL connection (auto-provisioned)
+- `MONGODB_URI` — MongoDB Atlas connection string (optional; enables real-time sync to MongoDB)
 
 ## Key Commands
 

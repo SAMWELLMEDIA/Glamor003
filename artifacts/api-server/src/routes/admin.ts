@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db, usersTable } from "@workspace/db";
 import { eq, ilike, or, and, type SQL } from "drizzle-orm";
+import { mongoUpsertUser, mongoDeleteUser } from "../lib/mongo.js";
 import {
   sendBulkEmail,
   sendBatchEmails,
@@ -107,6 +108,7 @@ router.get("/users/countries", async (_req, res) => {
 router.delete("/users/:id", async (req, res) => {
   try {
     await db.delete(usersTable).where(eq(usersTable.id, req.params.id));
+    mongoDeleteUser(req.params.id).catch(() => {});
     return res.json({ success: true });
   } catch {
     return res.status(500).json({ error: "Server error" });
@@ -151,6 +153,7 @@ router.patch("/users/:id/status", async (req, res) => {
         userKey: newUserKey,
       }).catch((err) => logger.error({ err }, "Confirmation email error"));
     }
+    mongoUpsertUser({ ...user }).catch(() => {});
 
     return res.json({ success: true, user });
   } catch (err) {
@@ -193,6 +196,7 @@ router.patch("/users/:id/review", async (req, res) => {
         currency: user.currency,
         userKey: newUserKey!,
       }).catch((err) => logger.error({ err }, "Confirmation email error"));
+      mongoUpsertUser({ ...user }).catch(() => {});
 
       return res.json({ success: true, action: "accepted", user });
     } else {
@@ -207,6 +211,7 @@ router.patch("/users/:id/review", async (req, res) => {
       sendPaymentRejectionEmail({ fullName: user.fullName, email: user.email }).catch(
         (err) => logger.error({ err }, "Rejection email error")
       );
+      mongoUpsertUser({ ...user }).catch(() => {});
 
       return res.json({ success: true, action: "rejected", user });
     }

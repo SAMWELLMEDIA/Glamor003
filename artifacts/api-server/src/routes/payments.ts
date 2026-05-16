@@ -4,6 +4,7 @@ import { db, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { sendPaymentConfirmationEmail } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
+import { mongoUpsertUser } from "../lib/mongo.js";
 
 const router = Router();
 
@@ -143,6 +144,7 @@ router.post("/webhook", async (req: Request, res: Response) => {
       currency: updated.currency,
       userKey,
     }).catch((err) => logger.error({ err }, "Confirmation email error"));
+    mongoUpsertUser({ ...updated }).catch(() => {});
 
     logger.info({ email, userKey }, "Payment verified via Korapay webhook");
     return res.status(200).json({ success: true });
@@ -186,6 +188,7 @@ router.get("/verify/:reference", async (req: Request, res: Response) => {
           currency: updated.currency,
           userKey,
         }).catch((err) => logger.error({ err }, "Confirmation email error"));
+        mongoUpsertUser({ ...updated }).catch(() => {});
 
         return res.json({ status: "success", activated: true, userKey, fullName: updated.fullName });
       }
