@@ -858,9 +858,13 @@ export default function Admin() {
             </div>
 
             {error && (
-              <div className="flex items-center gap-2 text-red-400 text-sm rounded-xl px-4 py-3 mb-4"
+              <div className="flex items-center justify-between gap-3 text-red-400 text-sm rounded-xl px-4 py-3 mb-4"
                 style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.2)" }}>
-                <AlertCircle size={15} /> {error}
+                <div className="flex items-center gap-2"><AlertCircle size={15} /> {error}</div>
+                <button onClick={fetchUsers}
+                  className="shrink-0 px-3 py-1 rounded-lg text-xs font-bold border border-red-400/30 hover:bg-red-400/10 transition-colors">
+                  Retry
+                </button>
               </div>
             )}
 
