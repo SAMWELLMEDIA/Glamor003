@@ -109,19 +109,49 @@ function LoginScreen({ onLogin }: { onLogin: (s: string) => void }) {
   );
 }
 
+const BATCH_SIZE = 200;
+
 /* ── Email Composer modal ── */
 function EmailComposer({ secret, onClose }: { secret: string; onClose: () => void }) {
   const [target,     setTarget]     = useState<"all"|"pending"|"paid">("all");
+  const [batchIdx,   setBatchIdx]   = useState(0);
+  const [counts,     setCounts]     = useState<{ all: number; pending: number; paid: number } | null>(null);
   const [template,   setTemplate]   = useState("welcome");
   const [subject,    setSubject]    = useState("");
   const [customHtml, setCustomHtml] = useState("");
   const [sending,    setSending]    = useState(false);
-  const [result,     setResult]     = useState<{ sent: number; failed: number }|null>(null);
+  const [result,     setResult]     = useState<{ sent: number; failed: number; total: number } | null>(null);
+
+  useEffect(() => {
+    fetch(`${API}/email/counts`, { headers: { "x-admin-secret": secret } })
+      .then((r) => r.json())
+      .then((d) => setCounts(d))
+      .catch(() => {});
+  }, [secret]);
+
+  const totalForTarget = counts ? counts[target] : 0;
+  const numBatches = Math.ceil(totalForTarget / BATCH_SIZE);
+
+  const batches = Array.from({ length: numBatches }, (_, i) => {
+    const from = i * BATCH_SIZE + 1;
+    const to   = Math.min((i + 1) * BATCH_SIZE, totalForTarget);
+    const label = i === 0
+      ? `Latest ${to - from + 1} · signups #1–${to}`
+      : `Next ${to - from + 1} · signups #${from}–${to}`;
+    return { idx: i, label, offset: i * BATCH_SIZE, count: to - from + 1 };
+  });
+
+  const activeBatch = batches[batchIdx] ?? batches[0];
 
   const send = async () => {
+    if (!activeBatch) return;
     setSending(true); setResult(null);
     try {
-      const body: Record<string,string> = { target };
+      const body: Record<string, string | number> = {
+        target,
+        offset: activeBatch.offset,
+        limit:  BATCH_SIZE,
+      };
       if (template === "custom") { body.subject = subject; body.html = customHtml; }
       else { body.template = template; body.subject = subject || "Message from Glamour"; }
       const r = await fetch(`${API}/email/send`, {
@@ -129,8 +159,8 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
         body: JSON.stringify(body),
       });
       const d = await r.json();
-      setResult({ sent: d.sent, failed: d.failed });
-    } catch { setResult({ sent: 0, failed: -1 }); }
+      setResult({ sent: d.sent, failed: d.failed, total: d.total });
+    } catch { setResult({ sent: 0, failed: -1, total: 0 }); }
     finally { setSending(false); }
   };
 
@@ -145,49 +175,97 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
           <button onClick={onClose} className="text-white/30 hover:text-white"><X size={18} /></button>
         </div>
         <div className="p-6 space-y-4">
+
+          {/* Status filter */}
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">Send To</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">
+              Filter by Status
+            </label>
             <div className="flex gap-2">
               {(["all","pending","paid"] as const).map((t) => (
-                <button key={t} onClick={() => setTarget(t)}
+                <button key={t} onClick={() => { setTarget(t); setBatchIdx(0); }}
                   className="flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider"
                   style={{ background: target===t ? GOLD : "rgba(255,255,255,0.05)", color: target===t ? "#020617" : "rgba(255,255,255,0.5)", border: target===t ? "none" : "1px solid rgba(255,255,255,0.08)" }}>
-                  {t === "all" ? "All" : t === "pending" ? "Pending" : "Paid"}
+                  {t === "all" ? `All${counts ? ` (${counts.all})` : ""}` : t === "pending" ? `Pending${counts ? ` (${counts.pending})` : ""}` : `Paid${counts ? ` (${counts.paid})` : ""}`}
                 </button>
               ))}
             </div>
           </div>
+
+          {/* Batch selector */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-white/35">
+                Batch (200/day limit)
+              </label>
+              {counts && (
+                <span className="text-[10px] text-white/30">{totalForTarget} total · {numBatches} batch{numBatches !== 1 ? "es" : ""}</span>
+              )}
+            </div>
+            {batches.length === 0 ? (
+              <div className="text-xs text-white/30 py-2">No users in this group</div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {batches.map((b) => (
+                  <button key={b.idx} onClick={() => setBatchIdx(b.idx)}
+                    className="w-full text-left px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between transition-all"
+                    style={{
+                      background: batchIdx === b.idx ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.03)",
+                      border: `1px solid ${batchIdx === b.idx ? "rgba(201,162,39,0.35)" : "rgba(255,255,255,0.07)"}`,
+                      color: batchIdx === b.idx ? GOLD : "rgba(255,255,255,0.6)",
+                    }}>
+                    <span>{b.label}</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                      style={{ background: batchIdx === b.idx ? "rgba(201,162,39,0.2)" : "rgba(255,255,255,0.06)" }}>
+                      {b.count} emails
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Template */}
           <div>
             <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">Template</label>
             <select value={template} onChange={(e) => setTemplate(e.target.value)} className={inp} style={inpStyle}>
               {TEMPLATES.map((t) => <option key={t.id} value={t.id} style={{ background: "#0f172a" }}>{t.label}</option>)}
             </select>
           </div>
+
+          {/* Subject */}
           <div>
             <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">Subject</label>
             <input type="text" placeholder="Email subject (optional)" value={subject} onChange={(e) => setSubject(e.target.value)} className={inp} style={inpStyle} />
           </div>
+
           {template === "custom" && (
             <div>
               <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">HTML Body</label>
               <textarea value={customHtml} onChange={(e) => setCustomHtml(e.target.value)} rows={5} className={`${inp} resize-none font-mono`} style={inpStyle} />
             </div>
           )}
+
           {result && (
             <div className="rounded-xl px-4 py-3 text-sm" style={{
               background: result.failed===-1 ? "rgba(239,68,68,0.1)" : "rgba(34,197,94,0.1)",
               border: `1px solid ${result.failed===-1 ? "rgba(239,68,68,0.3)" : "rgba(34,197,94,0.3)"}`,
               color:  result.failed===-1 ? "#f87171" : "#86efac",
             }}>
-              {result.failed===-1 ? "Send failed." : `Sent ${result.sent} email(s). ${result.failed>0 ? `${result.failed} failed.` : ""}`}
+              {result.failed===-1
+                ? "Send failed. Check your connection."
+                : `Sent ${result.sent} of ${result.total} email(s).${result.failed > 0 ? ` ${result.failed} failed.` : " All delivered!"}`}
             </div>
           )}
+
           <div className="flex gap-3 pt-1">
             <button onClick={onClose} className="flex-1 py-3 rounded-xl text-sm font-bold border text-white/50 hover:text-white" style={{ borderColor: "rgba(255,255,255,0.08)" }}>Cancel</button>
-            <button onClick={send} disabled={sending || (template==="custom" && !customHtml)}
+            <button onClick={send} disabled={sending || batches.length === 0 || (template==="custom" && !customHtml)}
               className="flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-40"
               style={{ background: GOLD, color: "#020617" }}>
-              {sending ? <RefreshCw size={14} className="animate-spin" /> : <><Send size={14} /> Send</>}
+              {sending
+                ? <RefreshCw size={14} className="animate-spin" />
+                : <><Send size={14} /> Send {activeBatch ? `(${activeBatch.count})` : ""}</>}
             </button>
           </div>
         </div>

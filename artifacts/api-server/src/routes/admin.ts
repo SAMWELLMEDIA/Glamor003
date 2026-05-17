@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, usersTable } from "@workspace/db";
-import { eq, ilike, or, and, type SQL } from "drizzle-orm";
+import { eq, ilike, or, and, desc, count, type SQL } from "drizzle-orm";
 import { mongoUpsertUser, mongoDeleteUser } from "../lib/mongo.js";
 import {
   sendBulkEmail,
@@ -221,23 +221,51 @@ router.patch("/users/:id/review", async (req, res) => {
   }
 });
 
+router.get("/email/counts", async (req, res) => {
+  try {
+    const all     = await db.select({ n: count() }).from(usersTable);
+    const pending = await db.select({ n: count() }).from(usersTable).where(eq(usersTable.paymentStatus, "Pending"));
+    const paid    = await db.select({ n: count() }).from(usersTable).where(eq(usersTable.paymentStatus, "Paid"));
+    return res.json({
+      all:     all[0]?.n     ?? 0,
+      pending: pending[0]?.n ?? 0,
+      paid:    paid[0]?.n    ?? 0,
+    });
+  } catch (err) {
+    logger.error({ err }, "Email counts error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
 router.post("/email/send", async (req, res) => {
   try {
-    const { target, subject, html, template } = req.body;
+    const { target, subject, html, template, offset = 0, limit = 200 } = req.body;
+    const batchOffset = Math.max(0, Number(offset) || 0);
+    const batchLimit  = Math.min(500, Math.max(1, Number(limit) || 200));
 
-    let users: { fullName: string; email: string }[] = [];
-    if (target === "all") {
-      users = await db.select({ fullName: usersTable.fullName, email: usersTable.email }).from(usersTable);
-    } else if (target === "pending") {
-      users = await db.select({ fullName: usersTable.fullName, email: usersTable.email }).from(usersTable).where(eq(usersTable.paymentStatus, "Pending"));
-    } else if (target === "paid") {
-      users = await db.select({ fullName: usersTable.fullName, email: usersTable.email }).from(usersTable).where(eq(usersTable.paymentStatus, "Paid"));
-    } else {
+    const statusFilter =
+      target === "pending" ? eq(usersTable.paymentStatus, "Pending") :
+      target === "paid"    ? eq(usersTable.paymentStatus, "Paid")    :
+      target === "all"     ? undefined :
+      null;
+
+    if (statusFilter === null) {
       return res.status(400).json({ error: "Invalid target. Use: all, pending, paid" });
     }
 
+    const query = db
+      .select({ fullName: usersTable.fullName, email: usersTable.email })
+      .from(usersTable)
+      .orderBy(desc(usersTable.createdAt))
+      .limit(batchLimit)
+      .offset(batchOffset);
+
+    const users = statusFilter
+      ? await query.where(statusFilter)
+      : await query;
+
     if (users.length === 0) {
-      return res.json({ sent: 0, failed: 0, message: "No recipients found" });
+      return res.json({ sent: 0, failed: 0, skipped: 0, total: 0, message: "No recipients found" });
     }
 
     const emailSubject = subject || "Message from Glamour Platform";
