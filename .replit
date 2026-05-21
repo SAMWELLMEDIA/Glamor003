@@ -45,5 +45,6 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
-SMTP_HOST = "smtp-relay.sendinblue.com"
+SMTP_HOST = "smtp-relay.brevo.com"
 SMTP_PORT = "587"
+SMTP_USER = "ac1d26001@smtp-brevo.com"
