@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, usersTable } from "@workspace/db";
-import { eq, ilike, or, and, desc, count, type SQL } from "drizzle-orm";
+import { eq, ilike, or, and, desc, count, gte, type SQL } from "drizzle-orm";
 import { mongoUpsertUser, mongoDeleteUser } from "../lib/mongo.js";
 import {
   sendBulkEmail,
@@ -88,7 +88,12 @@ router.get("/users", async (req, res) => {
     const paid = allUsers.filter((u) => u.paymentStatus === "Paid").length;
     const pending = allUsers.filter((u) => u.paymentStatus === "Pending").length;
 
-    return res.json({ users: users.reverse(), stats: { total, paid, pending } });
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayRows = await db.select({ n: count() }).from(usersTable).where(gte(usersTable.createdAt, todayStart));
+    const today = todayRows[0]?.n ?? 0;
+
+    return res.json({ users: users.reverse(), stats: { total, paid, pending, today } });
   } catch (err) {
     logger.error({ err }, "Admin get users error");
     return res.status(500).json({ error: "Server error" });

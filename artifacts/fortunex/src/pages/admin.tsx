@@ -3,7 +3,7 @@ import {
   Users, Mail, CheckCircle, Clock, Globe, Search, X, LogOut, RefreshCw,
   Send, Trash2, ChevronDown, BarChart3, Filter, AlertCircle, Eye, EyeOff,
   FileImage, ThumbsUp, ThumbsDown, Bell, Phone, Info,
-  ClipboardList, Check, Wallet,
+  ClipboardList, Check, Wallet, TrendingUp,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -28,7 +28,7 @@ interface User {
   createdAt: string;
 }
 
-interface Stats { total: number; paid: number; pending: number; }
+interface Stats { total: number; paid: number; pending: number; today: number; }
 
 const TEMPLATES = [
   { id: "welcome",    label: "Welcome Email"    },
@@ -648,7 +648,7 @@ function DepositCard({ user, onView, onAccept, onReject, reviewingId }: {
 export default function Admin() {
   const [secret,        setSecret]        = useState<string|null>(() => sessionStorage.getItem("admin_secret"));
   const [users,         setUsers]         = useState<User[]>([]);
-  const [stats,         setStats]         = useState<Stats>({ total:0, paid:0, pending:0 });
+  const [stats,         setStats]         = useState<Stats>({ total:0, paid:0, pending:0, today:0 });
   const [loading,       setLoading]       = useState(false);
   const [search,        setSearch]        = useState("");
   const [statusFilter,  setStatusFilter]  = useState<""|"Pending"|"Paid">("");
@@ -678,7 +678,7 @@ export default function Admin() {
       if (r.status === 401) { setSecret(null); sessionStorage.removeItem("admin_secret"); return; }
       const d = await r.json();
       setUsers(d.users || []);
-      setStats(d.stats || { total:0, paid:0, pending:0 });
+      setStats(d.stats || { total:0, paid:0, pending:0, today:0 });
     } catch { setError("Failed to load users."); }
     finally { setLoading(false); }
   }, [secret, statusFilter, countryFilter, search]);
@@ -813,7 +813,7 @@ export default function Admin() {
             { label: "Total Registered", value: stats.total,    icon: Users,       color: "#6366f1" },
             { label: "Paid Members",     value: stats.paid,     icon: CheckCircle, color: "#22c55e" },
             { label: "Pending Payment",  value: stats.pending,  icon: Clock,       color: GOLD      },
-            { label: "Deposits Pending", value: receiptPending, icon: Wallet,      color: "#60a5fa" },
+            { label: "Joined Today",     value: stats.today,    icon: TrendingUp,  color: "#34d399" },
           ].map(({ label, value, icon: Icon, color }) => (
             <div key={label}
               className="rounded-2xl p-4 border border-white/[0.06] relative overflow-hidden cursor-pointer transition-all hover:border-white/[0.12]"
