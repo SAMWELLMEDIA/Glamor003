@@ -1,5 +1,4 @@
 import { Resend } from "resend";
-import { createTransport, type Transporter } from "nodemailer";
 import { logger } from "./logger.js";
 
 function getClient() {
@@ -17,18 +16,29 @@ const FROM_EMAIL  = process.env["FROM_EMAIL"]  || "noreply@glamourplatform.ng";
 
 function from() { return `${FROM_NAME} <${FROM_EMAIL}>`; }
 
-function getSmtp(): Transporter | null {
-  const host = process.env["SMTP_HOST"];
-  const user = process.env["SMTP_USER"];
-  const pass = process.env["SMTP_PASS"];
-  if (!host || !user || !pass) return null;
-  return createTransport({ host, port: Number(process.env["SMTP_PORT"] || 587), secure: false, auth: { user, pass } });
+function getBrevoKey(): string | null {
+  return process.env["SMTP_PASS"] || null;
 }
 
-async function sendViaSmtp(to: string, subject: string, html: string) {
-  const smtp = getSmtp();
-  if (!smtp) throw new Error("SMTP not configured");
-  await smtp.sendMail({ from: from(), to, subject, html });
+async function sendViaBrevo(to: string, subject: string, html: string): Promise<void> {
+  const apiKey = getBrevoKey();
+  if (!apiKey) throw new Error("Brevo API key not configured");
+  const fromName  = FROM_NAME;
+  const fromEmail = FROM_EMAIL;
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": apiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sender:      { name: fromName, email: fromEmail },
+      to:          [{ email: to }],
+      subject,
+      htmlContent: html,
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Brevo API error ${res.status}: ${body}`);
+  }
 }
 
 async function send(to: string, subject: string, html: string) {
@@ -37,16 +47,16 @@ async function send(to: string, subject: string, html: string) {
     try {
       const { error } = await client.emails.send({ from: from(), to, subject, html });
       if (!error) { logger.info({ to, subject, provider: "resend" }, "Email sent"); return; }
-      logger.warn({ error, to, subject }, "Resend failed — trying SMTP fallback");
+      logger.warn({ error, to, subject }, "Resend failed — trying Brevo fallback");
     } catch (err) {
-      logger.warn({ err, to, subject }, "Resend error — trying SMTP fallback");
+      logger.warn({ err, to, subject }, "Resend error — trying Brevo fallback");
     }
   }
   try {
-    await sendViaSmtp(to, subject, html);
-    logger.info({ to, subject, provider: "smtp" }, "Email sent via SMTP fallback");
+    await sendViaBrevo(to, subject, html);
+    logger.info({ to, subject, provider: "brevo" }, "Email sent via Brevo fallback");
   } catch (err) {
-    logger.error({ err, to, subject }, "SMTP fallback also failed");
+    logger.error({ err, to, subject }, "Brevo fallback also failed");
   }
 }
 
@@ -570,14 +580,14 @@ function resendQuotaRemaining(): number {
   return Math.max(0, limit - dailyResendCount);
 }
 
-async function sendBatchViaSmtp(emails: { to: string; subject: string; html: string }[]): Promise<{ sent: number; failed: number }> {
+async function sendBatchViaBrevo(emails: { to: string; subject: string; html: string }[]): Promise<{ sent: number; failed: number }> {
   let sent = 0, failed = 0;
   for (const e of emails) {
     try {
-      await sendViaSmtp(e.to, e.subject, e.html);
+      await sendViaBrevo(e.to, e.subject, e.html);
       sent++;
     } catch (err) {
-      logger.error({ err, to: e.to }, "SMTP single send failed");
+      logger.error({ err, to: e.to }, "Brevo single send failed");
       failed++;
     }
   }
@@ -586,24 +596,24 @@ async function sendBatchViaSmtp(emails: { to: string; subject: string; html: str
 
 export async function sendBulkEmail(recipients: string[], subject: string, html: string) {
   const client = getClient();
-  const hasSmtp = !!getSmtp();
-  if (!client && !hasSmtp) return { sent: 0, failed: recipients.length };
+  const hasBrevo = !!getBrevoKey();
+  if (!client && !hasBrevo) return { sent: 0, failed: recipients.length };
 
   const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
-  let viaSmtp = false;
+  let viaBrevo = false;
 
   for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
     const chunk = recipients.slice(i, i + BATCH_SIZE);
     const messages = chunk.map((to) => ({ from: from(), to, subject, html }));
 
-    if (!viaSmtp && client && resendQuotaRemaining() >= chunk.length) {
+    if (!viaBrevo && client && resendQuotaRemaining() >= chunk.length) {
       try {
         const { data, error } = await (client as any).batch.send(messages);
         if (error) {
-          logger.warn({ error }, "Resend batch error — switching to SMTP");
-          viaSmtp = true;
-          const { sent: s, failed: f } = await sendBatchViaSmtp(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
+          logger.warn({ error }, "Resend batch error — switching to Brevo");
+          viaBrevo = true;
+          const { sent: s, failed: f } = await sendBatchViaBrevo(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
           sent += s; failed += f;
         } else {
           const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
@@ -611,19 +621,16 @@ export async function sendBulkEmail(recipients: string[], subject: string, html:
           sent += succeeded;
           failed += chunk.length - succeeded;
           trackResend(succeeded);
-          if (succeeded < chunk.length) {
-            logger.warn({ chunkSize: chunk.length, succeeded }, "Partial Resend success — switching to SMTP for remaining batches");
-            viaSmtp = true;
-          }
+          if (succeeded < chunk.length) { viaBrevo = true; }
         }
       } catch (err) {
-        logger.warn({ err }, "Resend exception — switching to SMTP");
-        viaSmtp = true;
-        const { sent: s, failed: f } = await sendBatchViaSmtp(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
+        logger.warn({ err }, "Resend exception — switching to Brevo");
+        viaBrevo = true;
+        const { sent: s, failed: f } = await sendBatchViaBrevo(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
         sent += s; failed += f;
       }
     } else {
-      const { sent: s, failed: f } = await sendBatchViaSmtp(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
+      const { sent: s, failed: f } = await sendBatchViaBrevo(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
       sent += s; failed += f;
     }
   }
@@ -634,24 +641,24 @@ export async function sendBulkEmail(recipients: string[], subject: string, html:
 
 export async function sendBatchEmails(emails: { to: string; subject: string; html: string }[]) {
   const client = getClient();
-  const hasSmtp = !!getSmtp();
-  if (!client && !hasSmtp) return { sent: 0, failed: emails.length };
+  const hasBrevo = !!getBrevoKey();
+  if (!client && !hasBrevo) return { sent: 0, failed: emails.length };
 
   const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
-  let viaSmtp = false;
+  let viaBrevo = false;
 
   for (let i = 0; i < emails.length; i += BATCH_SIZE) {
     const chunk = emails.slice(i, i + BATCH_SIZE);
 
-    if (!viaSmtp && client && resendQuotaRemaining() >= chunk.length) {
+    if (!viaBrevo && client && resendQuotaRemaining() >= chunk.length) {
       const messages = chunk.map((e) => ({ from: from(), to: e.to, subject: e.subject, html: e.html }));
       try {
         const { data, error } = await (client as any).batch.send(messages);
         if (error) {
-          logger.warn({ error }, "Resend batch error — switching to SMTP");
-          viaSmtp = true;
-          const { sent: s, failed: f } = await sendBatchViaSmtp(chunk);
+          logger.warn({ error }, "Resend batch error — switching to Brevo");
+          viaBrevo = true;
+          const { sent: s, failed: f } = await sendBatchViaBrevo(chunk);
           sent += s; failed += f;
         } else {
           const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
@@ -659,19 +666,16 @@ export async function sendBatchEmails(emails: { to: string; subject: string; htm
           sent += succeeded;
           failed += chunk.length - succeeded;
           trackResend(succeeded);
-          if (succeeded < chunk.length) {
-            logger.warn({ chunkSize: chunk.length, succeeded }, "Partial Resend success — switching to SMTP for remaining batches");
-            viaSmtp = true;
-          }
+          if (succeeded < chunk.length) { viaBrevo = true; }
         }
       } catch (err) {
-        logger.warn({ err }, "Resend exception — switching to SMTP");
-        viaSmtp = true;
-        const { sent: s, failed: f } = await sendBatchViaSmtp(chunk);
+        logger.warn({ err }, "Resend exception — switching to Brevo");
+        viaBrevo = true;
+        const { sent: s, failed: f } = await sendBatchViaBrevo(chunk);
         sent += s; failed += f;
       }
     } else {
-      const { sent: s, failed: f } = await sendBatchViaSmtp(chunk);
+      const { sent: s, failed: f } = await sendBatchViaBrevo(chunk);
       sent += s; failed += f;
     }
   }
