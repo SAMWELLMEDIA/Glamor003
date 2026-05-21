@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { createTransport, type Transporter } from "nodemailer";
 import { logger } from "./logger.js";
 
 function getClient() {
@@ -16,15 +17,36 @@ const FROM_EMAIL  = process.env["FROM_EMAIL"]  || "noreply@glamourplatform.ng";
 
 function from() { return `${FROM_NAME} <${FROM_EMAIL}>`; }
 
+function getSmtp(): Transporter | null {
+  const host = process.env["SMTP_HOST"];
+  const user = process.env["SMTP_USER"];
+  const pass = process.env["SMTP_PASS"];
+  if (!host || !user || !pass) return null;
+  return createTransport({ host, port: Number(process.env["SMTP_PORT"] || 587), secure: false, auth: { user, pass } });
+}
+
+async function sendViaSmtp(to: string, subject: string, html: string) {
+  const smtp = getSmtp();
+  if (!smtp) throw new Error("SMTP not configured");
+  await smtp.sendMail({ from: from(), to, subject, html });
+}
+
 async function send(to: string, subject: string, html: string) {
   const client = getClient();
-  if (!client) return;
+  if (client) {
+    try {
+      const { error } = await client.emails.send({ from: from(), to, subject, html });
+      if (!error) { logger.info({ to, subject, provider: "resend" }, "Email sent"); return; }
+      logger.warn({ error, to, subject }, "Resend failed — trying SMTP fallback");
+    } catch (err) {
+      logger.warn({ err, to, subject }, "Resend error — trying SMTP fallback");
+    }
+  }
   try {
-    const { error } = await client.emails.send({ from: from(), to, subject, html });
-    if (error) logger.error({ error, to, subject }, "Resend error");
-    else        logger.info({ to, subject }, "Email sent");
+    await sendViaSmtp(to, subject, html);
+    logger.info({ to, subject, provider: "smtp" }, "Email sent via SMTP fallback");
   } catch (err) {
-    logger.error({ err, to, subject }, "Email failed");
+    logger.error({ err, to, subject }, "SMTP fallback also failed");
   }
 }
 
@@ -532,30 +554,77 @@ export async function sendAdminReceiptEmail(user: { fullName: string; email: str
   await send(ADMIN_EMAIL, `Receipt Submitted: ${user.fullName}`, adminShell(inner));
 }
 
+let dailyResendCount = 0;
+let resendCountDate  = new Date().toDateString();
+
+function trackResend(n: number) {
+  const today = new Date().toDateString();
+  if (today !== resendCountDate) { dailyResendCount = 0; resendCountDate = today; }
+  dailyResendCount += n;
+}
+
+function resendQuotaRemaining(): number {
+  const today = new Date().toDateString();
+  if (today !== resendCountDate) { dailyResendCount = 0; resendCountDate = today; }
+  const limit = Number(process.env["RESEND_DAILY_LIMIT"] || 200);
+  return Math.max(0, limit - dailyResendCount);
+}
+
+async function sendBatchViaSmtp(emails: { to: string; subject: string; html: string }[]): Promise<{ sent: number; failed: number }> {
+  let sent = 0, failed = 0;
+  for (const e of emails) {
+    try {
+      await sendViaSmtp(e.to, e.subject, e.html);
+      sent++;
+    } catch (err) {
+      logger.error({ err, to: e.to }, "SMTP single send failed");
+      failed++;
+    }
+  }
+  return { sent, failed };
+}
+
 export async function sendBulkEmail(recipients: string[], subject: string, html: string) {
   const client = getClient();
-  if (!client) return { sent: 0, failed: recipients.length };
+  const hasSmtp = !!getSmtp();
+  if (!client && !hasSmtp) return { sent: 0, failed: recipients.length };
 
   const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
+  let viaSmtp = false;
 
   for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
     const chunk = recipients.slice(i, i + BATCH_SIZE);
     const messages = chunk.map((to) => ({ from: from(), to, subject, html }));
-    try {
-      const { data, error } = await (client as any).batch.send(messages);
-      if (error) {
-        failed += chunk.length;
-        logger.error({ error }, "Batch send error");
-      } else {
-        const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
-        const succeeded = results.filter((r: any) => r?.id).length;
-        sent += succeeded;
-        failed += chunk.length - succeeded;
+
+    if (!viaSmtp && client && resendQuotaRemaining() >= chunk.length) {
+      try {
+        const { data, error } = await (client as any).batch.send(messages);
+        if (error) {
+          logger.warn({ error }, "Resend batch error — switching to SMTP");
+          viaSmtp = true;
+          const { sent: s, failed: f } = await sendBatchViaSmtp(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
+          sent += s; failed += f;
+        } else {
+          const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
+          const succeeded = results.filter((r: any) => r?.id).length;
+          sent += succeeded;
+          failed += chunk.length - succeeded;
+          trackResend(succeeded);
+          if (succeeded < chunk.length) {
+            logger.warn({ chunkSize: chunk.length, succeeded }, "Partial Resend success — switching to SMTP for remaining batches");
+            viaSmtp = true;
+          }
+        }
+      } catch (err) {
+        logger.warn({ err }, "Resend exception — switching to SMTP");
+        viaSmtp = true;
+        const { sent: s, failed: f } = await sendBatchViaSmtp(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
+        sent += s; failed += f;
       }
-    } catch (err) {
-      logger.error({ err }, "Batch send exception");
-      failed += chunk.length;
+    } else {
+      const { sent: s, failed: f } = await sendBatchViaSmtp(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
+      sent += s; failed += f;
     }
   }
 
@@ -565,28 +634,45 @@ export async function sendBulkEmail(recipients: string[], subject: string, html:
 
 export async function sendBatchEmails(emails: { to: string; subject: string; html: string }[]) {
   const client = getClient();
-  if (!client) return { sent: 0, failed: emails.length };
+  const hasSmtp = !!getSmtp();
+  if (!client && !hasSmtp) return { sent: 0, failed: emails.length };
 
   const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
+  let viaSmtp = false;
 
   for (let i = 0; i < emails.length; i += BATCH_SIZE) {
     const chunk = emails.slice(i, i + BATCH_SIZE);
-    const messages = chunk.map((e) => ({ from: from(), to: e.to, subject: e.subject, html: e.html }));
-    try {
-      const { data, error } = await (client as any).batch.send(messages);
-      if (error) {
-        failed += chunk.length;
-        logger.error({ error }, "Batch send error");
-      } else {
-        const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
-        const succeeded = results.filter((r: any) => r?.id).length;
-        sent += succeeded;
-        failed += chunk.length - succeeded;
+
+    if (!viaSmtp && client && resendQuotaRemaining() >= chunk.length) {
+      const messages = chunk.map((e) => ({ from: from(), to: e.to, subject: e.subject, html: e.html }));
+      try {
+        const { data, error } = await (client as any).batch.send(messages);
+        if (error) {
+          logger.warn({ error }, "Resend batch error — switching to SMTP");
+          viaSmtp = true;
+          const { sent: s, failed: f } = await sendBatchViaSmtp(chunk);
+          sent += s; failed += f;
+        } else {
+          const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
+          const succeeded = results.filter((r: any) => r?.id).length;
+          sent += succeeded;
+          failed += chunk.length - succeeded;
+          trackResend(succeeded);
+          if (succeeded < chunk.length) {
+            logger.warn({ chunkSize: chunk.length, succeeded }, "Partial Resend success — switching to SMTP for remaining batches");
+            viaSmtp = true;
+          }
+        }
+      } catch (err) {
+        logger.warn({ err }, "Resend exception — switching to SMTP");
+        viaSmtp = true;
+        const { sent: s, failed: f } = await sendBatchViaSmtp(chunk);
+        sent += s; failed += f;
       }
-    } catch (err) {
-      logger.error({ err }, "Batch send exception");
-      failed += chunk.length;
+    } else {
+      const { sent: s, failed: f } = await sendBatchViaSmtp(chunk);
+      sent += s; failed += f;
     }
   }
 
