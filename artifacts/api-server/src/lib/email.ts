@@ -25,6 +25,7 @@ function getMailerSendKey(): string | null {
 }
 
 async function sendViaBrevo(to: string, subject: string, html: string): Promise<void> {
+  if (brevoQuotaRemaining() <= 0) throw new Error("Brevo daily quota exhausted");
   const apiKey = getBrevoKey();
   if (!apiKey) throw new Error("Brevo API key not configured");
   const fromName  = FROM_NAME;
@@ -43,9 +44,11 @@ async function sendViaBrevo(to: string, subject: string, html: string): Promise<
     const body = await res.text();
     throw new Error(`Brevo API error ${res.status}: ${body}`);
   }
+  trackBrevo(1);
 }
 
 async function sendViaMailerSend(to: string, subject: string, html: string): Promise<void> {
+  if (mailersendQuotaRemaining() <= 0) throw new Error("MailerSend daily quota exhausted");
   const apiKey = getMailerSendKey();
   if (!apiKey) throw new Error("MailerSend API key not configured");
   const res = await fetch("https://api.mailersend.com/v1/email", {
@@ -62,6 +65,7 @@ async function sendViaMailerSend(to: string, subject: string, html: string): Pro
     const body = await res.text();
     throw new Error(`MailerSend API error ${res.status}: ${body}`);
   }
+  trackMailerSend(1);
 }
 
 async function send(to: string, subject: string, html: string) {
@@ -597,10 +601,28 @@ export async function sendAdminReceiptEmail(user: { fullName: string; email: str
 let dailyResendCount = 0;
 let resendCountDate  = new Date().toDateString();
 
+let dailyBrevoCount = 0;
+let brevoCountDate   = new Date().toDateString();
+
+let dailyMailerSendCount = 0;
+let mailerSendCountDate   = new Date().toDateString();
+
 function trackResend(n: number) {
   const today = new Date().toDateString();
   if (today !== resendCountDate) { dailyResendCount = 0; resendCountDate = today; }
   dailyResendCount += n;
+}
+
+function trackBrevo(n: number) {
+  const today = new Date().toDateString();
+  if (today !== brevoCountDate) { dailyBrevoCount = 0; brevoCountDate = today; }
+  dailyBrevoCount += n;
+}
+
+function trackMailerSend(n: number) {
+  const today = new Date().toDateString();
+  if (today !== mailerSendCountDate) { dailyMailerSendCount = 0; mailerSendCountDate = today; }
+  dailyMailerSendCount += n;
 }
 
 function resendQuotaRemaining(): number {
@@ -610,9 +632,28 @@ function resendQuotaRemaining(): number {
   return Math.max(0, limit - dailyResendCount);
 }
 
+function brevoQuotaRemaining(): number {
+  const today = new Date().toDateString();
+  if (today !== brevoCountDate) { dailyBrevoCount = 0; brevoCountDate = today; }
+  const limit = Number(process.env["BREVO_DAILY_LIMIT"] || 300);
+  return Math.max(0, limit - dailyBrevoCount);
+}
+
+function mailersendQuotaRemaining(): number {
+  const today = new Date().toDateString();
+  if (today !== mailerSendCountDate) { dailyMailerSendCount = 0; mailerSendCountDate = today; }
+  const limit = Number(process.env["MAILERSEND_DAILY_LIMIT"] || 300);
+  return Math.max(0, limit - dailyMailerSendCount);
+}
+
 async function sendBatchViaBrevo(emails: { to: string; subject: string; html: string }[]): Promise<{ sent: number; failed: number }> {
   let sent = 0, failed = 0;
   for (const e of emails) {
+    if (brevoQuotaRemaining() <= 0) {
+      logger.warn({ to: e.to }, "Brevo daily quota exhausted — skipping remaining emails");
+      failed += emails.length - sent - (emails.length - sent - failed); // count rest as failed
+      break;
+    }
     try {
       await sendViaBrevo(e.to, e.subject, e.html);
       sent++;
@@ -621,12 +662,21 @@ async function sendBatchViaBrevo(emails: { to: string; subject: string; html: st
       failed++;
     }
   }
+  // Count any remaining after break as failed
+  const handled = sent + failed;
+  if (handled < emails.length) {
+    failed += emails.length - handled;
+  }
   return { sent, failed };
 }
 
 async function sendBatchViaMailerSend(emails: { to: string; subject: string; html: string }[]): Promise<{ sent: number; failed: number }> {
   let sent = 0, failed = 0;
   for (const e of emails) {
+    if (mailersendQuotaRemaining() <= 0) {
+      logger.warn({ to: e.to }, "MailerSend daily quota exhausted — skipping remaining emails");
+      break;
+    }
     try {
       await sendViaMailerSend(e.to, e.subject, e.html);
       sent++;
@@ -634,6 +684,10 @@ async function sendBatchViaMailerSend(emails: { to: string; subject: string; htm
       logger.error({ err, to: e.to }, "MailerSend single send failed");
       failed++;
     }
+  }
+  const handled = sent + failed;
+  if (handled < emails.length) {
+    failed += emails.length - handled;
   }
   return { sent, failed };
 }
@@ -646,22 +700,18 @@ export async function sendBulkEmail(recipients: string[], subject: string, html:
 
   const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
-  let viaBrevo = false;
-  let viaMailerSend = false;
 
   for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
     const chunk = recipients.slice(i, i + BATCH_SIZE);
     const messages = chunk.map((to) => ({ from: from(), to, subject, html }));
     const asEmailList = messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html }));
 
-    if (!viaBrevo && !viaMailerSend && client && resendQuotaRemaining() >= chunk.length) {
+    if (client && resendQuotaRemaining() >= chunk.length) {
       try {
         const { data, error } = await (client as any).batch.send(messages);
         if (error) {
           logger.warn({ error }, "Resend batch error — switching to Brevo");
-          viaBrevo = true;
           const { sent: s, failed: f } = await sendBatchViaBrevo(asEmailList);
-          if (f > 0 && hasMailerSend) { viaMailerSend = true; }
           sent += s; failed += f;
         } else {
           const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
@@ -669,22 +719,21 @@ export async function sendBulkEmail(recipients: string[], subject: string, html:
           sent += succeeded;
           failed += chunk.length - succeeded;
           trackResend(succeeded);
-          if (succeeded < chunk.length) { viaBrevo = true; }
         }
       } catch (err) {
         logger.warn({ err }, "Resend exception — switching to Brevo");
-        viaBrevo = true;
         const { sent: s, failed: f } = await sendBatchViaBrevo(asEmailList);
-        if (f > 0 && hasMailerSend) { viaMailerSend = true; }
         sent += s; failed += f;
       }
-    } else if (!viaMailerSend && hasBrevo) {
+    } else if (hasBrevo && brevoQuotaRemaining() >= chunk.length) {
       const { sent: s, failed: f } = await sendBatchViaBrevo(asEmailList);
-      if (f > 0 && hasMailerSend) { viaMailerSend = true; }
       sent += s; failed += f;
-    } else {
+    } else if (hasMailerSend && mailersendQuotaRemaining() >= chunk.length) {
       const { sent: s, failed: f } = await sendBatchViaMailerSend(asEmailList);
       sent += s; failed += f;
+    } else {
+      logger.warn({ chunkSize: chunk.length }, "No provider has sufficient quota for chunk");
+      failed += chunk.length;
     }
   }
 
@@ -700,21 +749,17 @@ export async function sendBatchEmails(emails: { to: string; subject: string; htm
 
   const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
-  let viaBrevo = false;
-  let viaMailerSend = false;
 
   for (let i = 0; i < emails.length; i += BATCH_SIZE) {
     const chunk = emails.slice(i, i + BATCH_SIZE);
 
-    if (!viaBrevo && !viaMailerSend && client && resendQuotaRemaining() >= chunk.length) {
+    if (client && resendQuotaRemaining() >= chunk.length) {
       const messages = chunk.map((e) => ({ from: from(), to: e.to, subject: e.subject, html: e.html }));
       try {
         const { data, error } = await (client as any).batch.send(messages);
         if (error) {
           logger.warn({ error }, "Resend batch error — switching to Brevo");
-          viaBrevo = true;
           const { sent: s, failed: f } = await sendBatchViaBrevo(chunk);
-          if (f > 0 && hasMailerSend) { viaMailerSend = true; }
           sent += s; failed += f;
         } else {
           const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
@@ -722,22 +767,21 @@ export async function sendBatchEmails(emails: { to: string; subject: string; htm
           sent += succeeded;
           failed += chunk.length - succeeded;
           trackResend(succeeded);
-          if (succeeded < chunk.length) { viaBrevo = true; }
         }
       } catch (err) {
         logger.warn({ err }, "Resend exception — switching to Brevo");
-        viaBrevo = true;
         const { sent: s, failed: f } = await sendBatchViaBrevo(chunk);
-        if (f > 0 && hasMailerSend) { viaMailerSend = true; }
         sent += s; failed += f;
       }
-    } else if (!viaMailerSend && hasBrevo) {
+    } else if (hasBrevo && brevoQuotaRemaining() >= chunk.length) {
       const { sent: s, failed: f } = await sendBatchViaBrevo(chunk);
-      if (f > 0 && hasMailerSend) { viaMailerSend = true; }
       sent += s; failed += f;
-    } else {
+    } else if (hasMailerSend && mailersendQuotaRemaining() >= chunk.length) {
       const { sent: s, failed: f } = await sendBatchViaMailerSend(chunk);
       sent += s; failed += f;
+    } else {
+      logger.warn({ chunkSize: chunk.length }, "No provider has sufficient quota for chunk");
+      failed += chunk.length;
     }
   }
 
