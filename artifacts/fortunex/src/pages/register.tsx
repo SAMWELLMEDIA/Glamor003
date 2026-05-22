@@ -802,12 +802,12 @@ export default function Register() {
 
                       {/* Social proof bar */}
                       <div className="flex items-center gap-2 mb-4 px-1">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                        <span className="relative flex h-2.5 w-2.5">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-90" style={{ animationDuration: "1.2s" }}></span>
+                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400"></span>
                         </span>
                         <p className="text-xs text-white/50">
-                          <span className="text-white font-semibold">2,400+</span> members activated across Africa · <span className="text-white font-semibold">{Math.floor(Math.random() * 15 + 8)}</span> today
+                          <span className="text-white font-semibold">960+</span> members registered across Africa
                         </p>
                       </div>
 
@@ -832,8 +832,8 @@ export default function Register() {
                         {/* Urgency badge */}
                         <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
                           style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
-                          <Clock size={12} className="text-red-400" />
-                          <span className="text-[11px] font-semibold text-red-300">Price increases to {country.symbol}{(country.amount * 1.5).toLocaleString()} soon</span>
+                          <Clock size={12} className="text-red-400 animate-pulse" />
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-red-300">GLAM FEE INCREASES TO N21,000 SOON</span>
                         </div>
 
                         <button
@@ -855,42 +855,6 @@ export default function Register() {
                         ))}
                       </div>
 
-                      {/* Bank transfer card — prominent for Nigeria */}
-                      {country.code === "NG" && (
-                        <div className="rounded-2xl p-5 mb-4 border border-white/[0.07]"
-                          style={{ background: "rgba(255,255,255,0.03)" }}>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-3">Prefer Bank Transfer?</p>
-                          <div className="space-y-2 text-sm">
-                            <div className="flex justify-between">
-                              <span className="text-white/40">Bank</span>
-                              <span className="text-white font-semibold">Sterling Bank</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-white/40">Account Number</span>
-                              <button
-                                onClick={() => { navigator.clipboard.writeText("8810780504"); }}
-                                className="text-white font-semibold font-mono hover:text-yellow-400 transition-colors flex items-center gap-1">
-                                8810780504 <span className="text-[10px] text-white/30">(tap to copy)</span>
-                              </button>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-white/40">Account Name</span>
-                              <span className="text-white font-semibold">Glamour Fee FLW</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-white/40">Amount</span>
-                              <span className="font-bold" style={{ color: GOLD }}>₦14,000</span>
-                            </div>
-                          </div>
-                          <button
-                            onClick={() => setStep("receipt")}
-                            className="w-full mt-4 py-2.5 rounded-xl text-xs font-bold border transition-colors hover:bg-white/[0.04]"
-                            style={{ borderColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}
-                          >
-                            I have paid via transfer — Upload Receipt
-                          </button>
-                        </div>
-                      )}
 
                       {/* Korapay Pay Button */}
                       <button
