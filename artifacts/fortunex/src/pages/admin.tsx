@@ -120,7 +120,7 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
   const [subject,    setSubject]    = useState("");
   const [customHtml, setCustomHtml] = useState("");
   const [sending,    setSending]    = useState(false);
-  const [result,     setResult]     = useState<{ sent: number; failed: number; total: number } | null>(null);
+  const [result,     setResult]     = useState<{ sent: number; failed: number; total: number; byProvider?: Record<string, number> } | null>(null);
 
   useEffect(() => {
     fetch(`${API}/email/counts`, { headers: { "x-admin-secret": secret } })
@@ -159,7 +159,7 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
         body: JSON.stringify(body),
       });
       const d = await r.json();
-      setResult({ sent: d.sent, failed: d.failed, total: d.total });
+      setResult({ sent: d.sent, failed: d.failed, total: d.total, byProvider: d.byProvider });
     } catch { setResult({ sent: 0, failed: -1, total: 0 }); }
     finally { setSending(false); }
   };
@@ -247,14 +247,28 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
           )}
 
           {result && (
-            <div className="rounded-xl px-4 py-3 text-sm" style={{
+            <div className="rounded-xl px-4 py-3 text-sm space-y-2" style={{
               background: result.failed===-1 ? "rgba(239,68,68,0.1)" : "rgba(34,197,94,0.1)",
               border: `1px solid ${result.failed===-1 ? "rgba(239,68,68,0.3)" : "rgba(34,197,94,0.3)"}`,
               color:  result.failed===-1 ? "#f87171" : "#86efac",
             }}>
               {result.failed===-1
                 ? "Send failed. Check your connection."
-                : `Sent ${result.sent} of ${result.total} email(s).${result.failed > 0 ? ` ${result.failed} failed.` : " All delivered!"}`}
+                : (
+                  <>
+                    <p>Sent <strong>{result.sent}</strong> of <strong>{result.total}</strong> email(s). {result.failed > 0 && <span>{result.failed} failed.</span>}</p>
+                    {result.byProvider && Object.entries(result.byProvider).filter(([,v]) => v > 0).length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-1">
+                        {Object.entries(result.byProvider).filter(([,v]) => v > 0).map(([provider, count]) => (
+                          <span key={provider} className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md"
+                            style={{ background: "rgba(255,255,255,0.08)", color: GOLD }}>
+                            {provider === "resend" ? "Resend" : provider === "brevo" ? "Brevo" : "MailerSend"} · {count}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
             </div>
           )}
 

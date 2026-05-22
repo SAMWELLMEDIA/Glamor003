@@ -288,8 +288,8 @@ router.post("/email/send", async (req, res) => {
       batch.push({ to: u.email, subject: emailSubject, html: emailHtml });
     }
 
-    const { sent, failed } = await sendBatchEmails(batch);
-    return res.json({ sent, failed, skipped, total: users.length });
+    const { sent, failed, byProvider } = await sendBatchEmails(batch);
+    return res.json({ sent, failed, skipped, total: users.length, byProvider });
   } catch (err) {
     logger.error({ err }, "Admin email send error");
     return res.status(500).json({ error: "Email send failed" });
