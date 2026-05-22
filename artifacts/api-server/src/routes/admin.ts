@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, usersTable } from "@workspace/db";
-import { eq, ilike, or, and, desc, count, gte, type SQL } from "drizzle-orm";
+import { eq, ilike, or, and, desc, count, gte, lt, gt, type SQL } from "drizzle-orm";
 import { mongoUpsertUser, mongoDeleteUser } from "../lib/mongo.js";
 import {
   sendBulkEmail,
@@ -9,6 +9,7 @@ import {
   sendPaymentRejectionEmail,
   welcomeEmailHtml,
   paymentReminderEmailHtml,
+  recoveryEmailHtml,
   motivationEmailHtml,
 } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
