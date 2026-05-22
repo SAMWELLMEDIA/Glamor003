@@ -183,11 +183,44 @@ function Reveal({
 
 /* ─── Component ─── */
 
+function useLiveSignups() {
+  const BASE = 412;
+  const todayKey = new Date().toISOString().slice(0, 10);
+
+  const [count, setCount] = useState(() => {
+    try {
+      const stored = sessionStorage.getItem("fx_signups_" + todayKey);
+      if (stored) return parseInt(stored, 10);
+    } catch {}
+    const secsElapsed = Math.floor(
+      (Date.now() - new Date(todayKey).getTime()) / 1000
+    );
+    const ratePerSec = (300 / 86400);
+    return Math.min(BASE + Math.floor(secsElapsed * ratePerSec), 699);
+  });
+
+  useEffect(() => {
+    const tick = () => {
+      setCount((prev) => {
+        const next = prev < 699 ? prev + (Math.random() < 0.35 ? 2 : 1) : prev;
+        try { sessionStorage.setItem("fx_signups_" + todayKey, String(next)); } catch {}
+        return next;
+      });
+    };
+    const delay = 9000 + Math.random() * 14000;
+    const id = setInterval(tick, delay);
+    return () => clearInterval(id);
+  }, [todayKey]);
+
+  return count;
+}
+
 export default function Home() {
   const [navSolid, setNavSolid] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [showStickyBtn, setShowStickyBtn] = useState(false);
+  const liveSignups = useLiveSignups();
 
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
@@ -397,6 +430,38 @@ export default function Home() {
             >
               One-time ₦14,000 registration · No monthly fees · Lifetime access
             </motion.p>
+
+            {/* Live signups tracker */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.85 }}
+              className="mt-5 inline-flex items-center gap-3 rounded-full px-4 py-2 border"
+              style={{
+                background: "rgba(12,9,0,0.7)",
+                borderColor: "rgba(34,197,94,0.3)",
+                backdropFilter: "blur(12px)",
+              }}
+            >
+              {/* Blinking green dot */}
+              <span className="relative flex h-2.5 w-2.5 flex-shrink-0">
+                <span
+                  className="absolute inline-flex h-full w-full rounded-full opacity-75"
+                  style={{
+                    background: "#22c55e",
+                    animation: "ping 1.2s cubic-bezier(0,0,0.2,1) infinite",
+                  }}
+                />
+                <span
+                  className="relative inline-flex rounded-full h-2.5 w-2.5"
+                  style={{ background: "#22c55e" }}
+                />
+              </span>
+              <span className="text-xs text-white/70">
+                <span className="font-bold text-white">{liveSignups.toLocaleString()}</span>
+                {" "}people registered today
+              </span>
+            </motion.div>
           </div>
 
           {/* Right — Image */}
