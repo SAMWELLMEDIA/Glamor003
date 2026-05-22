@@ -209,26 +209,43 @@ function CountryModal({
 
 /* ─── Live signups counter ─── */
 function useLiveSignups() {
-  const BASE = 412;
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const DAY_START = 18;
+  const DAY_END   = 651;
+
+  const localDateKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  const calcBase = () => {
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+    const fraction = (now.getTime() - midnight.getTime()) / 86_400_000;
+    return Math.floor(DAY_START + fraction * (DAY_END - DAY_START));
+  };
+
+  const todayKey = localDateKey();
+
   const [count, setCount] = useState(() => {
     try {
-      const stored = sessionStorage.getItem("fx_signups_" + todayKey);
-      if (stored) return parseInt(stored, 10);
+      const raw = sessionStorage.getItem("fx_signups_" + todayKey);
+      if (raw) return parseInt(raw, 10);
     } catch {}
-    const secsElapsed = Math.floor((Date.now() - new Date(todayKey).getTime()) / 1000);
-    return Math.min(BASE + Math.floor(secsElapsed * (300 / 86400)), 699);
+    return calcBase();
   });
+
   useEffect(() => {
     const id = setInterval(() => {
       setCount((prev) => {
-        const next = prev < 699 ? prev + (Math.random() < 0.35 ? 2 : 1) : prev;
+        const cap = Math.min(calcBase() + 6, DAY_END);
+        const next = prev < cap ? prev + (Math.random() < 0.35 ? 2 : 1) : prev;
         try { sessionStorage.setItem("fx_signups_" + todayKey, String(next)); } catch {}
         return next;
       });
-    }, 9000 + Math.random() * 14000);
+    }, 10_000 + Math.random() * 15_000);
     return () => clearInterval(id);
   }, [todayKey]);
+
   return count;
 }
 
