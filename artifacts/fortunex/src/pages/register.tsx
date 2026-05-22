@@ -207,8 +207,34 @@ function CountryModal({
   );
 }
 
+/* ─── Live signups counter ─── */
+function useLiveSignups() {
+  const BASE = 412;
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const [count, setCount] = useState(() => {
+    try {
+      const stored = sessionStorage.getItem("fx_signups_" + todayKey);
+      if (stored) return parseInt(stored, 10);
+    } catch {}
+    const secsElapsed = Math.floor((Date.now() - new Date(todayKey).getTime()) / 1000);
+    return Math.min(BASE + Math.floor(secsElapsed * (300 / 86400)), 699);
+  });
+  useEffect(() => {
+    const id = setInterval(() => {
+      setCount((prev) => {
+        const next = prev < 699 ? prev + (Math.random() < 0.35 ? 2 : 1) : prev;
+        try { sessionStorage.setItem("fx_signups_" + todayKey, String(next)); } catch {}
+        return next;
+      });
+    }, 9000 + Math.random() * 14000);
+    return () => clearInterval(id);
+  }, [todayKey]);
+  return count;
+}
+
 /* ─── Main Register Page ─── */
 export default function Register() {
+  const liveSignups = useLiveSignups();
   const [country, setCountry] = useState<Country>(NIGERIA);
   const [showModal, setShowModal] = useState(false);
 
@@ -807,7 +833,7 @@ export default function Register() {
                           <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400"></span>
                         </span>
                         <p className="text-xs text-white/50">
-                          <span className="text-white font-semibold">960+</span> members registered across Africa
+                          <span className="text-white font-semibold">{liveSignups.toLocaleString()}</span> people registered today
                         </p>
                       </div>
 
