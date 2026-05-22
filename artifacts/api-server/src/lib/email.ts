@@ -20,6 +20,10 @@ function getBrevoKey(): string | null {
   return process.env["SMTP_PASS"] || null;
 }
 
+function getMailerSendKey(): string | null {
+  return process.env["MAILERSEND_API_KEY"] || null;
+}
+
 async function sendViaBrevo(to: string, subject: string, html: string): Promise<void> {
   const apiKey = getBrevoKey();
   if (!apiKey) throw new Error("Brevo API key not configured");
@@ -41,6 +45,25 @@ async function sendViaBrevo(to: string, subject: string, html: string): Promise<
   }
 }
 
+async function sendViaMailerSend(to: string, subject: string, html: string): Promise<void> {
+  const apiKey = getMailerSendKey();
+  if (!apiKey) throw new Error("MailerSend API key not configured");
+  const res = await fetch("https://api.mailersend.com/v1/email", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from:    { email: FROM_EMAIL, name: FROM_NAME },
+      to:      [{ email: to }],
+      subject,
+      html,
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`MailerSend API error ${res.status}: ${body}`);
+  }
+}
+
 async function send(to: string, subject: string, html: string) {
   const client = getClient();
   if (client) {
@@ -55,8 +78,15 @@ async function send(to: string, subject: string, html: string) {
   try {
     await sendViaBrevo(to, subject, html);
     logger.info({ to, subject, provider: "brevo" }, "Email sent via Brevo fallback");
+    return;
   } catch (err) {
-    logger.error({ err, to, subject }, "Brevo fallback also failed");
+    logger.warn({ err, to, subject }, "Brevo failed — trying MailerSend fallback");
+  }
+  try {
+    await sendViaMailerSend(to, subject, html);
+    logger.info({ to, subject, provider: "mailersend" }, "Email sent via MailerSend fallback");
+  } catch (err) {
+    logger.error({ err, to, subject }, "MailerSend fallback also failed");
   }
 }
 
@@ -594,10 +624,25 @@ async function sendBatchViaBrevo(emails: { to: string; subject: string; html: st
   return { sent, failed };
 }
 
+async function sendBatchViaMailerSend(emails: { to: string; subject: string; html: string }[]): Promise<{ sent: number; failed: number }> {
+  let sent = 0, failed = 0;
+  for (const e of emails) {
+    try {
+      await sendViaMailerSend(e.to, e.subject, e.html);
+      sent++;
+    } catch (err) {
+      logger.error({ err, to: e.to }, "MailerSend single send failed");
+      failed++;
+    }
+  }
+  return { sent, failed };
+}
+
 export async function sendBulkEmail(recipients: string[], subject: string, html: string) {
   const client = getClient();
   const hasBrevo = !!getBrevoKey();
-  if (!client && !hasBrevo) return { sent: 0, failed: recipients.length };
+  const hasMailerSend = !!getMailerSendKey();
+  if (!client && !hasBrevo && !hasMailerSend) return { sent: 0, failed: recipients.length };
 
   const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
@@ -642,7 +687,8 @@ export async function sendBulkEmail(recipients: string[], subject: string, html:
 export async function sendBatchEmails(emails: { to: string; subject: string; html: string }[]) {
   const client = getClient();
   const hasBrevo = !!getBrevoKey();
-  if (!client && !hasBrevo) return { sent: 0, failed: emails.length };
+  const hasMailerSend = !!getMailerSendKey();
+  if (!client && !hasBrevo && !hasMailerSend) return { sent: 0, failed: emails.length };
 
   const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
