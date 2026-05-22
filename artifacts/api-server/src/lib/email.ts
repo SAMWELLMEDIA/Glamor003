@@ -647,18 +647,21 @@ export async function sendBulkEmail(recipients: string[], subject: string, html:
   const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
   let viaBrevo = false;
+  let viaMailerSend = false;
 
   for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
     const chunk = recipients.slice(i, i + BATCH_SIZE);
     const messages = chunk.map((to) => ({ from: from(), to, subject, html }));
+    const asEmailList = messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html }));
 
-    if (!viaBrevo && client && resendQuotaRemaining() >= chunk.length) {
+    if (!viaBrevo && !viaMailerSend && client && resendQuotaRemaining() >= chunk.length) {
       try {
         const { data, error } = await (client as any).batch.send(messages);
         if (error) {
           logger.warn({ error }, "Resend batch error — switching to Brevo");
           viaBrevo = true;
-          const { sent: s, failed: f } = await sendBatchViaBrevo(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
+          const { sent: s, failed: f } = await sendBatchViaBrevo(asEmailList);
+          if (f > 0 && hasMailerSend) { viaMailerSend = true; }
           sent += s; failed += f;
         } else {
           const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
@@ -671,11 +674,16 @@ export async function sendBulkEmail(recipients: string[], subject: string, html:
       } catch (err) {
         logger.warn({ err }, "Resend exception — switching to Brevo");
         viaBrevo = true;
-        const { sent: s, failed: f } = await sendBatchViaBrevo(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
+        const { sent: s, failed: f } = await sendBatchViaBrevo(asEmailList);
+        if (f > 0 && hasMailerSend) { viaMailerSend = true; }
         sent += s; failed += f;
       }
+    } else if (!viaMailerSend && hasBrevo) {
+      const { sent: s, failed: f } = await sendBatchViaBrevo(asEmailList);
+      if (f > 0 && hasMailerSend) { viaMailerSend = true; }
+      sent += s; failed += f;
     } else {
-      const { sent: s, failed: f } = await sendBatchViaBrevo(messages.map((m) => ({ to: m.to, subject: m.subject, html: m.html })));
+      const { sent: s, failed: f } = await sendBatchViaMailerSend(asEmailList);
       sent += s; failed += f;
     }
   }
@@ -693,11 +701,12 @@ export async function sendBatchEmails(emails: { to: string; subject: string; htm
   const BATCH_SIZE = 100;
   let sent = 0, failed = 0;
   let viaBrevo = false;
+  let viaMailerSend = false;
 
   for (let i = 0; i < emails.length; i += BATCH_SIZE) {
     const chunk = emails.slice(i, i + BATCH_SIZE);
 
-    if (!viaBrevo && client && resendQuotaRemaining() >= chunk.length) {
+    if (!viaBrevo && !viaMailerSend && client && resendQuotaRemaining() >= chunk.length) {
       const messages = chunk.map((e) => ({ from: from(), to: e.to, subject: e.subject, html: e.html }));
       try {
         const { data, error } = await (client as any).batch.send(messages);
@@ -705,6 +714,7 @@ export async function sendBatchEmails(emails: { to: string; subject: string; htm
           logger.warn({ error }, "Resend batch error — switching to Brevo");
           viaBrevo = true;
           const { sent: s, failed: f } = await sendBatchViaBrevo(chunk);
+          if (f > 0 && hasMailerSend) { viaMailerSend = true; }
           sent += s; failed += f;
         } else {
           const results: any[] = Array.isArray(data) ? data : (data?.data ?? []);
@@ -718,10 +728,15 @@ export async function sendBatchEmails(emails: { to: string; subject: string; htm
         logger.warn({ err }, "Resend exception — switching to Brevo");
         viaBrevo = true;
         const { sent: s, failed: f } = await sendBatchViaBrevo(chunk);
+        if (f > 0 && hasMailerSend) { viaMailerSend = true; }
         sent += s; failed += f;
       }
-    } else {
+    } else if (!viaMailerSend && hasBrevo) {
       const { sent: s, failed: f } = await sendBatchViaBrevo(chunk);
+      if (f > 0 && hasMailerSend) { viaMailerSend = true; }
+      sent += s; failed += f;
+    } else {
+      const { sent: s, failed: f } = await sendBatchViaMailerSend(chunk);
       sent += s; failed += f;
     }
   }
