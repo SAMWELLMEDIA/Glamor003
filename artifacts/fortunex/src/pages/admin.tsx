@@ -676,6 +676,7 @@ export default function Admin() {
   const [receiptModal,  setReceiptModal]  = useState<User|null>(null);
   const [detailUser,    setDetailUser]    = useState<User|null>(null);
   const [tab,           setTab]           = useState<"users"|"deposits">("users");
+  const [lastUpdated,   setLastUpdated]   = useState<Date|null>(null);
   const { copied: cellCopied, copy: copyCell } = useCopy();
 
   const hdrs = { "x-admin-secret": secret || "" };
@@ -693,6 +694,7 @@ export default function Admin() {
       const d = await r.json();
       setUsers(d.users || []);
       setStats(d.stats || { total:0, paid:0, pending:0, today:0 });
+      setLastUpdated(new Date());
     } catch { setError("Failed to load users."); }
     finally { setLoading(false); }
   }, [secret, statusFilter, countryFilter, search]);
@@ -707,6 +709,13 @@ export default function Admin() {
   }, [secret]);
 
   useEffect(() => { fetchUsers(); fetchCountries(); }, [fetchUsers, fetchCountries]);
+
+  /* Auto-poll every 30 seconds */
+  useEffect(() => {
+    if (!secret) return;
+    const id = setInterval(() => { fetchUsers(); }, 30_000);
+    return () => clearInterval(id);
+  }, [secret, fetchUsers]);
 
   const handleLogin  = (s: string) => { sessionStorage.setItem("admin_secret", s); setSecret(s); };
   const handleLogout = ()           => { sessionStorage.removeItem("admin_secret"); setSecret(null); };
@@ -809,9 +818,20 @@ export default function Admin() {
               style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: `1px solid rgba(201,162,39,0.2)` }}>
               <Mail size={13} /> Email Campaign
             </button>
-            <button onClick={fetchUsers} className="p-2 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-all">
-              <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
-            </button>
+            <div className="flex items-center gap-2">
+              {lastUpdated && (
+                <span className="hidden sm:flex items-center gap-1.5 text-[10px] text-white/30">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-400" />
+                  </span>
+                  Live · {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                </span>
+              )}
+              <button onClick={fetchUsers} className="p-2 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-all" title="Refresh now">
+                <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
+              </button>
+            </div>
             <button onClick={handleLogout} className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-all">
               <LogOut size={15} />
             </button>
