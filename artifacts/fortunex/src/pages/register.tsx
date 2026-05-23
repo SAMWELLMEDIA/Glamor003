@@ -961,7 +961,9 @@ export default function Register() {
                         <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
                           style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
                           <Clock size={12} className="text-red-400 animate-pulse" />
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-red-300">GLAM FEE INCREASES TO N21,000 SOON</span>
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-red-300">
+                            GLAM FEE INCREASES TO {country.symbol}{Math.round(country.amount * 1.5).toLocaleString()} {country.currency} SOON
+                          </span>
                         </div>
 
                         <button
