@@ -952,13 +952,10 @@ export default function Register() {
                       >
                         <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-3">Amount Due</p>
                         <div className="flex items-center justify-center gap-1 mb-2">
-                          <span className="text-2xl font-bold mt-1.5" style={{ color: GOLD }}>{nativeSupported ? country.symbol : "$"}</span>
-                          <span className="text-6xl font-black text-white leading-none">{nativeSupported ? country.amount.toLocaleString() : "10"}</span>
+                          <span className="text-2xl font-bold mt-1.5" style={{ color: GOLD }}>{country.symbol}</span>
+                          <span className="text-6xl font-black text-white leading-none">{country.amount.toLocaleString()}</span>
                         </div>
-                        <p className="text-xs text-white/25">{nativeSupported ? country.currency : "USD"} · One-time payment · Lifetime access</p>
-                        {!nativeSupported && (
-                          <p className="text-[10px] text-white/25 mt-1">Equivalent to {country.symbol}{country.amount.toLocaleString()} {country.currency}</p>
-                        )}
+                        <p className="text-xs text-white/25">{country.currency} · One-time payment · Lifetime access</p>
 
                         {/* Urgency badge */}
                         <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
@@ -976,8 +973,8 @@ export default function Register() {
                         </button>
                       </div>
 
-                      {/* ── Bank Transfer Details ── */}
-                      {(() => {
+                      {/* ── Bank Transfer Details (non-Nigeria only) ── */}
+                      {country.code !== "NG" && (() => {
                         const options = PAYMENT_DETAILS[country.code];
                         if (!options) return (
                           <div className="rounded-2xl p-5 mb-5 border border-white/[0.07] text-center"
