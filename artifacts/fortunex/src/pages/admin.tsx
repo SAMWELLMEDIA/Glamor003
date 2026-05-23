@@ -114,20 +114,28 @@ const BATCH_SIZE = 200;
 /* ── Email Composer modal ── */
 function EmailComposer({ secret, onClose }: { secret: string; onClose: () => void }) {
   const [target,     setTarget]     = useState<"all"|"pending"|"paid">("all");
+  const [country,    setCountry]    = useState(""); // "" = all countries
   const [batchIdx,   setBatchIdx]   = useState(0);
-  const [counts,     setCounts]     = useState<{ all: number; pending: number; paid: number } | null>(null);
+  const [counts,     setCounts]     = useState<{ all: number; pending: number; paid: number; countries: string[] } | null>(null);
   const [template,   setTemplate]   = useState("welcome");
   const [subject,    setSubject]    = useState("");
   const [customHtml, setCustomHtml] = useState("");
   const [sending,    setSending]    = useState(false);
   const [result,     setResult]     = useState<{ sent: number; failed: number; total: number; byProvider?: Record<string, number> } | null>(null);
 
-  useEffect(() => {
-    fetch(`${API}/email/counts`, { headers: { "x-admin-secret": secret } })
+  const fetchCounts = useCallback(() => {
+    const url = country
+      ? `${API}/email/counts?country=${encodeURIComponent(country)}`
+      : `${API}/email/counts`;
+    fetch(url, { headers: { "x-admin-secret": secret } })
       .then((r) => r.json())
       .then((d) => setCounts(d))
       .catch(() => {});
-  }, [secret]);
+  }, [secret, country]);
+
+  useEffect(() => {
+    fetchCounts();
+  }, [fetchCounts]);
 
   const totalForTarget = counts ? counts[target] : 0;
   const numBatches = Math.ceil(totalForTarget / BATCH_SIZE);
@@ -152,6 +160,7 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
         offset: activeBatch.offset,
         limit:  BATCH_SIZE,
       };
+      if (country) body.country = country;
       if (template === "custom") { body.subject = subject; body.html = customHtml; }
       else { body.template = template; body.subject = subject || "Message from Glamour"; }
       const r = await fetch(`${API}/email/send`, {
@@ -175,6 +184,29 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
           <button onClick={onClose} className="text-white/30 hover:text-white"><X size={18} /></button>
         </div>
         <div className="p-6 space-y-4">
+
+          {/* Country filter */}
+          <div>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-2 block">
+              Filter by Country
+            </label>
+            <select
+              value={country}
+              onChange={(e) => { setCountry(e.target.value); setBatchIdx(0); }}
+              className={inp}
+              style={inpStyle}
+            >
+              <option value="" style={{ background: "#0f172a" }}>All Countries</option>
+              {(counts?.countries ?? []).map((c) => (
+                <option key={c} value={c} style={{ background: "#0f172a" }}>{c}</option>
+              ))}
+            </select>
+            {country && (
+              <p className="text-[10px] text-white/30 mt-1.5">
+                Showing only <strong className="text-white/50">{country}</strong>
+              </p>
+            )}
+          </div>
 
           {/* Status filter */}
           <div>

@@ -229,14 +229,28 @@ router.patch("/users/:id/review", async (req, res) => {
 
 router.get("/email/counts", async (req, res) => {
   try {
-    const all     = await db.select({ n: count() }).from(usersTable);
-    const pending = await db.select({ n: count() }).from(usersTable).where(eq(usersTable.paymentStatus, "Pending"));
-    const paid    = await db.select({ n: count() }).from(usersTable).where(eq(usersTable.paymentStatus, "Paid"));
-    return res.json({
-      all:     all[0]?.n     ?? 0,
-      pending: pending[0]?.n ?? 0,
-      paid:    paid[0]?.n    ?? 0,
-    });
+    const countryParam = req.query.country;
+    const countryFilter = countryParam ? eq(usersTable.country, String(countryParam)) : undefined;
+
+    const buildCount = async (statusFilter?: SQL) => {
+      const conditions: SQL[] = [];
+      if (countryFilter) conditions.push(countryFilter);
+      if (statusFilter) conditions.push(statusFilter);
+      const q = db.select({ n: count() }).from(usersTable);
+      const result = conditions.length > 0
+        ? await q.where(and(...conditions))
+        : await q;
+      return result[0]?.n ?? 0;
+    };
+
+    const all     = await buildCount();
+    const pending = await buildCount(eq(usersTable.paymentStatus, "Pending"));
+    const paid    = await buildCount(eq(usersTable.paymentStatus, "Paid"));
+
+    const countryRows = await db.select({ country: usersTable.country }).from(usersTable);
+    const countries = [...new Set(countryRows.map((r) => r.country))].sort();
+
+    return res.json({ all, pending, paid, countries });
   } catch (err) {
     logger.error({ err }, "Email counts error");
     return res.status(500).json({ error: "Server error" });
@@ -245,7 +259,7 @@ router.get("/email/counts", async (req, res) => {
 
 router.post("/email/send", async (req, res) => {
   try {
-    const { target, subject, html, template, offset = 0, limit = 200 } = req.body;
+    const { target, country, subject, html, template, offset = 0, limit = 200 } = req.body;
     const batchOffset = Math.max(0, Number(offset) || 0);
     const batchLimit  = Math.min(500, Math.max(1, Number(limit) || 200));
 
@@ -259,6 +273,10 @@ router.post("/email/send", async (req, res) => {
       return res.status(400).json({ error: "Invalid target. Use: all, pending, paid" });
     }
 
+    const conditions: SQL[] = [];
+    if (country) conditions.push(eq(usersTable.country, String(country)));
+    if (statusFilter) conditions.push(statusFilter);
+
     const query = db
       .select({ fullName: usersTable.fullName, email: usersTable.email })
       .from(usersTable)
@@ -266,8 +284,8 @@ router.post("/email/send", async (req, res) => {
       .limit(batchLimit)
       .offset(batchOffset);
 
-    const users = statusFilter
-      ? await query.where(statusFilter)
+    const users = conditions.length > 0
+      ? await query.where(and(...conditions))
       : await query;
 
     if (users.length === 0) {
