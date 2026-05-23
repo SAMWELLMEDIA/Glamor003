@@ -384,6 +384,20 @@ function ReceiptModal({ user, onClose, onAccept, onReject, reviewingId }: {
             ))}
           </div>
 
+          {/* download receipt */}
+          {user.receiptUrl && (
+            <div className="mt-4">
+              <a
+                href={user.receiptUrl}
+                download={`receipt-${user.fullName.replace(/\s+/g, "_")}-${user.country}.png`}
+                className="w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 border border-white/[0.1] text-white/50 hover:text-white/80 hover:border-white/20 transition-all"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download / Save Receipt
+              </a>
+            </div>
+          )}
+
           {/* actions */}
           {user.paymentStatus !== "Paid" && (
             <div className="flex gap-3 mt-5">
@@ -532,11 +546,24 @@ function UserDetailModal({ user, onClose, onDelete, onStatusToggle, onOpenReceip
                       {user.receiptSubmittedAt ? `Submitted ${fmt(user.receiptSubmittedAt)}` : "Receipt on file"}
                     </span>
                   </div>
-                  <button onClick={() => onOpenReceipt(user)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:scale-105"
-                    style={{ background: "rgba(96,165,250,0.15)", color: "#93c5fd", border: "1px solid rgba(96,165,250,0.3)" }}>
-                    View Receipt
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => onOpenReceipt(user)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:scale-105"
+                      style={{ background: "rgba(96,165,250,0.15)", color: "#93c5fd", border: "1px solid rgba(96,165,250,0.3)" }}>
+                      View Receipt
+                    </button>
+                    {user.receiptUrl && (
+                      <a
+                        href={user.receiptUrl}
+                        download={`receipt-${user.fullName.replace(/\s+/g, "_")}-${user.country}.png`}
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:scale-105 flex items-center gap-1"
+                        style={{ background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.5)", border: "1px solid rgba(255,255,255,0.1)" }}
+                      >
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Save
+                      </a>
+                    )}
+                  </div>
                 </div>
                 {user.receiptNote && (
                   <p className="text-xs text-white/50 italic mb-3">"{user.receiptNote}"</p>
@@ -659,6 +686,18 @@ function DepositCard({ user, onView, onAccept, onReject, reviewingId }: {
             style={{ background: "rgba(255,255,255,0.02)" }}>
             "{user.receiptNote}"
           </div>
+        )}
+
+        {/* download receipt */}
+        {user.receiptUrl && (
+          <a
+            href={user.receiptUrl}
+            download={`receipt-${user.fullName.replace(/\s+/g, "_")}-${user.country}.png`}
+            className="w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border border-white/[0.08] text-white/40 hover:text-white/70 hover:border-white/15 transition-all mb-3"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Save Receipt
+          </a>
         )}
 
         {/* actions */}
