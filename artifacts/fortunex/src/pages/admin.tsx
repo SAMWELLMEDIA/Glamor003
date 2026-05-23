@@ -868,7 +868,7 @@ export default function Admin() {
         {/* ── tab bar ── */}
         <div className="flex gap-1 mb-6 p-1 rounded-xl w-fit" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
           {([
-            { id: "users",    label: "All Users",     icon: Users,  count: stats.total    },
+            { id: "users",    label: "All Users",     icon: Users,  count: stats.total,            alert: false },
             { id: "deposits", label: "Deposits",       icon: Wallet, count: depositUsers.length, alert: pendingDeposits > 0 },
           ] as const).map(({ id, label, icon: Icon, count, alert }) => (
             <button key={id} onClick={() => setTab(id)}

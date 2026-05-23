@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import {
   ArrowLeft, User, Mail, Phone, Eye, EyeOff,
   CheckCircle, Loader2, ArrowRight, Lock, Globe, Search, X,
-  Upload, Image, Clock,
+  Upload, Image, Clock, Copy, Check,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -30,8 +30,8 @@ const COUNTRIES: Country[] = [
   { code: "BF", name: "Burkina Faso",  flag: "🇧🇫", currency: "XOF", symbol: "CFA",  amount: 6200,  region: "West Africa" },
   { code: "GN", name: "Guinea",        flag: "🇬🇳", currency: "GNF", symbol: "FG",   amount: 86000, region: "West Africa" },
   { code: "LR", name: "Liberia",       flag: "🇱🇷", currency: "LRD", symbol: "L$",   amount: 4000,  region: "West Africa" },
-  { code: "SL", name: "Sierra Leone",  flag: "🇸🇱", currency: "SLE", symbol: "Le",   amount: 220,   region: "West Africa" },
-  { code: "GM", name: "The Gambia",    flag: "🇬🇲", currency: "GMD", symbol: "D",    amount: 700,   region: "West Africa" },
+  { code: "SL", name: "Sierra Leone",  flag: "🇸🇱", currency: "SLE", symbol: "Le",   amount: 350,   region: "West Africa" },
+  { code: "GM", name: "The Gambia",    flag: "🇬🇲", currency: "GMD", symbol: "D",    amount: 2200,  region: "West Africa" },
   { code: "TG", name: "Togo",          flag: "🇹🇬", currency: "XOF", symbol: "CFA",  amount: 6200,  region: "West Africa" },
   { code: "BJ", name: "Benin",         flag: "🇧🇯", currency: "XOF", symbol: "CFA",  amount: 6200,  region: "West Africa" },
   { code: "NE", name: "Niger",         flag: "🇳🇪", currency: "XOF", symbol: "CFA",  amount: 6200,  region: "West Africa" },
@@ -54,10 +54,10 @@ const COUNTRIES: Country[] = [
   /* Southern Africa */
   { code: "ZA", name: "South Africa",  flag: "🇿🇦", currency: "ZAR", symbol: "R",    amount: 380,   region: "Southern Africa" },
   { code: "ZM", name: "Zambia",        flag: "🇿🇲", currency: "ZMW", symbol: "ZK",   amount: 600,   region: "Southern Africa" },
-  { code: "ZW", name: "Zimbabwe",      flag: "🇿🇼", currency: "ZiG", symbol: "ZiG",  amount: 30,    region: "Southern Africa" },
+  { code: "ZW", name: "Zimbabwe",      flag: "🇿🇼", currency: "USD", symbol: "$",    amount: 30,    region: "Southern Africa" },
   { code: "MZ", name: "Mozambique",    flag: "🇲🇿", currency: "MZN", symbol: "MT",   amount: 635,   region: "Southern Africa" },
-  { code: "BW", name: "Botswana",      flag: "🇧🇼", currency: "BWP", symbol: "P",    amount: 135,   region: "Southern Africa" },
-  { code: "NA", name: "Namibia",       flag: "🇳🇦", currency: "NAD", symbol: "N$",   amount: 185,   region: "Southern Africa" },
+  { code: "BW", name: "Botswana",      flag: "🇧🇼", currency: "BWP", symbol: "P",    amount: 300,   region: "Southern Africa" },
+  { code: "NA", name: "Namibia",       flag: "🇳🇦", currency: "NAD", symbol: "N$",   amount: 400,   region: "Southern Africa" },
   { code: "MW", name: "Malawi",        flag: "🇲🇼", currency: "MWK", symbol: "MK",   amount: 85000, region: "Southern Africa" },
   { code: "SZ", name: "Eswatini",      flag: "🇸🇿", currency: "SZL", symbol: "L",    amount: 185,   region: "Southern Africa" },
   { code: "LS", name: "Lesotho",       flag: "🇱🇸", currency: "LSL", symbol: "L",    amount: 185,   region: "Southern Africa" },
@@ -77,6 +77,50 @@ const NIGERIA = COUNTRIES[0];
 
 const KORAPAY_SUPPORTED = new Set(["NGN", "USD"]);
 
+/* ─── Country-specific payment / bank-transfer details ─── */
+interface PaymentOption {
+  bank: string;
+  number: string;
+  name: string;
+  note?: string;
+}
+const PAYMENT_DETAILS: Record<string, PaymentOption[]> = {
+  NG: [{ bank: "Sterling Bank",        number: "8810780504",      name: "Glamour Fee FLW" }],
+  GH: [{ bank: "MTN Mobile Money",     number: "0552888043",      name: "Emelia Asantewaa Obeng" }],
+  CM: [{ bank: "MTN Mobile Money",     number: "682270007",       name: "GLAMOUR" }],
+  ZA: [{ bank: "Standard Bank",        number: "10247413028",     name: "E K Dlamini" }],
+  SL: [{ bank: "Orange Mobile Money",  number: "073840776",       name: "Ibrahim Kofian Sesay" }],
+  UG: [
+    { bank: "MTN Uganda",   number: "+256768636784", name: "Daphine Ainembabazi" },
+    { bank: "Airtel Uganda", number: "+256745951501", name: "Daphine Ainembabazi" },
+  ],
+  ZM: [{ bank: "MTN Mobile Money",     number: "+260764496891",   name: "Bernard Chiyoba" }],
+  BJ: [{ bank: "MTN Mobile Money",     number: "+229 0167959016", name: "Ama Ofosuhemaa" }],
+  BW: [{ bank: "Airtel Uganda (MTN)",  number: "+256708771078",   name: "ARINDA WINFRED",
+         note: "⚠️ Enter Uganda country code (+256) when sending. Write your name in the Narration/Reference field." }],
+  CI: [
+    { bank: "Orange Money", number: "+225 0749578794", name: "Nanan Nadège" },
+    { bank: "Moov Money",   number: "+225 0102858162", name: "Mimi Asimeng" },
+    { bank: "Wave Money",   number: "+225 0102858162", name: "David Asimeng" },
+  ],
+  GM: [{ bank: "Wave Mobile Money",    number: "+2206690327",     name: "Sabina Mendy" }],
+  KE: [{ bank: "MPESA",               number: "+254702552808",   name: "Rose Cherono" }],
+  LR: [{ bank: "MTN Mobile Money",     number: "+231555378341",   name: "Arthur Tidoe" }],
+  MW: [{ bank: "Airtel Malawi",        number: "+265984593445",   name: "Evelyn Truwa" }],
+  NA: [
+    { bank: "FNB",           number: "64279314387", name: "Josef Phillipus" },
+    { bank: "Bank Windhoek", number: "8028060862",  name: "Josef Phillipus" },
+  ],
+  RW: [{ bank: "MTN Mobile Money",     number: "+250799330824",   name: "Ahorukomeye Benoit" }],
+  SS: [{ bank: "MTN Mobile Money",     number: "0921568238",      name: "Chol Kiir" }],
+  TZ: [{ bank: "MPESA",               number: "+255769725289",   name: "Gama Menard Shiuga" }],
+  TG: [
+    { bank: "Moov Money", number: "+22898589961", name: "Tchanile Mouhamed" },
+    { bank: "TMoney",     number: "+22892390400", name: "Farouk" },
+  ],
+  ZW: [{ bank: "EcoCash",             number: "0786250770",      name: "Noleen Jiri" }],
+};
+
 const benefits = [
   "6 active income streams",
   "GlamWorks remote job matching",
@@ -91,6 +135,49 @@ interface FormData {
   password: string;
   confirmPassword: string;
   agreedToTerms: boolean;
+}
+
+/* ─── Payment option row (needs its own state for copy) ─── */
+function PaymentOptionRow({ opt, idx, total }: { opt: PaymentOption; idx: number; total: number }) {
+  const [copied, setCopied] = useState(false);
+  const doCopy = () => {
+    navigator.clipboard.writeText(opt.number).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+  return (
+    <div className="p-5">
+      {total > 1 && (
+        <span className="inline-block text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full mb-3"
+          style={{ background: "rgba(201,162,39,0.12)", color: "#C9A227" }}>
+          Option {idx + 1} — {opt.bank}
+        </span>
+      )}
+      {total === 1 && (
+        <p className="text-[10px] font-bold text-white/30 mb-2">{opt.bank}</p>
+      )}
+      <div className="flex items-center justify-between gap-3 mb-2">
+        <span className="text-2xl font-black text-white tracking-wide">{opt.number}</span>
+        <button onClick={doCopy}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex-shrink-0"
+          style={{
+            background: copied ? "rgba(34,197,94,0.15)" : "rgba(201,162,39,0.12)",
+            color: copied ? "#4ade80" : "#C9A227",
+            border: `1px solid ${copied ? "rgba(34,197,94,0.3)" : "rgba(201,162,39,0.25)"}`,
+          }}>
+          {copied ? <Check size={12} /> : <Copy size={12} />}
+          {copied ? "Copied!" : "Copy"}
+        </button>
+      </div>
+      <p className="text-sm text-white/60">
+        Account name: <strong className="text-white">{opt.name}</strong>
+      </p>
+      {opt.note && (
+        <p className="mt-2 text-[11px] text-yellow-300/80 leading-relaxed">{opt.note}</p>
+      )}
+    </div>
+  );
 }
 
 /* ─── Country Picker Modal ─── */
@@ -887,6 +974,47 @@ export default function Register() {
                           ← Wrong country? Go back to edit details
                         </button>
                       </div>
+
+                      {/* ── Bank Transfer Details ── */}
+                      {(() => {
+                        const options = PAYMENT_DETAILS[country.code];
+                        if (!options) return (
+                          <div className="rounded-2xl p-5 mb-5 border border-white/[0.07] text-center"
+                            style={{ background: "rgba(255,255,255,0.02)" }}>
+                            <p className="text-xs text-white/40 mb-2">No direct transfer details yet for {country.name}.</p>
+                            <a href="https://wa.me/2348134513137" target="_blank" rel="noreferrer"
+                              className="text-xs font-bold" style={{ color: GOLD }}>
+                              Contact us on WhatsApp to arrange payment →
+                            </a>
+                          </div>
+                        );
+                        return (
+                          <div className="rounded-2xl mb-5 border overflow-hidden"
+                            style={{ borderColor: "rgba(201,162,39,0.2)", background: "rgba(201,162,39,0.03)" }}>
+                            {/* Header */}
+                            <div className="px-5 py-3 border-b flex items-center justify-between"
+                              style={{ borderColor: "rgba(201,162,39,0.15)", background: "rgba(201,162,39,0.07)" }}>
+                              <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
+                                Transfer Payment Details
+                              </span>
+                              <span className="text-[10px] text-white/35">{country.flag} {country.name}</span>
+                            </div>
+                            {/* Options */}
+                            <div className="divide-y" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
+                              {options.map((opt, idx) => (
+                                <PaymentOptionRow key={idx} opt={opt} idx={idx} total={options.length} />
+                              ))}
+                            </div>
+                            {/* Footer instruction */}
+                            <div className="px-5 py-3 border-t text-center"
+                              style={{ borderColor: "rgba(201,162,39,0.15)", background: "rgba(201,162,39,0.04)" }}>
+                              <p className="text-[11px] text-white/40 leading-relaxed">
+                                After transferring, tap <strong className="text-white/60">"Upload Payment Receipt"</strong> below and send your screenshot.
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       {/* Benefits grid */}
                       <div className="grid grid-cols-2 gap-3 mb-5">
