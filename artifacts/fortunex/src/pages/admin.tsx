@@ -596,7 +596,7 @@ function UserDetailModal({ user, onClose, onDelete, onStatusToggle, onOpenReceip
               {updatingId===user.id && <RefreshCw size={11} className="animate-spin" />}
               Toggle Status
             </button>
-            <button onClick={() => { if (confirm(`Delete ${user.fullName}?`)) { onDelete(user.id); onClose(); } }}
+            <button onClick={() => { if (confirm(`DELETE USER\n\nName: ${user.fullName}\nEmail: ${user.email}\nCountry: ${user.country}\n\nThis will permanently remove this user from the database. This action cannot be undone.\n\nAre you sure?`)) { onDelete(user.id); onClose(); } }}
               disabled={deletingId===user.id}
               className="py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-red-400 hover:bg-red-500/10 border border-red-500/20 disabled:opacity-40">
               {deletingId===user.id ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={13} />}
@@ -1210,7 +1210,7 @@ export default function Admin() {
                                 </button>
 
                                 {/* Delete */}
-                                <button onClick={() => { if (confirm(`Delete ${user.fullName}?`)) handleDelete(user.id); }}
+                                <button onClick={() => { if (confirm(`DELETE USER\n\nName: ${user.fullName}\nEmail: ${user.email}\nCountry: ${user.country}\n\nThis will permanently remove this user from the database. This action cannot be undone.\n\nAre you sure?`)) handleDelete(user.id); }}
                                   disabled={deletingId===user.id}
                                   className="p-1.5 rounded-lg text-white/20 hover:text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-40">
                                   {deletingId===user.id ? <RefreshCw size={12} className="animate-spin" /> : <Trash2 size={12} />}
