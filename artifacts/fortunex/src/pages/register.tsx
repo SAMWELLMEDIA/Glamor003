@@ -521,10 +521,7 @@ export default function Register() {
     `w-full bg-white/[0.04] border rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none transition-all
      focus:bg-white/[0.07] ${errors[k] ? "border-red-500/50 focus:border-red-500/70" : "border-white/[0.08] focus:border-yellow-500/50"}`;
 
-  const nativeSupported = KORAPAY_SUPPORTED.has(country.currency);
-  const feeLabel = nativeSupported
-    ? `${country.symbol}${country.amount.toLocaleString()} ${country.currency}`
-    : `$10 USD`;
+  const feeLabel = `${country.symbol}${country.amount.toLocaleString()} ${country.currency}`;
 
   return (
     <>
