@@ -381,6 +381,24 @@ export function paymentReminderEmailHtml(fullName: string, email: string): strin
   const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
   return shell(`
     ${header()}
+
+    <!-- ⚠️ Fee increase alert — shown first -->
+    <tr>
+      <td style="padding:18px 25px 6px;">
+        <div style="background:#7f1d1d;border:2px solid #ef4444;border-radius:14px;padding:18px 22px;text-align:center;">
+          <p style="margin:0 0 6px;font-size:18px;font-weight:800;color:#ffffff;letter-spacing:0.3px;">
+            ⚠️ PRICE INCREASE NOTICE
+          </p>
+          <p style="margin:0;font-size:15px;color:#fca5a5;line-height:1.6;">
+            The Glamour registration fee will soon be increased from
+            <strong style="color:#ffffff;">₦14,000</strong> to
+            <strong style="color:#fbbf24;font-size:17px;">₦21,000.</strong><br/>
+            <span style="color:#fca5a5;">Register NOW at the current price before it goes up!</span>
+          </p>
+        </div>
+      </td>
+    </tr>
+
     ${titleRow("Complete Your Activation", "Your spot is reserved — don't miss out")}
     ${bodyRow(`
       <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
