@@ -31,10 +31,11 @@ interface User {
 interface Stats { total: number; paid: number; pending: number; today: number; }
 
 const TEMPLATES = [
-  { id: "welcome",    label: "Welcome Email"    },
-  { id: "reminder",   label: "Payment Reminder" },
-  { id: "motivation", label: "Motivation Email" },
-  { id: "custom",     label: "Custom Email"     },
+  { id: "welcome",       label: "Welcome Email"                   },
+  { id: "reminder",      label: "Payment Reminder"                },
+  { id: "motivation",    label: "Motivation Email"                },
+  { id: "international", label: "Intl. Payments Restored"         },
+  { id: "custom",        label: "Custom Email"                    },
 ];
 
 /* ── helpers ── */

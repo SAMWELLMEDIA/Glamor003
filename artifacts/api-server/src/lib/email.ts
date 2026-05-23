@@ -453,6 +453,85 @@ export function motivationEmailHtml(fullName: string): string {
 }
 
 /* ══════════════════════════════════════════════════════
+   INTERNATIONAL PAYMENTS RESTORED — multi-country
+══════════════════════════════════════════════════════ */
+
+export function internationalEmailHtml(fullName: string, email: string, country: string): string {
+  const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
+  const uploadLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}&tab=receipt`;
+  return shell(`
+    ${header()}
+
+    <!-- Celebration banner -->
+    <tr>
+      <td style="padding:18px 25px 0px;">
+        <div style="text-align:center;padding:16px;border-radius:14px;background:linear-gradient(135deg,rgba(201,162,39,0.12),rgba(201,162,39,0.04));border:1px solid rgba(201,162,39,0.25);">
+          <p style="margin:0 0 4px;font-size:22px;">🎉</p>
+          <p style="margin:0;font-size:12px;font-weight:700;color:${GOLD};letter-spacing:1px;text-transform:uppercase;">Great News for ${country}</p>
+        </div>
+      </td>
+    </tr>
+
+    ${titleRow("International Payments Are Back!", "Complete your Glamour registration today and start earning in Euros")}
+
+    ${bodyRow(`
+      <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
+      <p>We have <strong style="color:${GOLD};">exciting news</strong> for you! The temporary maintenance restriction on foreign payment methods has been <strong style="color:${GOLD};">officially lifted</strong>.</p>
+      <p>You can now successfully complete your Glamour registration payment using our newly available <strong style="color:${T1};">International Payment System</strong> — designed specifically for members across Africa.</p>
+      <p style="color:${T4};font-size:13px;">Thousands of earners on Glamour are already getting paid. Your spot is reserved and waiting.</p>
+    `)}
+
+    ${stepsCard("How to activate your account:", [
+      `<strong style="color:${T1};">Click "Activate Account"</strong> below to return to your registration page.`,
+      `<strong style="color:${T1};">Make your payment</strong> using the new international system. Your one-time fee unlocks lifetime access.`,
+      `<strong style="color:${T1};">Already paid?</strong> Tap <a href="${uploadLink}" style="color:${GOLD};text-decoration:underline;">Upload Receipt</a> to submit your proof.`,
+      `<strong style="color:${T1};">Get activated</strong> — once your receipt is confirmed, your account goes live immediately.`,
+      `<strong style="color:${T1};">Log in & earn</strong> — start enjoying all 6 income streams on Glamour right away!`
+    ])}
+
+    ${bodyRow(`
+      <p style="color:${T4};font-size:13px;text-align:center;margin-top:8px;">
+        <span style="display:inline-block;padding:6px 14px;border-radius:10px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.15);color:#86efac;font-size:12px;">
+          ⏰ Activation is usually completed within a few minutes after receipt upload
+        </span>
+      </p>
+    `)}
+
+    ${ctaRow("Activate My Account", resumeLink, "Secure encrypted processing. Your information is fully protected.")}
+
+    <tr>
+      <td style="text-align:center;padding:0 25px 20px;">
+        <a href="${uploadLink}" style="display:inline-block;padding:12px 26px;border-radius:10px;font-weight:600;text-decoration:none;color:${GOLD};background:transparent;border:1.5px solid rgba(201,162,39,0.4);font-size:14px;">
+          📄 Already Paid? Upload Receipt
+        </a>
+      </td>
+    </tr>
+
+    ${benefitCard("What awaits you inside Glamour:", [
+      "GlamWorks — Remote jobs with European companies paying in Euros",
+      "Glam Status — Earn every time someone views your content",
+      "Glam Fitness — Daily activity & health tracking rewards",
+      "GlamFaceTime — Get paid for virtual consultations & calls",
+      "Glam Lingua — Teach African languages to global learners",
+      "Global Access — Gig tasks matched to your skills & schedule",
+    ])}
+
+    ${divRow()}
+
+    <!-- Support footer -->
+    <tr>
+      <td style="text-align:center;padding:20px;border-top:1px solid ${DIVIDER};">
+        <p style="color:${T3};font-size:13px;margin:0 0 10px;">Need help activating or have questions?</p>
+        <a href="${WA_LINK}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:${WA_GREEN};color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;">
+          📱 Chat Support on WhatsApp
+        </a>
+        <p style="color:${T5};font-size:11px;margin:12px 0 0;">Reply to this email or reach us anytime — we're here to help.</p>
+      </td>
+    </tr>
+  `);
+}
+
+/* ══════════════════════════════════════════════════════
    ADMIN NOTIFICATION EMAILS
 ══════════════════════════════════════════════════════ */
 
