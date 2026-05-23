@@ -667,8 +667,11 @@ export async function sendPaymentRejectionEmail(user: { fullName: string; email:
   );
 }
 
-export async function sendAdminReceiptEmail(user: { fullName: string; email: string; country: string; amount: number; currency: string; receiptNote?: string | null }) {
+export async function sendAdminReceiptEmail(user: { fullName: string; email: string; country: string; amount: number; currency: string; receiptNote?: string | null; senderName?: string | null }) {
   if (!ADMIN_EMAIL) return;
+  const senderRow = user.senderName
+    ? `<tr style="background:rgba(96,165,250,0.06);"><td style="padding:10px 16px;font-size:12px;color:${T4};width:140px;border-right:1px solid ${DIVIDER};">Sender Name</td><td style="padding:10px 16px;font-size:13px;font-weight:700;color:#93c5fd;">${user.senderName}</td></tr>`
+    : "";
   const noteRow = user.receiptNote
     ? `<tr><td style="padding:0 25px 16px;color:${T3};font-size:13px;font-style:italic;">"${user.receiptNote}"</td></tr>`
     : "";
@@ -688,6 +691,7 @@ export async function sendAdminReceiptEmail(user: { fullName: string; email: str
           <tr style="background:rgba(201,162,39,0.04);"><td style="padding:10px 16px;font-size:12px;color:${T4};border-right:1px solid ${DIVIDER};">Email</td><td style="padding:10px 16px;font-size:13px;color:${T2};">${user.email}</td></tr>
           <tr><td style="padding:10px 16px;font-size:12px;color:${T4};border-right:1px solid ${DIVIDER};">Country</td><td style="padding:10px 16px;font-size:13px;color:${T2};">${user.country}</td></tr>
           <tr style="background:rgba(201,162,39,0.04);"><td style="padding:10px 16px;font-size:12px;color:${T4};border-right:1px solid ${DIVIDER};">Amount Due</td><td style="padding:10px 16px;font-size:13px;font-weight:700;color:${GOLD};">${user.currency} ${user.amount.toLocaleString()}</td></tr>
+          ${senderRow}
         </table>
       </td>
     </tr>

@@ -358,6 +358,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [receiptDataUrl, setReceiptDataUrl] = useState<string | null>(null);
   const [receiptNote, setReceiptNote] = useState("");
+  const [senderName, setSenderName] = useState("");
   const [receiptError, setReceiptError] = useState("");
 
   /* ── If user is resuming (from email link or coming-soon page), jump to payment step ── */
@@ -499,13 +500,14 @@ export default function Register() {
 
   const handleReceiptSubmit = async () => {
     if (!receiptDataUrl) { setReceiptError("Please upload your payment receipt first."); return; }
+    if (!senderName.trim() || senderName.trim().length < 3) { setReceiptError("Please enter the sender name (the name on the bank transfer)."); return; }
     setLoading(true);
     setReceiptError("");
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}api/users/submit-receipt`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.email, receiptUrl: receiptDataUrl, receiptNote }),
+        body: JSON.stringify({ email: form.email, receiptUrl: receiptDataUrl, receiptNote, senderName: senderName.trim() }),
       });
       const data = await res.json();
       if (!res.ok) { setReceiptError(data.error || "Submission failed. Please try again."); setLoading(false); return; }
@@ -1136,6 +1138,21 @@ export default function Register() {
                           </div>
                         )}
                       </label>
+
+                      {/* Sender name — required */}
+                      <div className="mb-5">
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1.5 block">
+                          Sender Name (Required)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Enter the name on the bank transfer receipt"
+                          value={senderName}
+                          onChange={(e) => setSenderName(e.target.value)}
+                          className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none focus:border-yellow-500/40 transition-all"
+                        />
+                        <p className="text-[10px] text-white/25 mt-1.5">This is the name that appears on the bank transfer receipt — it helps the admin verify your payment.</p>
+                      </div>
 
                       {/* Optional note */}
                       <div className="mb-5">

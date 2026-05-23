@@ -18,6 +18,7 @@ export const usersTable = pgTable("affiliate_users", {
   userKey: text("user_key"),
   receiptUrl: text("receipt_url"),
   receiptNote: text("receipt_note"),
+  senderName: text("sender_name"),
   receiptSubmittedAt: timestamp("receipt_submitted_at"),
   verificationStatus: text("verification_status"),
   passwordHash: text("password_hash"),

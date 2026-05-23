@@ -9,7 +9,6 @@ import {
   sendPaymentRejectionEmail,
   welcomeEmailHtml,
   paymentReminderEmailHtml,
-  recoveryEmailHtml,
   motivationEmailHtml,
   internationalEmailHtml,
 } from "../lib/email.js";

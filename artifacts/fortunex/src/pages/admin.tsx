@@ -23,6 +23,7 @@ interface User {
   userKey: string | null;
   receiptUrl: string | null;
   receiptNote: string | null;
+  senderName: string | null;
   receiptSubmittedAt: string | null;
   verificationStatus: string | null;
   createdAt: string;
@@ -362,6 +363,15 @@ function ReceiptModal({ user, onClose, onAccept, onReject, reviewingId }: {
             </div>
           )}
 
+          {/* sender name */}
+          {user.senderName && (
+            <div className="mt-4 p-3 rounded-xl border border-white/[0.07]" style={{ background: "rgba(96,165,250,0.04)" }}>
+              <p className="text-[10px] uppercase tracking-widest text-white/30 mb-1">Sender Name</p>
+              <p className="text-sm text-white/80 font-semibold">{user.senderName}</p>
+              <p className="text-[10px] text-white/25 mt-1">Name on the bank transfer receipt</p>
+            </div>
+          )}
+
           {/* note */}
           {user.receiptNote && (
             <div className="mt-4 p-3 rounded-xl border border-white/[0.07]" style={{ background: "rgba(255,255,255,0.03)" }}>
@@ -565,6 +575,12 @@ function UserDetailModal({ user, onClose, onDelete, onStatusToggle, onOpenReceip
                     )}
                   </div>
                 </div>
+                {user.senderName && (
+                  <div className="rounded-lg p-2.5 mb-3 border border-white/[0.06]" style={{ background: "rgba(96,165,250,0.04)" }}>
+                    <p className="text-[9px] text-white/30 uppercase tracking-widest mb-0.5">Sender Name</p>
+                    <p className="text-sm font-semibold text-white/80">{user.senderName}</p>
+                  </div>
+                )}
                 {user.receiptNote && (
                   <p className="text-xs text-white/50 italic mb-3">"{user.receiptNote}"</p>
                 )}
@@ -680,6 +696,13 @@ function DepositCard({ user, onView, onAccept, onReject, reviewingId }: {
             <p className="text-sm font-semibold text-white/80">{user.phone}</p>
           </div>
         </div>
+
+        {user.senderName && (
+          <div className="rounded-lg p-2.5 mb-2 border border-white/[0.06]" style={{ background: "rgba(96,165,250,0.04)" }}>
+            <p className="text-[9px] text-white/30 uppercase tracking-widest mb-0.5">Sender Name</p>
+            <p className="text-sm font-semibold text-white/80">{user.senderName}</p>
+          </div>
+        )}
 
         {user.receiptNote && (
           <div className="rounded-lg p-3 mb-4 border border-white/[0.06] text-xs text-white/50 italic"

@@ -127,9 +127,12 @@ router.get("/by-email", async (req, res) => {
 
 router.post("/submit-receipt", async (req, res) => {
   try {
-    const { email, receiptUrl, receiptNote } = req.body;
+    const { email, receiptUrl, receiptNote, senderName } = req.body;
     if (!email || !receiptUrl) {
       return res.status(400).json({ error: "Email and receipt are required" });
+    }
+    if (!senderName || senderName.trim().length < 3) {
+      return res.status(400).json({ error: "Sender name is required (minimum 3 characters)" });
     }
 
     const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
@@ -141,6 +144,7 @@ router.post("/submit-receipt", async (req, res) => {
     await db.update(usersTable).set({
       receiptUrl,
       receiptNote: receiptNote || null,
+      senderName: senderName.trim(),
       receiptSubmittedAt: new Date(),
       verificationStatus: "receipt_submitted",
       updatedAt: new Date(),
@@ -153,6 +157,7 @@ router.post("/submit-receipt", async (req, res) => {
       amount: user.amount,
       currency: user.currency,
       receiptNote: receiptNote || null,
+      senderName: senderName.trim(),
     }).catch((err) => logger.error({ err }, "Admin receipt email error"));
 
     const [synced] = await db.select().from(usersTable).where(eq(usersTable.id, user.id)).limit(1);
