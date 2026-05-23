@@ -32,12 +32,12 @@ export default function PaymentPending() {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative"
+      className="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative overflow-hidden"
       style={{ background: "linear-gradient(135deg, #020617 0%, #0b1220 60%, #020617 100%)", fontFamily: "Poppins, sans-serif" }}
     >
       {/* glow */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full opacity-10"
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-full max-w-[500px] h-[300px] rounded-full opacity-10"
           style={{ background: `radial-gradient(ellipse, ${GOLD}, transparent 70%)`, filter: "blur(80px)" }} />
       </div>
 

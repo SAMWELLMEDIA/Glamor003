@@ -66,6 +66,7 @@
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
 
   body {
@@ -73,6 +74,7 @@
     font-family: 'Inter', sans-serif;
     background-color: var(--bg);
     overflow-x: hidden;
+    width: 100%;
   }
 
   h1, h2, h3 {

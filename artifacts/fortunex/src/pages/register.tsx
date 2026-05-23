@@ -280,7 +280,7 @@ function CountryModal({
                       </div>
                       <div className="text-right">
                         <span className="text-sm font-bold" style={{ color: GOLD }}>
-                          {KORAPAY_SUPPORTED.has(c.currency) ? `${c.symbol}${c.amount.toLocaleString()} ${c.currency}` : "$10 USD"}
+                          {`${c.symbol}${c.amount.toLocaleString()} ${c.currency}`}
                         </span>
                       </div>
                     </button>
@@ -535,7 +535,7 @@ export default function Register() {
         />
       )}
 
-      <div className="min-h-screen bg-[#0C0900] text-white font-sans flex flex-col">
+      <div className="min-h-screen bg-[#0C0900] text-white font-sans flex flex-col overflow-x-hidden">
 
         {/* Header */}
         <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#0C0900]/95 backdrop-blur-xl">
@@ -655,9 +655,9 @@ export default function Register() {
                       </div>
                       <div className="text-right">
                         <p className="text-2xl font-black" style={{ color: GOLD }}>
-                          {nativeSupported ? `${country.symbol}${country.amount.toLocaleString()}` : "$10"}
+                          {`${country.symbol}${country.amount.toLocaleString()}`}
                         </p>
-                        <p className="text-[10px] text-white/30">{nativeSupported ? country.currency : "USD"} · One-time</p>
+                        <p className="text-[10px] text-white/30">{country.currency} · One-time</p>
                       </div>
                     </div>
 
@@ -726,7 +726,7 @@ export default function Register() {
                           <div>
                             <p className="font-semibold text-white text-sm">{country.name}</p>
                             <p className="text-xs font-bold" style={{ color: GOLD }}>
-                              {nativeSupported ? `${country.symbol}${country.amount.toLocaleString()} ${country.currency}` : "$10 USD"}
+                              {`${country.symbol}${country.amount.toLocaleString()} ${country.currency}`}
                             </p>
                           </div>
                         </div>
