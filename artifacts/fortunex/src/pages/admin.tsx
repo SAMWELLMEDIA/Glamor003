@@ -41,7 +41,7 @@ const TEMPLATES = [
 
 /* ── helpers ── */
 const uname = (email: string) => email.split("@")[0];
-const fmt   = (d: string)     => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+const fmt   = (d: string)     => new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true });
 /* A user "has a deposit to review" if they uploaded a receipt and haven't been accepted yet */
 const needsReview = (u: User) =>
   !!u.receiptUrl && u.verificationStatus !== "accepted" && u.paymentStatus !== "Paid";
