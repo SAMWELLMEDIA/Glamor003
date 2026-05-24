@@ -18,7 +18,25 @@ router.post("/register", async (req, res) => {
 
     const existing = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
     if (existing.length > 0) {
-      return res.status(409).json({ error: "Email already registered" });
+      const user = existing[0];
+      if (user.paymentStatus === "Paid") {
+        return res.status(409).json({ error: "Email already registered" });
+      }
+      // User exists but hasn't paid — let them continue registration
+      return res.status(200).json({
+        existing: true,
+        pending: true,
+        user: {
+          fullName: user.fullName,
+          email: user.email,
+          phone: user.phone,
+          country: user.country,
+          countryCode: user.countryCode,
+          currency: user.currency,
+          amount: user.amount,
+          package: user.package,
+        },
+      });
     }
 
     let passwordHash: string | undefined;

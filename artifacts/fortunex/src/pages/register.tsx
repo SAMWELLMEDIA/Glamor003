@@ -360,6 +360,7 @@ export default function Register() {
   const [receiptNote, setReceiptNote] = useState("");
   const [senderName, setSenderName] = useState("");
   const [receiptError, setReceiptError] = useState("");
+  const [existingUser, setExistingUser] = useState<{ fullName: string; email: string; phone: string; country: string; countryCode: string; currency: string; amount: number } | null>(null);
 
   /* ── If user is resuming (from email link or coming-soon page), jump to payment step ── */
   useEffect(() => {
@@ -453,6 +454,12 @@ export default function Register() {
       const data = await res.json();
       if (!res.ok) {
         setErrors({ submit: data.error || "Registration failed. Please try again." });
+        setLoading(false);
+        return;
+      }
+      // If email already exists but payment is pending, show continue option
+      if (data.existing && data.pending && data.user) {
+        setExistingUser(data.user);
         setLoading(false);
         return;
       }
@@ -884,16 +891,58 @@ export default function Register() {
                         </label>
                         {errors.submit && <p className="text-red-400 text-xs">{errors.submit}</p>}
 
-                        <button
-                          type="submit"
-                          disabled={loading}
-                          className="btn-gold w-full py-3.5 text-[14px] font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                          style={{ borderRadius: "12px" }}
-                        >
-                          {loading
-                            ? <Loader2 size={17} className="animate-spin" />
-                            : <>Continue to Payment <ArrowRight size={14} /></>}
-                        </button>
+                        {/* Existing pending user — offer to continue */}
+                        {existingUser && (
+                          <div className="rounded-xl border p-4 mb-2" style={{ background: "rgba(96,165,250,0.06)", borderColor: "rgba(96,165,250,0.2)" }}>
+                            <div className="flex items-start gap-3 mb-3">
+                              <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "rgba(96,165,250,0.15)" }}>
+                                <Clock size={14} className="text-blue-400" />
+                              </div>
+                              <div>
+                                <p className="text-sm font-bold text-white">Registration already started</p>
+                                <p className="text-xs text-white/40 mt-0.5">
+                                  {existingUser.fullName} · {existingUser.email}
+                                </p>
+                                <p className="text-xs text-white/30 mt-0.5">
+                                  Status: <span className="text-yellow-400">Pending Payment</span> · Amount: {existingUser.currency} {existingUser.amount.toLocaleString()}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => {
+                                setForm((p) => ({ ...p, fullName: existingUser.fullName, email: existingUser.email, phone: existingUser.phone }));
+                                const match = COUNTRIES.find((c) => c.name.toLowerCase() === existingUser.country.toLowerCase());
+                                if (match) setCountry(match);
+                                setExistingUser(null);
+                                setErrors({});
+                                setStep("payment");
+                              }}
+                              className="w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all"
+                              style={{ background: "#22c55e", color: "#fff" }}
+                            >
+                              <ArrowRight size={14} /> Continue to Payment
+                            </button>
+                            <button
+                              onClick={() => { setExistingUser(null); setErrors({}); }}
+                              className="w-full mt-2 py-2 rounded-xl text-xs font-semibold text-white/30 hover:text-white/50 transition-colors"
+                            >
+                              Start fresh registration instead
+                            </button>
+                          </div>
+                        )}
+
+                        {!existingUser && (
+                          <button
+                            type="submit"
+                            disabled={loading}
+                            className="btn-gold w-full py-3.5 text-[14px] font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            style={{ borderRadius: "12px" }}
+                          >
+                            {loading
+                              ? <Loader2 size={17} className="animate-spin" />
+                              : <>Continue to Payment <ArrowRight size={14} /></>}
+                          </button>
+                        )}
                       </form>
                     </>
                   )}
