@@ -775,6 +775,12 @@ export default function Admin() {
   const [page,          setPage]          = useState(1);
   const [pageSize,      setPageSize]      = useState(50);
   const [totalCount,    setTotalCount]    = useState(0);
+  const [depositUsers,  setDepositUsers]  = useState<User[]>([]);
+  const [depositPage,   setDepositPage]   = useState(1);
+  const [depositPageSize, setDepositPageSize] = useState(50);
+  const [depositTotal,  setDepositTotal]  = useState(0);
+  const [depositLoading, setDepositLoading] = useState(false);
+  const [depositError,  setDepositError]  = useState("");
   const { copied: cellCopied, copy: copyCell } = useCopy();
 
   const hdrs = { "x-admin-secret": secret || "" };
@@ -813,7 +819,28 @@ export default function Admin() {
     } catch {}
   }, [secret]);
 
+  const fetchDeposits = useCallback(async () => {
+    if (!secret) return;
+    setDepositLoading(true); setDepositError("");
+    try {
+      const p = new URLSearchParams();
+      p.set("page", String(depositPage));
+      p.set("limit", String(depositPageSize));
+      const r = await fetch(`${API}/deposits?${p}`, { headers: hdrs });
+      if (r.status === 401) { setSecret(null); sessionStorage.removeItem("admin_secret"); return; }
+      const d = await r.json();
+      setDepositUsers(d.deposits || []);
+      if (d.pagination) {
+        setDepositPage(d.pagination.page);
+        setDepositPageSize(d.pagination.limit);
+        setDepositTotal(d.pagination.totalCount);
+      }
+    } catch { setDepositError("Failed to load deposits."); }
+    finally { setDepositLoading(false); }
+  }, [secret, depositPage, depositPageSize]);
+
   useEffect(() => { fetchUsers(); fetchCountries(); }, [fetchUsers, fetchCountries]);
+  useEffect(() => { if (tab === "deposits") fetchDeposits(); }, [tab, fetchDeposits]);
 
   /* Auto-poll every 30 seconds */
   useEffect(() => {
@@ -870,9 +897,7 @@ export default function Admin() {
 
   if (!secret) return <LoginScreen onLogin={handleLogin} />;
 
-  const depositUsers    = users.filter((u) => !!u.receiptUrl);
   const pendingDeposits = depositUsers.filter((u) => needsReview(u)).length;
-  const receiptPending  = pendingDeposits;
 
   return (
     <div className="min-h-screen text-white font-sans" style={{ background: "#020617" }}>
@@ -996,13 +1021,24 @@ export default function Admin() {
         {/* ═══════════════ DEPOSITS TAB ═══════════════ */}
         {tab === "deposits" && (
           <div>
-            {depositUsers.length === 0 ? (
+            {depositLoading && (
+              <div className="flex items-center justify-center gap-3 py-24 text-white/40">
+                <RefreshCw size={18} className="animate-spin" /> Loading deposits…
+              </div>
+            )}
+            {!depositLoading && depositError && (
+              <div className="flex items-center justify-center gap-3 py-24 text-red-400/80">
+                <AlertCircle size={18} /> {depositError}
+              </div>
+            )}
+            {!depositLoading && !depositError && depositUsers.length === 0 && (
               <div className="text-center py-24 text-white/30">
                 <Wallet size={40} className="mx-auto mb-3 opacity-30" />
                 <p className="text-sm">No deposit receipts submitted yet</p>
                 <p className="text-xs mt-1 text-white/20">Receipts will appear here when users upload them</p>
               </div>
-            ) : (
+            )}
+            {!depositLoading && !depositError && depositUsers.length > 0 && (
               <>
                 {pendingDeposits > 0 && (
                   <div className="flex items-center gap-3 px-4 py-3 rounded-xl mb-5 border border-blue-500/20"
@@ -1025,6 +1061,62 @@ export default function Admin() {
                     />
                   ))}
                 </div>
+                {/* deposit pagination footer */}
+                {depositTotal > depositPageSize && (
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-6 px-1">
+                    <p className="text-xs text-white/30">
+                      Showing <span className="text-white/55 font-semibold">{depositUsers.length}</span> of <span className="text-white/55 font-semibold">{depositTotal}</span> deposits
+                      <span className="text-white/25"> · Page {depositPage} of {Math.ceil(depositTotal / depositPageSize)}</span>
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setDepositPage((p) => Math.max(1, p - 1))}
+                        disabled={depositPage <= 1}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                      >
+                        <ChevronLeft size={16} />
+                      </button>
+                      {Array.from({ length: Math.min(5, Math.ceil(depositTotal / depositPageSize)) }, (_, i) => {
+                        const totalPages = Math.ceil(depositTotal / depositPageSize);
+                        let pageNum: number;
+                        if (totalPages <= 5) { pageNum = i + 1; }
+                        else if (depositPage <= 3) { pageNum = i + 1; }
+                        else if (depositPage >= totalPages - 2) { pageNum = totalPages - 4 + i; }
+                        else { pageNum = depositPage - 2 + i; }
+                        return (
+                          <button
+                            key={pageNum}
+                            onClick={() => setDepositPage(pageNum)}
+                            className="w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all"
+                            style={{
+                              background: depositPage === pageNum ? "rgba(201,162,39,0.2)" : "transparent",
+                              color: depositPage === pageNum ? GOLD : "rgba(255,255,255,0.4)",
+                              border: depositPage === pageNum ? `1px solid rgba(201,162,39,0.3)` : "1px solid transparent",
+                            }}
+                          >
+                            {pageNum}
+                          </button>
+                        );
+                      })}
+                      <button
+                        onClick={() => setDepositPage((p) => Math.min(Math.ceil(depositTotal / depositPageSize), p + 1))}
+                        disabled={depositPage >= Math.ceil(depositTotal / depositPageSize)}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                      >
+                        <ChevronRight size={16} />
+                      </button>
+                      <select
+                        value={depositPageSize}
+                        onChange={(e) => { setDepositPageSize(Number(e.target.value)); setDepositPage(1); }}
+                        className="ml-1 bg-white/[0.04] border border-white/[0.08] rounded-lg px-2 py-1 text-[10px] text-white/50 outline-none"
+                      >
+                        {[25, 50, 100].map((s) => (
+                          <option key={s} value={s} style={{ background: "#0f172a" }}>{s}/page</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                )}
               </>
             )}
           </div>

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, usersTable } from "@workspace/db";
-import { eq, ilike, or, and, desc, count, gte, lt, gt, type SQL } from "drizzle-orm";
+import { eq, ilike, or, and, desc, count, gte, lt, gt, isNotNull, type SQL } from "drizzle-orm";
 import { mongoUpsertUser, mongoDeleteUser } from "../lib/mongo.js";
 import {
   sendBulkEmail,
@@ -110,6 +110,33 @@ router.get("/users", async (req, res) => {
     });
   } catch (err) {
     logger.error({ err }, "Admin get users error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.get("/deposits", async (req, res) => {
+  try {
+    const { page, limit } = req.query;
+    const pageNum  = Math.max(1, parseInt(page as string, 10) || 1);
+    const pageSize = Math.min(200, Math.max(1, parseInt(limit as string, 10) || 50));
+
+    const whereClause = isNotNull(usersTable.receiptUrl);
+
+    const [deposits, countRows] = await Promise.all([
+      db.select().from(usersTable)
+        .where(whereClause)
+        .orderBy(desc(usersTable.receiptSubmittedAt))
+        .limit(pageSize)
+        .offset((pageNum - 1) * pageSize),
+      db.select({ n: count() }).from(usersTable).where(whereClause),
+    ]);
+
+    return res.json({
+      deposits,
+      pagination: { page: pageNum, limit: pageSize, totalCount: countRows[0]?.n ?? 0 },
+    });
+  } catch (err) {
+    logger.error({ err }, "Admin get deposits error");
     return res.status(500).json({ error: "Server error" });
   }
 });
