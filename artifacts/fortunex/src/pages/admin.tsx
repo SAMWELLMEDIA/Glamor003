@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import {
   Users, Mail, CheckCircle, Clock, Globe, Search, X, LogOut, RefreshCw,
-  Send, Trash2, ChevronDown, BarChart3, Filter, AlertCircle, Eye, EyeOff,
+  Send, Trash2, ChevronDown, ChevronLeft, ChevronRight, BarChart3, Filter, AlertCircle, Eye, EyeOff,
   FileImage, ThumbsUp, ThumbsDown, Bell, Phone, Info,
   ClipboardList, Check, Wallet, TrendingUp,
 } from "lucide-react";
@@ -772,6 +772,9 @@ export default function Admin() {
   const [detailUser,    setDetailUser]    = useState<User|null>(null);
   const [tab,           setTab]           = useState<"users"|"deposits">("users");
   const [lastUpdated,   setLastUpdated]   = useState<Date|null>(null);
+  const [page,          setPage]          = useState(1);
+  const [pageSize,      setPageSize]      = useState(50);
+  const [totalCount,    setTotalCount]    = useState(0);
   const { copied: cellCopied, copy: copyCell } = useCopy();
 
   const hdrs = { "x-admin-secret": secret || "" };
@@ -784,15 +787,22 @@ export default function Admin() {
       if (statusFilter)  p.set("status",  statusFilter);
       if (countryFilter) p.set("country", countryFilter);
       if (search)        p.set("search",  search);
+      p.set("page", String(page));
+      p.set("limit", String(pageSize));
       const r = await fetch(`${API}/users?${p}`, { headers: hdrs });
       if (r.status === 401) { setSecret(null); sessionStorage.removeItem("admin_secret"); return; }
       const d = await r.json();
       setUsers(d.users || []);
       setStats(d.stats || { total:0, paid:0, pending:0, today:0 });
+      if (d.pagination) {
+        setPage(d.pagination.page);
+        setPageSize(d.pagination.limit);
+        setTotalCount(d.pagination.totalCount);
+      }
       setLastUpdated(new Date());
     } catch { setError("Failed to load users."); }
     finally { setLoading(false); }
-  }, [secret, statusFilter, countryFilter, search]);
+  }, [secret, statusFilter, countryFilter, search, page, pageSize]);
 
   const fetchCountries = useCallback(async () => {
     if (!secret) return;
@@ -1248,17 +1258,80 @@ export default function Admin() {
                 </div>
               )}
 
-              {/* footer */}
+              {/* footer + pagination */}
               {users.length > 0 && (
-                <div className="px-4 py-3 border-t border-white/[0.05] flex items-center justify-between"
+                <div className="px-4 py-3 border-t border-white/[0.05]"
                   style={{ background: "rgba(255,255,255,0.01)" }}>
-                  <p className="text-xs text-white/30">
-                    Showing <span className="text-white/55 font-semibold">{users.length}</span> of <span className="text-white/55 font-semibold">{stats.total}</span> users
-                  </p>
-                  <div className="flex items-center gap-4 text-[10px] text-white/25">
-                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-green-400/60" /> Paid</span>
-                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-yellow-400/60" /> Pending</span>
-                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-400/60" /> Has Deposit</span>
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+                    {/* page info */}
+                    <p className="text-xs text-white/30">
+                      Showing <span className="text-white/55 font-semibold">{users.length}</span> of <span className="text-white/55 font-semibold">{totalCount}</span> users
+                      {totalCount > pageSize && (
+                        <span className="text-white/25"> · Page {page} of {Math.ceil(totalCount / pageSize)}</span>
+                      )}
+                    </p>
+                    {/* pagination controls */}
+                    {totalCount > pageSize && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setPage((p) => Math.max(1, p - 1))}
+                          disabled={page <= 1}
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
+                        {Array.from({ length: Math.min(5, Math.ceil(totalCount / pageSize)) }, (_, i) => {
+                          const totalPages = Math.ceil(totalCount / pageSize);
+                          let pageNum: number;
+                          if (totalPages <= 5) {
+                            pageNum = i + 1;
+                          } else if (page <= 3) {
+                            pageNum = i + 1;
+                          } else if (page >= totalPages - 2) {
+                            pageNum = totalPages - 4 + i;
+                          } else {
+                            pageNum = page - 2 + i;
+                          }
+                          return (
+                            <button
+                              key={pageNum}
+                              onClick={() => setPage(pageNum)}
+                              className="w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all"
+                              style={{
+                                background: page === pageNum ? "rgba(201,162,39,0.2)" : "transparent",
+                                color: page === pageNum ? GOLD : "rgba(255,255,255,0.4)",
+                                border: page === pageNum ? `1px solid rgba(201,162,39,0.3)` : "1px solid transparent",
+                              }}
+                            >
+                              {pageNum}
+                            </button>
+                          );
+                        })}
+                        <button
+                          onClick={() => setPage((p) => Math.min(Math.ceil(totalCount / pageSize), p + 1))}
+                          disabled={page >= Math.ceil(totalCount / pageSize)}
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                        {/* page size selector */}
+                        <select
+                          value={pageSize}
+                          onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
+                          className="ml-1 bg-white/[0.04] border border-white/[0.08] rounded-lg px-2 py-1 text-[10px] text-white/50 outline-none"
+                        >
+                          {[25, 50, 100].map((s) => (
+                            <option key={s} value={s} style={{ background: "#0f172a" }}>{s}/page</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                    {/* legend */}
+                    <div className="flex items-center gap-4 text-[10px] text-white/25">
+                      <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-green-400/60" /> Paid</span>
+                      <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-yellow-400/60" /> Pending</span>
+                      <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-400/60" /> Has Deposit</span>
+                    </div>
                   </div>
                 </div>
               )}

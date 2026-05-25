@@ -61,7 +61,9 @@ router.post("/users/import", async (req, res) => {
 
 router.get("/users", async (req, res) => {
   try {
-    const { status, country, search } = req.query;
+    const { status, country, search, page, limit } = req.query;
+    const pageNum  = Math.max(1, parseInt(page as string, 10) || 1);
+    const pageSize = Math.min(200, Math.max(1, parseInt(limit as string, 10) || 50));
 
     const conditions: SQL[] = [];
     if (status === "Pending" || status === "Paid") {
@@ -80,21 +82,32 @@ router.get("/users", async (req, res) => {
       );
     }
 
-    const users = conditions.length > 0
-      ? await db.select().from(usersTable).where(and(...conditions)).orderBy(usersTable.createdAt)
-      : await db.select().from(usersTable).orderBy(usersTable.createdAt);
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-    const allUsers = await db.select({ paymentStatus: usersTable.paymentStatus }).from(usersTable);
-    const total = allUsers.length;
-    const paid = allUsers.filter((u) => u.paymentStatus === "Paid").length;
-    const pending = allUsers.filter((u) => u.paymentStatus === "Pending").length;
+    const [users, countRows] = await Promise.all([
+      db.select().from(usersTable)
+        .where(whereClause)
+        .orderBy(desc(usersTable.createdAt))
+        .limit(pageSize)
+        .offset((pageNum - 1) * pageSize),
+      db.select({ n: count() }).from(usersTable).where(whereClause),
+    ]);
+
+    const allStatusRows = await db.select({ paymentStatus: usersTable.paymentStatus }).from(usersTable);
+    const total = allStatusRows.length;
+    const paid = allStatusRows.filter((u) => u.paymentStatus === "Paid").length;
+    const pending = allStatusRows.filter((u) => u.paymentStatus === "Pending").length;
 
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
     const todayRows = await db.select({ n: count() }).from(usersTable).where(gte(usersTable.createdAt, todayStart));
     const today = todayRows[0]?.n ?? 0;
 
-    return res.json({ users: users.reverse(), stats: { total, paid, pending, today } });
+    return res.json({
+      users,
+      stats: { total, paid, pending, today },
+      pagination: { page: pageNum, limit: pageSize, totalCount: countRows[0]?.n ?? 0 },
+    });
   } catch (err) {
     logger.error({ err }, "Admin get users error");
     return res.status(500).json({ error: "Server error" });
