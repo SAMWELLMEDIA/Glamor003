@@ -180,7 +180,7 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/70 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-white/[0.08] overflow-hidden" style={{ background: "#0f172a" }}>
+      <div className="w-full max-w-lg rounded-2xl border border-white/[0.08] overflow-hidden max-h-[90vh] overflow-y-auto" style={{ background: "#0f172a" }}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07]" style={{ background: "#0b1220" }}>
           <div className="flex items-center gap-2"><Mail size={18} style={{ color: GOLD }} /><h2 className="font-bold text-white">Send Email Campaign</h2></div>
           <button onClick={onClose} className="text-white/30 hover:text-white"><X size={18} /></button>
@@ -331,7 +331,7 @@ function ReceiptModal({ user, onClose, onAccept, onReject, reviewingId }: {
   const busy = reviewingId === user.id;
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-lg rounded-2xl overflow-hidden border border-white/[0.12] shadow-2xl"
+      <div className="w-full max-w-lg rounded-2xl overflow-hidden border border-white/[0.12] shadow-2xl max-h-[90vh] overflow-y-auto"
         style={{ background: "#0f172a" }} onClick={(e) => e.stopPropagation()}>
         {/* header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]" style={{ background: "#0b1220" }}>
