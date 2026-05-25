@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle, LayoutDashboard, Users, Copy, Check, Star } from "lucide-react";
+import { CheckCircle, LayoutDashboard, Users, Copy, Check, Star, Gift } from "lucide-react";
 
 const GOLD = "#C9A227";
 const WA_LINK = "https://chat.whatsapp.com/EMkDJlMyBuVAvOgnU37AGN";
@@ -83,6 +83,22 @@ export default function ThankYou() {
 
           {/* Divider */}
           <div className="h-px bg-white/[0.06] mb-6" />
+
+          {/* Welcome Bonus Banner */}
+          <div
+            className="rounded-2xl p-5 mb-5"
+            style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}
+          >
+            <div className="flex items-start gap-3">
+              <Gift size={18} style={{ color: "#86efac", flexShrink: 0, marginTop: 2 }} />
+              <div>
+                <p className="text-sm font-bold text-green-300 mb-1">Welcome Bonus Applied!</p>
+                <p className="text-xs text-white/60 leading-relaxed">
+                  Your account has been credited with the welcome bonus. Check your dashboard earnings section to see the full details.
+                </p>
+              </div>
+            </div>
+          </div>
 
           {/* Summary */}
           <div

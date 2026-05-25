@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import {
   ArrowLeft, User, Mail, Phone, Eye, EyeOff,
   CheckCircle, Loader2, ArrowRight, Lock, Globe, Search, X,
-  Upload, Image, Clock, Copy, Check,
+  Upload, Image, Clock, Copy, Check, Gift,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -75,6 +75,16 @@ const COUNTRIES: Country[] = [
 const REGIONS = ["West Africa", "East Africa", "North Africa", "Southern Africa", "Central Africa"];
 
 const NIGERIA = COUNTRIES[0];
+
+/* Welcome bonus = ₦10,000 for Nigeria; proportional for others */
+function welcomeBonus(c: Country): number {
+  const ratio = c.amount / NIGERIA.amount;
+  const raw = Math.round(ratio * 10000);
+  if (raw < 100) return Math.round(raw / 5) * 5;       /* round to nearest 5 */
+  if (raw < 1000) return Math.round(raw / 10) * 10;   /* round to nearest 10 */
+  if (raw < 10000) return Math.round(raw / 50) * 50;  /* round to nearest 50 */
+  return Math.round(raw / 100) * 100;                 /* round to nearest 100 */
+}
 
 const KORAPAY_SUPPORTED = new Set(["NGN", "USD"]);
 
@@ -755,7 +765,7 @@ export default function Register() {
                   {/* ── STEP 1: FORM ── */}
                   {step === "form" && (
                     <>
-                      <div className="mb-8">
+                      <div className="mb-6">
                         <h1 className="text-2xl font-black text-white mb-1.5">Create your account</h1>
                         <p className="text-sm text-white/40">
                           Fill in your details to get started on Glamour.
@@ -770,6 +780,19 @@ export default function Register() {
                             Sign in here
                           </a>
                         </p>
+                        {/* Welcome bonus badge */}
+                        <div
+                          className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
+                          style={{
+                            background: "rgba(34,197,94,0.08)",
+                            border: "1px solid rgba(34,197,94,0.2)",
+                          }}
+                        >
+                          <Gift size={13} style={{ color: "#86efac" }} />
+                          <span className="text-[11px] font-bold text-green-300">
+                            Welcome Bonus: {country.symbol}{welcomeBonus(country).toLocaleString()} {country.currency}
+                          </span>
+                        </div>
                       </div>
 
                       <form onSubmit={handleSubmit} className="space-y-5">
@@ -1005,8 +1028,17 @@ export default function Register() {
                         </div>
                         <p className="text-xs text-white/25">{country.currency} · One-time payment · Lifetime access</p>
 
+                        {/* Welcome bonus */}
+                        <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
+                          style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
+                          <Gift size={12} style={{ color: "#86efac" }} />
+                          <span className="text-[11px] font-bold text-green-300">
+                            Welcome Bonus: {country.symbol}{welcomeBonus(country).toLocaleString()} {country.currency} after completing registration
+                          </span>
+                        </div>
+
                         {/* Urgency badge */}
-                        <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
+                        <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
                           style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
                           <Clock size={12} className="text-red-400 animate-pulse" />
                           <span className="text-[11px] font-bold uppercase tracking-wider text-red-300">
