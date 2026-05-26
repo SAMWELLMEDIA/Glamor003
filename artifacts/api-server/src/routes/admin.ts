@@ -151,6 +151,28 @@ router.get("/users/countries", async (_req, res) => {
   }
 });
 
+router.patch("/users/:id/password", async (req, res) => {
+  try {
+    const { newPassword } = req.body;
+    if (!newPassword || typeof newPassword !== "string" || newPassword.length < 6) {
+      return res.status(400).json({ error: "Password must be at least 6 characters" });
+    }
+    const bcrypt = await import("bcryptjs");
+    const hash = await bcrypt.hash(newPassword, 10);
+    const [user] = await db
+      .update(usersTable)
+      .set({ passwordHash: hash, updatedAt: new Date() })
+      .where(eq(usersTable.id, req.params.id))
+      .returning();
+    if (!user) return res.status(404).json({ error: "User not found" });
+    mongoUpsertUser({ ...user }).catch(() => {});
+    return res.json({ success: true });
+  } catch (err) {
+    logger.error({ err }, "Password reset error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
 router.delete("/users/:id", async (req, res) => {
   try {
     await db.delete(usersTable).where(eq(usersTable.id, req.params.id));
