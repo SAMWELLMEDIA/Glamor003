@@ -3,7 +3,7 @@ import {
   Users, Mail, CheckCircle, Clock, Globe, Search, X, LogOut, RefreshCw,
   Send, Trash2, ChevronDown, ChevronLeft, ChevronRight, BarChart3, Filter, AlertCircle, Eye, EyeOff,
   FileImage, ThumbsUp, ThumbsDown, Bell, Phone, Info,
-  ClipboardList, Check, Wallet, TrendingUp,
+  ClipboardList, Check, Wallet, TrendingUp, KeyRound,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -1343,6 +1343,13 @@ export default function Admin() {
                                   className="p-1.5 rounded-lg transition-all hover:scale-105"
                                   style={{ color: cellCopied===`ca-${rk}` ? "#86efac" : GOLD, background: "rgba(201,162,39,0.06)", border:"1px solid rgba(201,162,39,0.15)" }}>
                                   {cellCopied===`ca-${rk}` ? <Check size={11} /> : <ClipboardList size={11} />}
+                                </button>
+
+                                {/* Reset Password */}
+                                <button onClick={() => { if (confirm(`RESET PASSWORD for\n\nName: ${user.fullName}\nEmail: ${user.email}\n\nThis will generate a new random password for the user. They will need to be given the new password.\n\nProceed?`)) { const pw = Math.random().toString(36).slice(2,8)+'!A'+Math.floor(Math.random()*99); fetch(`${API}/users/${user.id}/password`, { method:'PATCH', headers:{...hdrs,'Content-Type':'application/json'}, body:JSON.stringify({newPassword:pw}) }).then(r=>r.json()).then(d=>{if(d.success){alert(`Password reset!\n\nNew password: ${pw}\n\nCopy this and send it to the user.`);navigator.clipboard.writeText(pw);}else{alert('Failed to reset password: '+(d.error||'Unknown error'));}}); } }}
+                                  className="p-1.5 rounded-lg text-white/20 hover:text-yellow-400 hover:bg-yellow-500/10 transition-all"
+                                  title="Reset password">
+                                  <KeyRound size={12} />
                                 </button>
 
                                 {/* Delete */}
