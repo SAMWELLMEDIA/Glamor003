@@ -823,18 +823,29 @@ export default function Admin() {
     if (!secret) return;
     setDepositLoading(true); setDepositError("");
     try {
+      /* Try the dedicated deposits endpoint first (newer deployments) */
+      let r = await fetch(`${API}/deposits?page=${depositPage}&limit=${depositPageSize}`, { headers: hdrs });
+      if (r.ok) {
+        const d = await r.json();
+        setDepositUsers(d.deposits || []);
+        if (d.pagination) {
+          setDepositPage(d.pagination.page);
+          setDepositPageSize(d.pagination.limit);
+          setDepositTotal(d.pagination.totalCount);
+        }
+        setDepositLoading(false);
+        return;
+      }
+      /* Fallback: fetch all users and filter locally for deposits (works on older deployments) */
       const p = new URLSearchParams();
-      p.set("page", String(depositPage));
-      p.set("limit", String(depositPageSize));
-      const r = await fetch(`${API}/deposits?${p}`, { headers: hdrs });
+      p.set("limit", "9999");
+      r = await fetch(`${API}/users?${p}`, { headers: hdrs });
       if (r.status === 401) { setSecret(null); sessionStorage.removeItem("admin_secret"); return; }
       const d = await r.json();
-      setDepositUsers(d.deposits || []);
-      if (d.pagination) {
-        setDepositPage(d.pagination.page);
-        setDepositPageSize(d.pagination.limit);
-        setDepositTotal(d.pagination.totalCount);
-      }
+      const allDeposits = (d.users || []).filter((u: User) => !!u.receiptUrl);
+      setDepositTotal(allDeposits.length);
+      const start = (depositPage - 1) * depositPageSize;
+      setDepositUsers(allDeposits.slice(start, start + depositPageSize));
     } catch { setDepositError("Failed to load deposits."); }
     finally { setDepositLoading(false); }
   }, [secret, depositPage, depositPageSize]);
