@@ -16,6 +16,11 @@ import { logger } from "../lib/logger.js";
 
 const router = Router();
 
+function stripReceipt(u: any) {
+  if (!u || !u.receiptUrl) return u;
+  return { ...u, receiptUrl: u.receiptUrl.startsWith("data:image") ? "image" : "pdf" };
+}
+
 function adminAuth(req: any, res: any, next: any) {
   const secret = process.env["ADMIN_SECRET"];
   if (!secret) return next();
@@ -104,7 +109,7 @@ router.get("/users", async (req, res) => {
     const today = todayRows[0]?.n ?? 0;
 
     return res.json({
-      users,
+      users: users.map(stripReceipt),
       stats: { total, paid, pending, today },
       pagination: { page: pageNum, limit: pageSize, totalCount: countRows[0]?.n ?? 0 },
     });
@@ -122,7 +127,7 @@ router.get("/deposits", async (req, res) => {
 
     const whereClause = isNotNull(usersTable.receiptUrl);
 
-    const [deposits, countRows] = await Promise.all([
+    const [rows, countRows] = await Promise.all([
       db.select().from(usersTable)
         .where(whereClause)
         .orderBy(desc(usersTable.receiptSubmittedAt))
@@ -131,12 +136,37 @@ router.get("/deposits", async (req, res) => {
       db.select({ n: count() }).from(usersTable).where(whereClause),
     ]);
 
+    /* Strip massive base64 data from list response — fetch on-demand via /users/:id/receipt */
+    const deposits = rows.map((u) => ({
+      ...u,
+      receiptUrl: u.receiptUrl
+        ? (u.receiptUrl.startsWith("data:image") ? "image" : "pdf")
+        : null,
+    }));
+
     return res.json({
       deposits,
       pagination: { page: pageNum, limit: pageSize, totalCount: countRows[0]?.n ?? 0 },
     });
   } catch (err) {
     logger.error({ err }, "Admin get deposits error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.get("/users/:id/receipt", async (req, res) => {
+  try {
+    const id = req.params.id;
+    if (!id) return res.status(400).json({ error: "User ID required" });
+    const [user] = await db
+      .select({ receiptUrl: usersTable.receiptUrl })
+      .from(usersTable)
+      .where(eq(usersTable.id, id))
+      .limit(1);
+    if (!user || !user.receiptUrl) return res.status(404).json({ error: "Receipt not found" });
+    return res.json({ receiptUrl: user.receiptUrl });
+  } catch (err) {
+    logger.error({ err }, "Admin get receipt error");
     return res.status(500).json({ error: "Server error" });
   }
 });
@@ -245,7 +275,7 @@ router.patch("/users/:id/status", async (req, res) => {
     }
     mongoUpsertUser({ ...user }).catch(() => {});
 
-    return res.json({ success: true, user });
+    return res.json({ success: true, user: stripReceipt(user) });
   } catch (err) {
     logger.error({ err }, "Status update error");
     return res.status(500).json({ error: "Server error" });
@@ -288,7 +318,7 @@ router.patch("/users/:id/review", async (req, res) => {
       }).catch((err) => logger.error({ err }, "Confirmation email error"));
       mongoUpsertUser({ ...user }).catch(() => {});
 
-      return res.json({ success: true, action: "accepted", user });
+      return res.json({ success: true, action: "accepted", user: stripReceipt(user) });
     } else {
       const [user] = await db.update(usersTable).set({
         verificationStatus: "rejected",
@@ -303,7 +333,7 @@ router.patch("/users/:id/review", async (req, res) => {
       );
       mongoUpsertUser({ ...user }).catch(() => {});
 
-      return res.json({ success: true, action: "rejected", user });
+      return res.json({ success: true, action: "rejected", user: stripReceipt(user) });
     }
   } catch (err) {
     logger.error({ err }, "Review error");

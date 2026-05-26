@@ -344,18 +344,16 @@ function ReceiptModal({ user, onClose, onAccept, onReject, reviewingId }: {
 
         {/* receipt image */}
         <div className="p-5">
-          {user.receiptUrl ? (
-            user.receiptUrl.startsWith("data:image") ? (
-              <img src={user.receiptUrl} alt="Receipt"
-                className="w-full rounded-xl object-contain max-h-72 border border-white/[0.06]"
-                style={{ background: "rgba(0,0,0,0.4)" }} />
-            ) : (
-              <a href={user.receiptUrl} target="_blank" rel="noreferrer"
-                className="flex flex-col items-center gap-3 py-10 rounded-xl border border-dashed border-white/[0.12] hover:border-white/[0.25] transition-colors text-white/50 hover:text-white/70">
-                <FileImage size={40} />
-                <span className="text-sm font-medium">PDF Receipt — click to open</span>
-              </a>
-            )
+          {user.receiptUrl === "image" || user.receiptUrl?.startsWith("data:image") ? (
+            <img src={user.receiptUrl === "image" ? undefined : user.receiptUrl} alt="Receipt"
+              className="w-full rounded-xl object-contain max-h-72 border border-white/[0.06]"
+              style={{ background: "rgba(0,0,0,0.4)" }} />
+          ) : user.receiptUrl === "pdf" || user.receiptUrl?.startsWith("data:application/pdf") ? (
+            <a href={user.receiptUrl === "pdf" ? "#" : user.receiptUrl} target="_blank" rel="noreferrer"
+              className="flex flex-col items-center gap-3 py-10 rounded-xl border border-dashed border-white/[0.12] hover:border-white/[0.25] transition-colors text-white/50 hover:text-white/70">
+              <FileImage size={40} />
+              <span className="text-sm font-medium">PDF Receipt — click to open</span>
+            </a>
           ) : (
             <div className="flex flex-col items-center gap-3 py-10 text-white/30">
               <FileImage size={40} />
@@ -563,15 +561,14 @@ function UserDetailModal({ user, onClose, onDelete, onStatusToggle, onOpenReceip
                       View Receipt
                     </button>
                     {user.receiptUrl && (
-                      <a
-                        href={user.receiptUrl}
-                        download={`receipt-${user.fullName.replace(/\s+/g, "_")}-${user.country}.png`}
+                      <button
+                        onClick={() => onOpenReceipt(user)}
                         className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:scale-105 flex items-center gap-1"
                         style={{ background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.5)", border: "1px solid rgba(255,255,255,0.1)" }}
                       >
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        Save
-                      </a>
+                        View to Save
+                      </button>
                     )}
                   </div>
                 </div>
@@ -665,11 +662,12 @@ function DepositCard({ user, onView, onAccept, onReject, reviewingId }: {
       {/* body */}
       <div className="p-5">
         {/* receipt preview */}
-        {user.receiptUrl?.startsWith("data:image") ? (
+        {user.receiptUrl === "image" || user.receiptUrl?.startsWith("data:image") ? (
           <div className="relative mb-4 cursor-pointer group" onClick={onView}>
-            <img src={user.receiptUrl} alt="Receipt"
-              className="w-full h-40 object-cover rounded-xl border border-white/[0.06]"
-              style={{ background: "rgba(0,0,0,0.4)" }} />
+            <div className="w-full h-40 rounded-xl border border-white/[0.06] flex items-center justify-center"
+              style={{ background: "rgba(0,0,0,0.4)" }}>
+              <FileImage size={32} className="text-blue-400/50" />
+            </div>
             <div className="absolute inset-0 flex items-center justify-center rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
               style={{ background: "rgba(0,0,0,0.55)" }}>
               <div className="flex items-center gap-2 text-white font-bold text-sm">
@@ -677,11 +675,17 @@ function DepositCard({ user, onView, onAccept, onReject, reviewingId }: {
               </div>
             </div>
           </div>
-        ) : (
+        ) : user.receiptUrl === "pdf" || user.receiptUrl?.startsWith("data:application/pdf") ? (
           <button onClick={onView}
             className="w-full h-24 rounded-xl border border-dashed border-blue-500/30 flex flex-col items-center justify-center gap-2 hover:border-blue-500/50 transition-colors mb-4 text-blue-400 hover:text-blue-300">
             <FileImage size={24} />
-            <span className="text-xs font-semibold">{user.receiptUrl ? "View PDF Receipt" : "No receipt file"}</span>
+            <span className="text-xs font-semibold">View PDF Receipt</span>
+          </button>
+        ) : (
+          <button onClick={onView}
+            className="w-full h-24 rounded-xl border border-dashed border-white/10 flex flex-col items-center justify-center gap-2 hover:border-white/20 transition-colors mb-4 text-white/30 hover:text-white/50">
+            <FileImage size={24} />
+            <span className="text-xs font-semibold">No receipt file</span>
           </button>
         )}
 
@@ -781,6 +785,7 @@ export default function Admin() {
   const [depositTotal,  setDepositTotal]  = useState(0);
   const [depositLoading, setDepositLoading] = useState(false);
   const [depositError,  setDepositError]  = useState("");
+  const [receiptData,   setReceiptData]   = useState<Record<string,string>>({});
   const { copied: cellCopied, copy: copyCell } = useCopy();
 
   const hdrs = { "x-admin-secret": secret || "" };
@@ -888,6 +893,25 @@ export default function Admin() {
     } catch {} finally { setUpdatingId(null); }
   };
 
+  const openReceipt = async (user: User) => {
+    const cached = receiptData[user.id];
+    if (cached) {
+      setReceiptModal({ ...user, receiptUrl: cached });
+      return;
+    }
+    try {
+      const r = await fetch(`${API}/users/${user.id}/receipt`, { headers: hdrs });
+      if (!r.ok) { setReceiptModal(user); return; }
+      const d = await r.json();
+      if (d.receiptUrl) {
+        setReceiptData((p) => ({ ...p, [user.id]: d.receiptUrl }));
+        setReceiptModal({ ...user, receiptUrl: d.receiptUrl });
+        return;
+      }
+    } catch {}
+    setReceiptModal(user);
+  };
+
   const handleReview = async (user: User, action: "accept"|"reject") => {
     setReviewingId(user.id);
     try {
@@ -932,7 +956,7 @@ export default function Admin() {
           onClose={() => setDetailUser(null)}
           onDelete={handleDelete}
           onStatusToggle={handleStatusToggle}
-          onOpenReceipt={(u) => { setReceiptModal(u); }}
+          onOpenReceipt={(u) => openReceipt(u)}
           onReview={handleReview}
           updatingId={updatingId}
           deletingId={deletingId}
@@ -1065,7 +1089,7 @@ export default function Admin() {
                     <DepositCard
                       key={user.id}
                       user={user}
-                      onView={() => setReceiptModal(user)}
+                      onView={() => openReceipt(user)}
                       onAccept={() => handleReview(user, "accept")}
                       onReject={() => handleReview(user, "reject")}
                       reviewingId={reviewingId}
@@ -1276,7 +1300,7 @@ export default function Admin() {
                                   {user.paymentStatus}
                                 </button>
                                 {hasDeposit && (
-                                  <button onClick={() => { setReceiptModal(user); }}
+                                  <button onClick={() => openReceipt(user)}
                                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold w-fit hover:opacity-80"
                                     style={{ background:"rgba(96,165,250,0.12)", color:"#93c5fd", border:"1px solid rgba(96,165,250,0.2)" }}>
                                     <FileImage size={8} /> Receipt
@@ -1300,7 +1324,7 @@ export default function Admin() {
 
                                 {/* View Deposit — prominent when receipt exists */}
                                 {user.receiptUrl && (
-                                  <button onClick={() => setReceiptModal(user)}
+                                  <button onClick={() => openReceipt(user)}
                                     className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-all hover:scale-105"
                                     style={{
                                       background: hasDeposit ? "rgba(96,165,250,0.15)" : "rgba(255,255,255,0.04)",
