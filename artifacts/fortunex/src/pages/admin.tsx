@@ -3,7 +3,7 @@ import {
   Users, Mail, CheckCircle, Clock, Globe, Search, X, LogOut, RefreshCw,
   Send, Trash2, ChevronDown, ChevronLeft, ChevronRight, BarChart3, Filter, AlertCircle, Eye, EyeOff,
   FileImage, ThumbsUp, ThumbsDown, Bell, Phone, Info,
-  ClipboardList, Check, Wallet, TrendingUp, KeyRound,
+  ClipboardList, Check, Wallet, TrendingUp, KeyRound, MessageCircle,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -774,7 +774,14 @@ export default function Admin() {
   const [error,         setError]         = useState("");
   const [receiptModal,  setReceiptModal]  = useState<User|null>(null);
   const [detailUser,    setDetailUser]    = useState<User|null>(null);
-  const [tab,           setTab]           = useState<"users"|"deposits">("users");
+  const [tab,           setTab]           = useState<"users"|"deposits"|"messages">("users");
+  const [chatUsers,     setChatUsers]     = useState<{email:string;name:string;phone:string;country:string;lastMessage:string;lastAt:string;unread:number}[]>([]);
+  const [selectedChat,  setSelectedChat]  = useState<string|null>(null);
+  const [chatMessages,  setChatMessages]  = useState<any[]>([]);
+  const [chatLoading,   setChatLoading]   = useState(false);
+  const [chatError,     setChatError]     = useState("");
+  const [chatDraft,     setChatDraft]     = useState("");
+  const [chatSending,   setChatSending]   = useState(false);
   const [lastUpdated,   setLastUpdated]   = useState<Date|null>(null);
   const [page,          setPage]          = useState(1);
   const [pageSize,      setPageSize]      = useState(50);
@@ -857,6 +864,62 @@ export default function Admin() {
 
   useEffect(() => { fetchUsers(); fetchCountries(); }, [fetchUsers, fetchCountries]);
   useEffect(() => { if (tab === "deposits") fetchDeposits(); }, [tab, fetchDeposits]);
+  useEffect(() => { if (tab === "messages") fetchMessages(); }, [tab]);
+
+  const fetchMessages = useCallback(async () => {
+    if (!secret) return;
+    setChatLoading(true); setChatError("");
+    try {
+      const r = await fetch(`${API}/messages`, { headers: hdrs });
+      if (r.status === 401) { setSecret(null); sessionStorage.removeItem("admin_secret"); return; }
+      const d = await r.json();
+      const msgs = d.messages || [];
+      // group by email
+      const grouped: Record<string, any> = {};
+      msgs.forEach((m: any) => {
+        if (!grouped[m.email]) grouped[m.email] = m;
+        else if (new Date(m.createdAt) > new Date(grouped[m.email].createdAt)) grouped[m.email] = m;
+      });
+      const users = Object.values(grouped).map((m: any) => ({
+        email: m.email,
+        name: m.name,
+        phone: m.phone,
+        country: m.country,
+        lastMessage: m.content,
+        lastAt: m.createdAt,
+        unread: msgs.filter((x: any) => x.email === m.email && !x.isAdmin).length,
+      })).sort((a: any, b: any) => new Date(b.lastAt).getTime() - new Date(a.lastAt).getTime());
+      setChatUsers(users);
+      setChatMessages(msgs);
+    } catch { setChatError("Failed to load messages."); }
+    finally { setChatLoading(false); }
+  }, [secret]);
+
+  const sendAdminReply = async (email: string) => {
+    if (!chatDraft.trim() || !email) return;
+    setChatSending(true);
+    try {
+      const u = chatUsers.find((c) => c.email === email);
+      const r = await fetch(`${API}/messages`, {
+        method: "POST",
+        headers: { ...hdrs, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: u?.name || "Admin",
+          email,
+          phone: u?.phone || "",
+          country: u?.country || "",
+          content: chatDraft.trim(),
+        }),
+      });
+      if (!r.ok) throw new Error("Failed");
+      const d = await r.json();
+      if (d.success) {
+        setChatMessages((prev) => [...prev, d.message]);
+        setChatDraft("");
+      }
+    } catch { setChatError("Reply failed. Try again."); }
+    finally { setChatSending(false); }
+  };
 
   /* Auto-poll every 30 seconds */
   useEffect(() => {
@@ -1035,12 +1098,13 @@ export default function Admin() {
           {([
             { id: "users",    label: "All Users",     icon: Users,  count: stats.total,            alert: false },
             { id: "deposits", label: "Deposits",       icon: Wallet, count: depositUsers.length, alert: pendingDeposits > 0 },
+            { id: "messages", label: "Messages",      icon: MessageCircle, count: chatUsers.filter(c=>c.unread>0).length, alert: chatUsers.some(c=>c.unread>0) },
           ] as const).map(({ id, label, icon: Icon, count, alert }) => (
             <button key={id} onClick={() => setTab(id)}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all"
               style={{
-                background: tab===id ? (id==="deposits" ? "rgba(96,165,250,0.15)" : "rgba(255,255,255,0.08)") : "transparent",
-                color:      tab===id ? (id==="deposits" ? "#93c5fd" : "rgba(255,255,255,0.9)") : "rgba(255,255,255,0.4)",
+                background: tab===id ? (id==="deposits" ? "rgba(96,165,250,0.15)" : id==="messages" ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.08)") : "transparent",
+                color:      tab===id ? (id==="deposits" ? "#93c5fd" : id==="messages" ? GOLD : "rgba(255,255,255,0.9)") : "rgba(255,255,255,0.4)",
               }}>
               <Icon size={13} />
               {label}
@@ -1471,6 +1535,126 @@ export default function Admin() {
               )}
             </div>
           </>
+        )}
+
+        {/* ═══════════════ MESSAGES TAB ═══════════════ */}
+        {tab === "messages" && (
+          <div className="flex gap-4 h-[calc(100vh-300px)] min-h-[400px]">
+            {/* Sidebar: user list */}
+            <div className="w-72 flex-shrink-0 rounded-2xl border overflow-hidden flex flex-col" style={{ borderColor: "rgba(255,255,255,0.07)", background: "rgba(255,255,255,0.02)" }}>
+              <div className="px-4 py-3 border-b flex items-center justify-between" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+                <p className="text-xs font-bold text-white/60">Conversations</p>
+                {chatUsers.some(c => c.unread > 0) && (
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-blue-400/20 text-blue-300">
+                    {chatUsers.filter(c => c.unread > 0).length} new
+                  </span>
+                )}
+              </div>
+              <div className="flex-1 overflow-y-auto">
+                {chatLoading && chatUsers.length === 0 && (
+                  <div className="text-center py-8 text-white/25 text-xs">Loading...</div>
+                )}
+                {chatError && (
+                  <div className="text-center py-8 text-red-400/60 text-xs">{chatError}</div>
+                )}
+                {chatUsers.length === 0 && !chatLoading && (
+                  <div className="text-center py-12 text-white/20">
+                    <MessageCircle size={28} className="mx-auto mb-2 opacity-40" />
+                    <p className="text-xs">No messages yet</p>
+                  </div>
+                )}
+                {chatUsers.map((cu) => (
+                  <button
+                    key={cu.email}
+                    onClick={() => setSelectedChat(cu.email)}
+                    className="w-full text-left px-4 py-3 border-b transition-colors hover:bg-white/[0.03]"
+                    style={{
+                      borderColor: "rgba(255,255,255,0.04)",
+                      background: selectedChat === cu.email ? "rgba(201,162,39,0.06)" : "transparent",
+                    }}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <p className="text-xs font-bold text-white/80 truncate pr-2">{cu.name}</p>
+                      {cu.unread > 0 && (
+                        <span className="flex-shrink-0 w-4 h-4 rounded-full bg-blue-400 text-white text-[9px] font-black flex items-center justify-center">{cu.unread}</span>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-white/30 truncate">{cu.lastMessage.slice(0, 60)}</p>
+                    <p className="text-[9px] text-white/20 mt-0.5">{fmt(cu.lastAt)}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Chat area */}
+            <div className="flex-1 rounded-2xl border overflow-hidden flex flex-col" style={{ borderColor: "rgba(255,255,255,0.07)", background: "rgba(255,255,255,0.02)" }}>
+              {!selectedChat && (
+                <div className="flex-1 flex items-center justify-center text-white/20">
+                  <div className="text-center">
+                    <MessageCircle size={36} className="mx-auto mb-3 opacity-30" />
+                    <p className="text-sm">Select a conversation to reply</p>
+                  </div>
+                </div>
+              )}
+              {selectedChat && (
+                <>
+                  {/* Header */}
+                  <div className="px-4 py-3 border-b flex items-center justify-between" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+                    <div>
+                      <p className="text-xs font-bold text-white">{chatUsers.find(c => c.email === selectedChat)?.name}</p>
+                      <p className="text-[10px] text-white/30">{selectedChat} · {chatUsers.find(c => c.email === selectedChat)?.country || "—"}</p>
+                    </div>
+                    <button onClick={() => setSelectedChat(null)} className="text-white/20 hover:text-white/50"><X size={14} /></button>
+                  </div>
+
+                  {/* Messages */}
+                  <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+                    {chatMessages
+                      .filter((m) => m.email === selectedChat)
+                      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+                      .map((m) => (
+                        <div key={m.id} className={`flex ${m.isAdmin ? "justify-end" : "justify-start"}`}>
+                          <div className={`max-w-[80%] rounded-xl px-3 py-2 text-xs ${m.isAdmin ? "rounded-tr-sm" : "rounded-tl-sm"}`}
+                            style={{
+                              background: m.isAdmin ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.06)",
+                              color: "rgba(255,255,255,0.85)",
+                              border: m.isAdmin ? "1px solid rgba(201,162,39,0.2)" : "1px solid rgba(255,255,255,0.06)",
+                            }}>
+                            <p className="text-[10px] font-bold mb-0.5" style={{ color: m.isAdmin ? GOLD : "#93c5fd" }}>
+                              {m.isAdmin ? "You (Admin)" : m.name}
+                            </p>
+                            <p className="leading-relaxed whitespace-pre-wrap">{m.content}</p>
+                            <p className="text-[9px] text-white/20 mt-1">{fmt(m.createdAt)}</p>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+
+                  {/* Reply input */}
+                  <div className="px-4 py-3 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+                    <div className="flex gap-2">
+                      <textarea
+                        value={chatDraft}
+                        onChange={(e) => setChatDraft(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendAdminReply(selectedChat); } }}
+                        placeholder="Type your reply..."
+                        rows={2}
+                        className="flex-1 px-3 py-2 rounded-xl text-xs bg-white/[0.04] border border-white/[0.08] text-white placeholder-white/25 outline-none focus:border-white/20 resize-none max-h-[80px]"
+                      />
+                      <button
+                        onClick={() => sendAdminReply(selectedChat)}
+                        disabled={chatSending || !chatDraft.trim()}
+                        className="w-9 h-9 rounded-xl flex items-center justify-center transition-all hover:scale-105 active:scale-95 disabled:opacity-30"
+                        style={{ background: GOLD, color: "#020617" }}
+                      >
+                        {chatSending ? <span className="w-3 h-3 border-2 border-[#020617]/30 border-t-[#020617] rounded-full animate-spin" /> : <Send size={14} />}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </div>

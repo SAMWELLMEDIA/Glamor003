@@ -4,6 +4,7 @@ import usersRouter from "./users.js";
 import webhookRouter from "./webhook.js";
 import adminRouter from "./admin.js";
 import paymentsRouter from "./payments.js";
+import messagesRouter from "./messages.js";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use("/users", usersRouter);
 router.use("/webhook", webhookRouter);
 router.use("/admin", adminRouter);
 router.use("/payments", paymentsRouter);
+router.use("/messages", messagesRouter);
 
 export default router;

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, usersTable } from "@workspace/db";
+import { db, usersTable, messagesTable } from "@workspace/db";
 import { eq, ilike, or, and, desc, count, gte, lt, gt, isNotNull, type SQL } from "drizzle-orm";
 import { mongoUpsertUser, mongoDeleteUser } from "../lib/mongo.js";
 import {
@@ -427,6 +427,44 @@ router.post("/email/send", async (req, res) => {
   } catch (err) {
     logger.error({ err }, "Admin email send error");
     return res.status(500).json({ error: "Email send failed" });
+  }
+});
+
+router.get("/messages", async (req, res) => {
+  try {
+    const rows = await db
+      .select()
+      .from(messagesTable)
+      .orderBy(desc(messagesTable.createdAt))
+      .limit(500);
+    return res.json({ messages: rows.reverse() });
+  } catch (err) {
+    logger.error({ err }, "Admin get messages error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.post("/messages", async (req, res) => {
+  try {
+    const { name, email, phone, country, content } = req.body;
+    if (!name || !email || !content) {
+      return res.status(400).json({ error: "name, email and content required" });
+    }
+    const [msg] = await db
+      .insert(messagesTable)
+      .values({
+        name: String(name).slice(0, 100),
+        email: String(email).slice(0, 255).toLowerCase(),
+        phone: String(phone || "").slice(0, 50),
+        country: String(country || "").slice(0, 100),
+        content: String(content).slice(0, 2000),
+        isAdmin: true,
+      })
+      .returning();
+    return res.json({ success: true, message: msg });
+  } catch (err) {
+    logger.error({ err }, "Admin post message error");
+    return res.status(500).json({ error: "Server error" });
   }
 });
 

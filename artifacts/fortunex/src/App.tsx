@@ -12,6 +12,7 @@ import PaymentPending from "@/pages/payment-pending";
 import Dashboard   from "@/pages/dashboard";
 import PaymentCallback from "@/pages/payment-callback";
 import ThankYou from "@/pages/thank-you";
+import ChatWidget from "@/components/ChatWidget";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +40,7 @@ function App() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <Router />
         </WouterRouter>
+        <ChatWidget />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
