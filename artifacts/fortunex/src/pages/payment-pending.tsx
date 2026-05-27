@@ -122,15 +122,6 @@ export default function PaymentPending() {
               ⏱ Verification usually takes less than <strong>24 hours</strong>. Check your email inbox.
             </div>
 
-            {/* contact */}
-            <button
-              onClick={() => window.dispatchEvent(new Event("openChatWidget"))}
-              className="flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl text-sm font-bold transition-all hover:opacity-90 active:scale-[0.98] mb-3"
-              style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.25)", color: GOLD }}
-            >
-              <MessageCircle size={18} />
-              Chat with Support
-            </button>
 
             <button onClick={handleLogout} className="w-full text-xs text-white/25 hover:text-white/50 transition-colors py-2">
               Sign out

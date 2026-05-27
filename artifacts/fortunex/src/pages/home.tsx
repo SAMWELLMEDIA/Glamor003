@@ -938,12 +938,11 @@ export default function Home() {
             <p className="text-white/25 text-xs">
               Have more questions?{" "}
               <a
-                href="#chat"
-                onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event("openChatWidget")); }}
+                href="mailto:support@glamour.com"
                 className="font-bold hover:opacity-80 transition-opacity"
                 style={{ color: GOLD }}
               >
-                Chat with us
+                Email us
               </a>
             </p>
           </Reveal>

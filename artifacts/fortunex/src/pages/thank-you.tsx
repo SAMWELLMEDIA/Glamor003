@@ -165,18 +165,6 @@ export default function ThankYou() {
               Go to Dashboard
             </a>
 
-            <button
-              onClick={() => window.dispatchEvent(new Event("openChatWidget"))}
-              className="w-full flex items-center justify-center gap-2.5 py-4 rounded-2xl font-bold text-[15px] transition-all hover:-translate-y-0.5 active:scale-[0.98]"
-              style={{
-                background: "rgba(201,162,39,0.1)",
-                border: "1px solid rgba(201,162,39,0.3)",
-                color: GOLD,
-              }}
-            >
-              <MessageCircle size={18} />
-              Chat with Support
-            </button>
           </div>
         </div>
 

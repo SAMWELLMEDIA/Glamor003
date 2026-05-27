@@ -17,7 +17,6 @@ import {
 
 const GOLD = "#C9A227";
 const BG   = "#0C0900";
-const CHAT_LINK = "#chat";
 
 interface GlamourUser {
   fullName: string;
@@ -304,10 +303,7 @@ export default function Dashboard() {
               Connect with fellow members, get early updates, and access exclusive pre-launch resources.
             </p>
             <a
-              href={CHAT_LINK}
-              onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event("openChatWidget")); }}
-              target="_blank"
-              rel="noreferrer"
+              href="mailto:support@glamour.com"
               className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-2xl font-black text-sm transition-all hover:opacity-90 active:scale-[0.98]"
               style={{
                 background: `linear-gradient(135deg, ${GOLD}, #b8911f)`,

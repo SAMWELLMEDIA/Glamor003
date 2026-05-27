@@ -112,17 +112,6 @@ export default function ComingSoon() {
             💳 Complete Payment
           </a>
 
-          {/* chat button */}
-          <div className="flex gap-3">
-            <button
-              onClick={() => window.dispatchEvent(new Event("openChatWidget"))}
-              className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl text-xs font-bold transition-all hover:opacity-90 active:scale-[0.98]"
-              style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.25)", color: GOLD }}
-            >
-              <MessageCircle size={16} />
-              Chat with Support
-            </button>
-          </div>
         </div>
       </div>
 

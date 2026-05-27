@@ -1062,10 +1062,7 @@ export default function Register() {
                           <div className="rounded-2xl p-5 mb-5 border border-white/[0.07] text-center"
                             style={{ background: "rgba(255,255,255,0.02)" }}>
                             <p className="text-xs text-white/40 mb-2">No direct transfer details yet for {country.name}.</p>
-                            <button onClick={() => window.dispatchEvent(new Event("openChatWidget"))}
-                              className="text-xs font-bold" style={{ color: GOLD }}>
-                              Chat with us to arrange payment →
-                            </button>
+                            <p className="text-xs text-white/40">Contact support via the chat bubble →</p>
                           </div>
                         );
                         return (
@@ -1144,15 +1141,6 @@ export default function Register() {
                         </>
                       )}
 
-                      {/* Live chat help — all countries */}
-                      <button
-                        onClick={() => window.dispatchEvent(new Event("openChatWidget"))}
-                        className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-bold mb-3 transition-all hover:opacity-90"
-                        style={{ background: "rgba(201,162,39,0.10)", border: "1px solid rgba(201,162,39,0.25)", color: GOLD }}
-                      >
-                        <MessageCircle size={16} />
-                        Need help? Chat with us
-                      </button>
 
                       <button
                         onClick={() => setStep("form")}
