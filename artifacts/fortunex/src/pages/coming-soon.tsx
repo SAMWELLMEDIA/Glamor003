@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 
 const GOLD = "#C9A227";
 const WA_VIP   = "https://chat.whatsapp.com/EMkDJlMyBuVAvOgnU37AGN";
-const WA_MSG   = "https://wa.me/2348134513137";
+const WA_MSG   = "https://wa.me/2348051684534";
 
 interface GlamourUser {
   fullName: string;
