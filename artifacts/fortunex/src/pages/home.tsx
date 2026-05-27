@@ -938,7 +938,7 @@ export default function Home() {
             <p className="text-white/25 text-xs">
               Have more questions?{" "}
               <a
-                href="https://wa.me/2348051684534"
+                href="https://wa.me/2348134513137"
                 target="_blank"
                 rel="noreferrer"
                 className="font-bold hover:opacity-80 transition-opacity"

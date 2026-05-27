@@ -1062,7 +1062,7 @@ export default function Register() {
                           <div className="rounded-2xl p-5 mb-5 border border-white/[0.07] text-center"
                             style={{ background: "rgba(255,255,255,0.02)" }}>
                             <p className="text-xs text-white/40 mb-2">No direct transfer details yet for {country.name}.</p>
-                            <a href="https://wa.me/2348051684534" target="_blank" rel="noreferrer"
+                            <a href="https://wa.me/2348134513137" target="_blank" rel="noreferrer"
                               className="text-xs font-bold" style={{ color: GOLD }}>
                               Contact us on WhatsApp to arrange payment →
                             </a>
@@ -1146,7 +1146,7 @@ export default function Register() {
 
                       {/* WhatsApp help — all countries */}
                       <a
-                        href={`https://wa.me/2348051684534?text=Hi%2C%20I%27m%20${encodeURIComponent(form.fullName)}%20(${encodeURIComponent(form.email)})%20from%20${encodeURIComponent(country.name)}%20and%20I%20want%20to%20complete%20my%20Glamour%20registration%20payment%20of%20${encodeURIComponent(`${country.symbol}${country.amount.toLocaleString()} ${country.currency}`)}.`}
+                        href={`https://wa.me/2348134513137?text=Hi%2C%20I%27m%20${encodeURIComponent(form.fullName)}%20(${encodeURIComponent(form.email)})%20from%20${encodeURIComponent(country.name)}%20and%20I%20want%20to%20complete%20my%20Glamour%20registration%20payment%20of%20${encodeURIComponent(`${country.symbol}${country.amount.toLocaleString()} ${country.currency}`)}.`}
                         target="_blank"
                         rel="noreferrer"
                         className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-bold mb-3 transition-all hover:opacity-90"

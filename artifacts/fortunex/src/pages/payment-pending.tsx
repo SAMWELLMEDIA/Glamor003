@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 
 const GOLD = "#C9A227";
-const WA_MSG = "https://wa.me/2348051684534";
+const WA_MSG = "https://wa.me/2348134513137";
 
 interface GlamourUser {
   fullName: string;
