@@ -899,23 +899,26 @@ export async function sendCouponDeliveryEmail(to: string, fullName: string, coup
   await send(to, subject, html);
 }
 
-export async function sendAdminCouponAlert(buyerName: string, buyerEmail: string): Promise<void> {
+export async function sendAdminCouponAlert(buyerName: string, whatsapp: string, quantity: number): Promise<void> {
   if (!ADMIN_EMAIL) return;
+  const total = (quantity * 14000).toLocaleString("en-NG");
   const html = shell(`
     ${header()}
-    ${titleRow("New Coupon Code Order", "A member has submitted a coupon purchase request")}
+    ${titleRow("New Glam Key Order 🗝️", "A member has submitted a Glam Key purchase request")}
     ${bodyRow(`
-      <p>A new coupon purchase request has been received.</p>
+      <p>A new Glam Key purchase request has been received.</p>
       <div style="padding:14px;border-radius:10px;background:${CARD_HDR};border:1px solid rgba(201,162,39,0.2);">
         <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">Buyer</p>
         <p style="color:${GOLD};font-size:15px;font-weight:700;margin:0 0 8px;">${buyerName}</p>
-        <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">Email</p>
-        <p style="color:${T2};font-size:14px;margin:0;">${buyerEmail}</p>
+        <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">WhatsApp</p>
+        <p style="color:${T2};font-size:14px;margin:0 0 8px;">${whatsapp}</p>
+        <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">Qty × Price</p>
+        <p style="color:${GOLD};font-size:14px;font-weight:700;margin:0;">${quantity} key${quantity > 1 ? "s" : ""} × ₦14,000 = ₦${total}</p>
       </div>
-      <p style="margin-top:14px;">Log into the admin dashboard to review their receipt and deliver the coupon code.</p>
+      <p style="margin-top:14px;">Log into the admin dashboard to review their receipt and deliver the Glam Key(s) via WhatsApp.</p>
     `)}
   `);
-  await send(ADMIN_EMAIL, "New Coupon Order — Action Required", html);
+  await send(ADMIN_EMAIL, "New Glam Key Order — Action Required", html);
 }
 
 export async function sendBulkEmail(recipients: string[], subject: string, html: string) {

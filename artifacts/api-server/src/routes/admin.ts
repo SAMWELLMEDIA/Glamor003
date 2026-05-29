@@ -558,11 +558,7 @@ router.post("/coupons/:id/deliver", async (req, res) => {
 
     if (!order) return res.status(404).json({ error: "Order not found" });
 
-    try { await sendCouponDeliveryEmail(order.email, order.fullName, couponCode.trim()); } catch (e) {
-      logger.warn({ e }, "Coupon delivery email failed but order was updated");
-    }
-
-    logger.info({ id: order.id, email: order.email, couponCode }, "Coupon delivered");
+    logger.info({ id: order.id, whatsapp: order.whatsapp, couponCode }, "Glam Key marked delivered — deliver via WhatsApp");
     return res.json({ success: true, order });
   } catch (err) {
     logger.error({ err }, "Admin deliver coupon error");

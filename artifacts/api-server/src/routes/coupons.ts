@@ -7,22 +7,23 @@ const router = Router();
 
 router.post("/order", async (req, res) => {
   try {
-    const { fullName, email, phone, receiptUrl } = req.body;
-    if (!fullName?.trim() || !email?.trim() || !phone?.trim()) {
-      return res.status(400).json({ error: "Name, email, and phone are required" });
+    const { fullName, whatsapp, quantity, receiptUrl } = req.body;
+    if (!fullName?.trim() || !whatsapp?.trim()) {
+      return res.status(400).json({ error: "Name and WhatsApp number are required" });
     }
+    const qty = Math.max(1, Math.min(20, Number(quantity) || 1));
 
     const [order] = await db
       .insert(couponOrdersTable)
-      .values({ fullName: fullName.trim(), email: email.trim().toLowerCase(), phone: phone.trim(), receiptUrl: receiptUrl || null })
+      .values({ fullName: fullName.trim(), whatsapp: whatsapp.trim(), quantity: qty, receiptUrl: receiptUrl || null })
       .returning({ id: couponOrdersTable.id });
 
-    try { await sendAdminCouponAlert(fullName.trim(), email.trim()); } catch {}
+    try { await sendAdminCouponAlert(fullName.trim(), whatsapp.trim(), qty); } catch {}
 
-    logger.info({ id: order.id, email }, "Coupon order submitted");
+    logger.info({ id: order.id, whatsapp, qty }, "Glam Key order submitted");
     return res.json({ success: true, id: order.id });
   } catch (err) {
-    logger.error({ err }, "Coupon order error");
+    logger.error({ err }, "Glam Key order error");
     return res.status(500).json({ error: "Server error" });
   }
 });

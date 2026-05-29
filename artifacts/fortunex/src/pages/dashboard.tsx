@@ -4,7 +4,7 @@ import {
   TrendingUp, Briefcase, BookOpen, Star, Globe, Award,
   Copy, Check, LogOut, Clock, MessageCircle, User,
   ExternalLink, Lock, Mail, DollarSign, Video, Languages,
-  ChevronRight, PlayCircle, Wallet, Users, Zap, Ticket,
+  ChevronRight, PlayCircle, Wallet, Users, Zap, Ticket, KeyRound,
 } from "lucide-react";
 
 const GOLD      = "#C9A227";
@@ -492,14 +492,14 @@ export default function Dashboard() {
               <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(201,162,39,0.12), transparent 70%)" }} />
               <div className="relative flex items-center gap-4">
                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
-                  <Ticket size={22} style={{ color: GOLD }} />
+                  <KeyRound size={22} style={{ color: GOLD }} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <p className="font-black text-white text-base">Buy a Referral Coupon Code</p>
+                    <p className="font-black text-white text-base">Buy Glam Keys</p>
                     <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(201,162,39,0.15)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>NEW</span>
                   </div>
-                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>Get a unique code to share with your referrals when they register. Pay via Opay to get started.</p>
+                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>Get Glam Keys to share with your referrals during registration. 1 key = ₦14,000 via Opay.</p>
                 </div>
                 <ChevronRight size={18} style={{ color: GOLD, flexShrink: 0 }} />
               </div>

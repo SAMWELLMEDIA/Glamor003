@@ -1,11 +1,15 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { useLocation } from "wouter";
-import { Copy, Check, Upload, X, Ticket, ArrowLeft, Mail, Phone, User, ChevronRight } from "lucide-react";
+import {
+  Copy, Check, Upload, X, ArrowLeft, ChevronRight, KeyRound,
+  MessageCircle, User, Plus, Minus,
+} from "lucide-react";
 
 const GOLD    = "#C9A227";
 const BG      = "#0C0900";
 const BASE    = (import.meta as any).env?.BASE_URL ?? "/";
 const API_URL = `${BASE}api/coupons/order`;
+const PRICE   = 14000;
 
 const OPAY_DETAILS = [
   { label: "Bank",           value: "Opay"          },
@@ -13,14 +17,14 @@ const OPAY_DETAILS = [
   { label: "Account Name",   value: "Samuel Dumkwu" },
 ];
 
-type Step = "info" | "payment" | "done";
+type Step = "info" | "receipt" | "done";
 
 export default function CouponsPage() {
   const [, navigate] = useLocation();
   const [step,        setStep]        = useState<Step>("info");
   const [name,        setName]        = useState("");
-  const [email,       setEmail]       = useState("");
-  const [phone,       setPhone]       = useState("");
+  const [whatsapp,    setWhatsapp]    = useState("");
+  const [quantity,    setQuantity]    = useState(1);
   const [receipt,     setReceipt]     = useState<string | null>(null);
   const [receiptName, setReceiptName] = useState("");
   const [errors,      setErrors]      = useState<Record<string, string>>({});
@@ -29,23 +33,11 @@ export default function CouponsPage() {
   const [copied,      setCopied]      = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const raw = sessionStorage.getItem("glamour_user");
-    if (raw) {
-      try {
-        const u = JSON.parse(raw);
-        if (u.fullName) setName(u.fullName);
-        if (u.email)    setEmail(u.email);
-        if (u.phone)    setPhone(u.phone);
-      } catch {}
-    }
-  }, []);
+  const total = quantity * PRICE;
+  const totalFmt = `₦${total.toLocaleString("en-NG")}`;
 
   const copy = (text: string, key: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(key);
-      setTimeout(() => setCopied(null), 2000);
-    });
+    navigator.clipboard.writeText(text).then(() => { setCopied(key); setTimeout(() => setCopied(null), 2000); });
   };
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,24 +51,22 @@ export default function CouponsPage() {
     reader.readAsDataURL(file);
   };
 
-  const validateForm = () => {
+  const validateInfo = () => {
     const e: Record<string, string> = {};
-    if (!name.trim())  e.name  = "Your name is required";
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "Valid email required";
-    if (!phone.trim()) e.phone = "Phone number is required";
-    if (!receipt)      e.receipt = "Please upload your payment receipt";
+    if (!name.trim())     e.name     = "Your name is required";
+    if (!whatsapp.trim()) e.whatsapp = "WhatsApp number is required";
     setErrors(e);
-    return Object.keys(e).length === 0;
+    return !Object.keys(e).length;
   };
 
   const handleSubmit = async () => {
-    if (!validateForm()) return;
+    if (!receipt) { setErrors(p => ({ ...p, receipt: "Please upload your payment receipt" })); return; }
     setSubmitting(true); setSubmitErr("");
     try {
       const r = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName: name.trim(), email: email.trim(), phone: phone.trim(), receiptUrl: receipt }),
+        body: JSON.stringify({ fullName: name.trim(), whatsapp: whatsapp.trim(), quantity, receiptUrl: receipt }),
       });
       const d = await r.json();
       if (!r.ok) { setSubmitErr(d.error || "Submission failed. Please try again."); return; }
@@ -86,7 +76,6 @@ export default function CouponsPage() {
   };
 
   const inputCls = "w-full px-4 py-3 rounded-2xl text-sm outline-none transition-colors bg-white/[0.04] border text-white placeholder-white/25";
-  const inputStyle = (key: string) => ({ border: `1px solid ${errors[key] ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.09)"}` });
 
   return (
     <div className="min-h-screen text-white" style={{ background: BG, fontFamily: "Poppins, sans-serif" }}>
@@ -108,51 +97,50 @@ export default function CouponsPage() {
 
       <div className="max-w-lg mx-auto px-4 py-8 space-y-5">
 
-        {/* ── Hero ── */}
+        {/* Hero */}
         <div className="text-center pb-2">
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.25)" }}>
-            <Ticket size={28} style={{ color: GOLD }} />
+            <KeyRound size={28} style={{ color: GOLD }} />
           </div>
-          <h1 className="text-2xl font-black text-white mb-2">Buy a Referral Coupon Code</h1>
+          <h1 className="text-2xl font-black text-white mb-2">Buy Glam Keys</h1>
           <p className="text-sm" style={{ color: "rgba(255,255,255,0.45)" }}>
-            Share your coupon with a new member during registration. They get a discount — you earn a referral bonus.
+            Share your Glam Key with new members during registration. They get a discount — you earn a referral bonus.
           </p>
         </div>
 
-        {/* ── Done State ── */}
+        {/* ── Done ── */}
         {step === "done" && (
-          <div className="space-y-5">
-            <div className="rounded-3xl p-8 text-center relative overflow-hidden"
-              style={{ background: "linear-gradient(135deg, rgba(20,40,10,0.95), rgba(10,30,5,0.95))", border: "2px solid rgba(74,222,128,0.4)" }}>
-              <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(74,222,128,0.08), transparent 70%)" }} />
-              <div className="relative">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(74,222,128,0.15)", border: "1px solid rgba(74,222,128,0.3)" }}>
-                  <Check size={26} style={{ color: "#4ade80" }} />
-                </div>
-                <h2 className="text-xl font-black mb-2" style={{ color: "#4ade80" }}>Order Received!</h2>
-                <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.5)" }}>
-                  Your payment receipt has been submitted. Once confirmed, your coupon code will be sent to <span className="font-bold text-white">{email}</span>.
-                </p>
-                <button onClick={() => navigate("/dashboard")}
-                  className="inline-flex items-center gap-2 px-8 py-3 rounded-2xl font-black text-sm transition-all hover:opacity-90"
-                  style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG }}>
-                  Back to Dashboard <ChevronRight size={14} />
-                </button>
+          <div className="rounded-3xl p-8 text-center relative overflow-hidden"
+            style={{ background: "linear-gradient(135deg, rgba(20,40,10,0.95), rgba(10,30,5,0.95))", border: "2px solid rgba(74,222,128,0.4)" }}>
+            <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(74,222,128,0.08), transparent 70%)" }} />
+            <div className="relative">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(74,222,128,0.15)", border: "1px solid rgba(74,222,128,0.3)" }}>
+                <Check size={26} style={{ color: "#4ade80" }} />
               </div>
+              <h2 className="text-xl font-black mb-2" style={{ color: "#4ade80" }}>Order Received!</h2>
+              <p className="text-sm mb-1" style={{ color: "rgba(255,255,255,0.5)" }}>
+                Your payment receipt has been submitted. We'll deliver your <strong className="text-white">{quantity} Glam Key{quantity > 1 ? "s" : ""}</strong> to you on WhatsApp shortly.
+              </p>
+              <p className="text-xs mb-6" style={{ color: "rgba(255,255,255,0.3)" }}>WhatsApp: {whatsapp}</p>
+              <button onClick={() => navigate("/dashboard")}
+                className="inline-flex items-center gap-2 px-8 py-3 rounded-2xl font-black text-sm transition-all hover:opacity-90"
+                style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG }}>
+                Back to Dashboard <ChevronRight size={14} />
+              </button>
             </div>
           </div>
         )}
 
         {step !== "done" && (
           <>
-            {/* ── Step pills ── */}
+            {/* Step pills */}
             <div className="flex items-center gap-2 justify-center">
-              {(["info", "payment"] as Step[]).map((s, i) => (
+              {(["info", "receipt"] as Step[]).map((s, i) => (
                 <div key={s} className="flex items-center gap-2">
                   <div className="flex items-center gap-1.5">
                     <div className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black"
-                      style={{ background: step === s ? GOLD : (step === "payment" && s === "info") ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.08)", color: step === s ? BG : "rgba(255,255,255,0.5)" }}>
-                      {step === "payment" && s === "info" ? <Check size={9} /> : i + 1}
+                      style={{ background: step === s ? GOLD : (step === "receipt" && s === "info") ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.08)", color: step === s ? BG : "rgba(255,255,255,0.5)" }}>
+                      {step === "receipt" && s === "info" ? <Check size={9} /> : i + 1}
                     </div>
                     <span className="text-[11px] font-semibold" style={{ color: step === s ? GOLD : "rgba(255,255,255,0.35)" }}>
                       {s === "info" ? "Your Details" : "Upload Receipt"}
@@ -163,16 +151,45 @@ export default function CouponsPage() {
               ))}
             </div>
 
-            {/* ══════════ STEP 1 — INFO ══════════ */}
+            {/* ══ STEP 1 — INFO ══ */}
             {step === "info" && (
               <div className="space-y-4">
+
                 {/* Payment account */}
                 <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(20,14,0,0.8)", border: "1px solid rgba(201,162,39,0.2)" }}>
                   <div className="px-5 py-3 border-b flex items-center gap-2" style={{ borderColor: "rgba(201,162,39,0.12)", background: "rgba(201,162,39,0.05)" }}>
                     <span className="text-xs font-black" style={{ color: GOLD }}>Step 1 — Make Your Payment</span>
                   </div>
                   <div className="p-5 space-y-3">
-                    <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>Transfer your coupon payment to the account below, then continue to upload your receipt.</p>
+
+                    {/* Quantity + price picker */}
+                    <div className="rounded-2xl p-4" style={{ background: "rgba(201,162,39,0.05)", border: "1px solid rgba(201,162,39,0.15)" }}>
+                      <p className="text-[9px] font-bold uppercase tracking-widest mb-3" style={{ color: "rgba(255,255,255,0.3)" }}>How many Glam Keys?</p>
+                      <div className="flex items-center gap-4">
+                        <button onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                          className="w-9 h-9 rounded-xl flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+                          style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}>
+                          <Minus size={14} />
+                        </button>
+                        <div className="flex-1 text-center">
+                          <p className="text-3xl font-black" style={{ color: GOLD }}>{quantity}</p>
+                          <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.35)" }}>key{quantity > 1 ? "s" : ""} × ₦14,000</p>
+                        </div>
+                        <button onClick={() => setQuantity(q => Math.min(20, q + 1))}
+                          className="w-9 h-9 rounded-xl flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+                          style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.25)", color: GOLD }}>
+                          <Plus size={14} />
+                        </button>
+                      </div>
+                      {/* Total */}
+                      <div className="mt-3 pt-3 border-t flex items-center justify-between" style={{ borderColor: "rgba(255,255,255,0.07)" }}>
+                        <span className="text-xs font-bold" style={{ color: "rgba(255,255,255,0.45)" }}>Total you are paying</span>
+                        <span className="text-xl font-black" style={{ color: GOLD }}>{totalFmt}</span>
+                      </div>
+                    </div>
+
+                    <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Transfer <strong style={{ color: GOLD }}>{totalFmt}</strong> to the account below, then continue.</p>
+
                     {OPAY_DETAILS.map(({ label, value }) => (
                       <div key={label} className="flex items-center justify-between rounded-xl px-4 py-3" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)" }}>
                         <div>
@@ -190,57 +207,61 @@ export default function CouponsPage() {
                   </div>
                 </div>
 
-                {/* Personal details form */}
+                {/* Personal details */}
                 <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(20,14,0,0.8)", border: "1px solid rgba(255,255,255,0.07)" }}>
                   <div className="px-5 py-3 border-b" style={{ borderColor: "rgba(255,255,255,0.05)", background: "rgba(255,255,255,0.02)" }}>
                     <span className="text-xs font-black text-white">Step 2 — Your Details</span>
                   </div>
                   <div className="p-5 space-y-3">
-                    {[
-                      { key: "name",  label: "Full Name",     icon: User,  value: name,  setter: setName,  placeholder: "Your full name",     type: "text"  },
-                      { key: "email", label: "Email Address",  icon: Mail,  value: email, setter: setEmail, placeholder: "your@email.com",     type: "email" },
-                      { key: "phone", label: "Phone Number",   icon: Phone, value: phone, setter: setPhone, placeholder: "+234 xxx xxxx xxxx", type: "tel"   },
-                    ].map(({ key, label, icon: Icon, value, setter, placeholder, type }) => (
-                      <div key={key}>
-                        <label className="block text-xs font-bold mb-1.5" style={{ color: "rgba(255,255,255,0.5)" }}>
-                          {label} <span style={{ color: GOLD }}>*</span>
-                        </label>
-                        <div className="relative">
-                          <Icon size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "rgba(255,255,255,0.25)" }} />
-                          <input type={type} value={value} onChange={e => setter(e.target.value)} placeholder={placeholder}
-                            className={inputCls} style={{ ...inputStyle(key), paddingLeft: 36 }} />
-                        </div>
-                        {errors[key] && <p className="text-[11px] mt-1" style={{ color: "#f87171" }}>{errors[key]}</p>}
+                    <div>
+                      <label className="block text-xs font-bold mb-1.5" style={{ color: "rgba(255,255,255,0.5)" }}>Full Name <span style={{ color: GOLD }}>*</span></label>
+                      <div className="relative">
+                        <User size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "rgba(255,255,255,0.25)" }} />
+                        <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Your full name"
+                          className={inputCls} style={{ border: `1px solid ${errors.name ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.09)"}`, paddingLeft: 36 }} />
                       </div>
-                    ))}
+                      {errors.name && <p className="text-[11px] mt-1" style={{ color: "#f87171" }}>{errors.name}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold mb-1.5" style={{ color: "rgba(255,255,255,0.5)" }}>WhatsApp Number <span style={{ color: GOLD }}>*</span></label>
+                      <div className="relative">
+                        <MessageCircle size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "rgba(255,255,255,0.25)" }} />
+                        <input type="tel" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+234 xxx xxxx xxxx"
+                          className={inputCls} style={{ border: `1px solid ${errors.whatsapp ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.09)"}`, paddingLeft: 36 }} />
+                      </div>
+                      {errors.whatsapp && <p className="text-[11px] mt-1" style={{ color: "#f87171" }}>{errors.whatsapp}</p>}
+                      <p className="text-[11px] mt-1.5" style={{ color: "rgba(255,255,255,0.25)" }}>We'll deliver your Glam Key(s) to this WhatsApp number</p>
+                    </div>
                   </div>
                 </div>
 
-                <button onClick={() => {
-                  const e: Record<string, string> = {};
-                  if (!name.trim())  e.name  = "Your name is required";
-                  if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "Valid email required";
-                  if (!phone.trim()) e.phone = "Phone number is required";
-                  setErrors(e);
-                  if (!Object.keys(e).length) setStep("payment");
-                }}
+                <button onClick={() => { if (validateInfo()) setStep("receipt"); }}
                   className="w-full py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98]"
                   style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG, boxShadow: "0 8px 24px rgba(201,162,39,0.25)" }}>
-                  Continue to Upload Receipt <ChevronRight size={16} />
+                  Continue — Upload Receipt <ChevronRight size={16} />
                 </button>
               </div>
             )}
 
-            {/* ══════════ STEP 2 — PAYMENT RECEIPT ══════════ */}
-            {step === "payment" && (
+            {/* ══ STEP 2 — RECEIPT ══ */}
+            {step === "receipt" && (
               <div className="space-y-4">
+                {/* Order summary */}
+                <div className="rounded-2xl px-5 py-4 flex items-center justify-between" style={{ background: "rgba(201,162,39,0.06)", border: "1px solid rgba(201,162,39,0.2)" }}>
+                  <div>
+                    <p className="text-[9px] font-black uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>Your Order</p>
+                    <p className="text-sm font-black text-white">{quantity} Glam Key{quantity > 1 ? "s" : ""}</p>
+                  </div>
+                  <p className="text-xl font-black" style={{ color: GOLD }}>{totalFmt}</p>
+                </div>
+
                 <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(20,14,0,0.8)", border: "1px solid rgba(255,255,255,0.07)" }}>
                   <div className="px-5 py-3 border-b" style={{ borderColor: "rgba(255,255,255,0.05)", background: "rgba(255,255,255,0.02)" }}>
                     <span className="text-xs font-black text-white">Upload Payment Receipt</span>
                   </div>
                   <div className="p-5 space-y-4">
                     <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
-                      Upload a screenshot or photo of your transfer receipt. We'll confirm payment and deliver your coupon code by email.
+                      Upload a screenshot or photo of your Opay transfer receipt. We'll confirm and send your Glam Key(s) via WhatsApp.
                     </p>
 
                     <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={handleFile} />
@@ -253,13 +274,14 @@ export default function CouponsPage() {
                           <p className="text-xs truncate mt-0.5" style={{ color: "rgba(255,255,255,0.35)" }}>{receiptName}</p>
                         </div>
                         <button onClick={() => { setReceipt(null); setReceiptName(""); if (fileRef.current) fileRef.current.value = ""; }}
-                          className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-red-500/20" style={{ color: "rgba(255,255,255,0.4)" }}>
+                          className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-red-500/20 transition-colors flex-shrink-0"
+                          style={{ color: "rgba(255,255,255,0.4)" }}>
                           <X size={13} />
                         </button>
                       </div>
                     ) : (
                       <button onClick={() => fileRef.current?.click()}
-                        className="w-full py-10 rounded-2xl border-2 border-dashed flex flex-col items-center gap-2 transition-colors hover:border-gold/40"
+                        className="w-full py-10 rounded-2xl border-2 border-dashed flex flex-col items-center gap-2 transition-colors"
                         style={{ borderColor: errors.receipt ? "rgba(239,68,68,0.4)" : "rgba(201,162,39,0.2)", background: "rgba(201,162,39,0.02)" }}>
                         <Upload size={24} style={{ color: GOLD }} />
                         <p className="text-sm font-bold" style={{ color: GOLD }}>Tap to upload receipt</p>
@@ -267,7 +289,6 @@ export default function CouponsPage() {
                       </button>
                     )}
                     {errors.receipt && <p className="text-[11px]" style={{ color: "#f87171" }}>{errors.receipt}</p>}
-
                     {submitErr && (
                       <div className="rounded-xl px-4 py-3 text-xs" style={{ background: "rgba(239,68,68,0.07)", border: "1px solid rgba(239,68,68,0.2)", color: "#f87171" }}>
                         {submitErr}
@@ -285,11 +306,9 @@ export default function CouponsPage() {
                   <button onClick={handleSubmit} disabled={submitting}
                     className="flex-1 py-3 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
                     style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG, boxShadow: "0 8px 24px rgba(201,162,39,0.2)" }}>
-                    {submitting ? (
-                      <span className="w-4 h-4 border-2 rounded-full animate-spin" style={{ borderColor: `${BG}30`, borderTopColor: BG }} />
-                    ) : (
-                      <><Ticket size={15} /> Submit Order</>
-                    )}
+                    {submitting
+                      ? <span className="w-4 h-4 border-2 rounded-full animate-spin" style={{ borderColor: `${BG}30`, borderTopColor: BG }} />
+                      : <><KeyRound size={15} /> Submit Order</>}
                   </button>
                 </div>
               </div>

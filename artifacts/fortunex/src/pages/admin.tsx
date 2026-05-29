@@ -809,7 +809,7 @@ export default function Admin() {
   const [launchError,           setLaunchError]           = useState("");
 
   interface CouponOrder {
-    id: string; fullName: string; email: string; phone: string;
+    id: string; fullName: string; whatsapp: string; quantity: number;
     receiptUrl: string | null; status: string; couponCode: string | null;
     createdAt: string; deliveredAt: string | null;
   }
@@ -1992,7 +1992,7 @@ export default function Admin() {
                   <Ticket size={18} style={{ color: GOLD }} />
                 </div>
                 <div>
-                  <h2 className="font-black text-white text-base">Coupon Orders</h2>
+                  <h2 className="font-black text-white text-base">Glam Key Orders</h2>
                   <p className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>{couponOrders.filter(o=>o.status==="pending").length} pending · {couponOrders.filter(o=>o.status==="delivered").length} delivered</p>
                 </div>
               </div>
@@ -2015,7 +2015,7 @@ export default function Admin() {
               <div className="text-center py-24" style={{ color: "rgba(255,255,255,0.2)" }}>
                 <Package size={40} className="mx-auto mb-3 opacity-30" />
                 <p className="text-sm">No coupon orders yet</p>
-                <p className="text-xs mt-1 text-white/15">Orders appear here when members purchase a coupon</p>
+                <p className="text-xs mt-1 text-white/15">Orders appear here when members purchase Glam Keys</p>
               </div>
             )}
 
@@ -2052,9 +2052,9 @@ export default function Admin() {
                       {/* Buyer info */}
                       <div className="px-5 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {[
-                          { label: "Name",  value: order.fullName },
-                          { label: "Email", value: order.email    },
-                          { label: "Phone", value: order.phone    },
+                          { label: "Name",      value: order.fullName                    },
+                          { label: "WhatsApp",  value: order.whatsapp                    },
+                          { label: "Qty / Total", value: `${order.quantity} key${order.quantity > 1 ? "s" : ""} — ₦${(order.quantity * 14000).toLocaleString("en-NG")}` },
                         ].map(({ label, value }) => (
                           <div key={label}>
                             <p className="text-[9px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "rgba(255,255,255,0.25)" }}>{label}</p>
@@ -2069,7 +2069,7 @@ export default function Admin() {
                           style={{ background: "rgba(74,222,128,0.05)", border: "1px solid rgba(74,222,128,0.2)" }}>
                           <Check size={13} style={{ color: "#4ade80", flexShrink: 0 }} />
                           <div className="flex-1">
-                            <p className="text-[9px] font-black uppercase tracking-widest mb-0.5" style={{ color: "#4ade80" }}>Code Delivered</p>
+                            <p className="text-[9px] font-black uppercase tracking-widest mb-0.5" style={{ color: "#4ade80" }}>Glam Key Delivered</p>
                             <p className="text-sm font-black" style={{ fontFamily: "Courier New, monospace", color: GOLD, letterSpacing: 3 }}>{order.couponCode}</p>
                           </div>
                           {order.deliveredAt && (
@@ -2088,7 +2088,7 @@ export default function Admin() {
                               type="text"
                               value={couponInputs[order.id] || ""}
                               onChange={e => setCouponInputs(p => ({ ...p, [order.id]: e.target.value }))}
-                              placeholder="Enter coupon code to deliver…"
+                              placeholder="Enter Glam Key to deliver…"
                               className="flex-1 px-4 py-2.5 rounded-xl text-sm outline-none transition-colors"
                               style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.9)", fontFamily: "Courier New, monospace", letterSpacing: 1 }}
                               onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)")}
@@ -2106,7 +2106,7 @@ export default function Admin() {
                             </button>
                           </div>
                           <p className="text-[10px] mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>
-                            The code will be emailed to <span style={{ color: GOLD }}>{order.email}</span> instantly.
+                            Mark delivered then send the Glam Key to <span style={{ color: GOLD }}>{order.whatsapp}</span> on WhatsApp.
                           </p>
                         </div>
                       )}

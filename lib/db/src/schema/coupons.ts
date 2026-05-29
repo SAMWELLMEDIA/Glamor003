@@ -1,10 +1,12 @@
-import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, integer } from "drizzle-orm/pg-core";
 
 export const couponOrdersTable = pgTable("coupon_orders", {
   id: uuid("id").defaultRandom().primaryKey(),
   fullName: text("full_name").notNull(),
-  email: text("email").notNull(),
-  phone: text("phone").notNull(),
+  whatsapp: text("whatsapp").notNull().default(""),
+  quantity: integer("quantity").notNull().default(1),
+  email: text("email"),
+  phone: text("phone"),
   receiptUrl: text("receipt_url"),
   status: text("status").notNull().default("pending"),
   couponCode: text("coupon_code"),
