@@ -483,28 +483,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* ── Coupon Code CTA ── */}
-            <div
-              className="rounded-3xl p-6 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99]"
-              style={{ background: "linear-gradient(135deg, rgba(22,10,0,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(201,162,39,0.3)", boxShadow: "0 8px 32px rgba(201,162,39,0.06)" }}
-              onClick={() => window.location.href = `${(import.meta as any).env?.BASE_URL ?? "/"}coupons`}
-            >
-              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(201,162,39,0.12), transparent 70%)" }} />
-              <div className="relative flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
-                  <KeyRound size={22} style={{ color: GOLD }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="font-black text-white text-base">Buy Glam Keys</p>
-                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(201,162,39,0.15)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>NEW</span>
-                  </div>
-                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>Get Glam Keys to share with your referrals during registration. 1 key = ₦14,000 via Opay.</p>
-                </div>
-                <ChevronRight size={18} style={{ color: GOLD, flexShrink: 0 }} />
-              </div>
-            </div>
-
             {/* ── VIP CTA ── */}
             <div
               className="rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden"
@@ -574,6 +552,28 @@ export default function Dashboard() {
               </div>
               <ChevronRight size={16} style={{ color: GOLD, flexShrink: 0 }} />
             </a>
+
+            {/* Buy Glam Keys CTA in tutorials */}
+            <div
+              className="rounded-3xl p-5 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99]"
+              style={{ background: "linear-gradient(135deg, rgba(22,10,0,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(201,162,39,0.3)", boxShadow: "0 8px 32px rgba(201,162,39,0.06)" }}
+              onClick={() => window.location.href = `${(import.meta as any).env?.BASE_URL ?? "/"}coupons`}
+            >
+              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(201,162,39,0.12), transparent 70%)" }} />
+              <div className="relative flex items-center gap-4">
+                <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
+                  <KeyRound size={20} style={{ color: GOLD }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <p className="font-black text-sm text-white">Buy Glam Keys</p>
+                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(201,162,39,0.15)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>NEW</span>
+                  </div>
+                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>Get Glam Keys to share with your referrals during registration. 1 key = ₦14,000 via Opay.</p>
+                </div>
+                <ChevronRight size={16} style={{ color: GOLD, flexShrink: 0 }} />
+              </div>
+            </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               {tutorials.map(({ Icon, step, title, desc }) => (
