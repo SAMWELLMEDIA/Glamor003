@@ -4,6 +4,7 @@ import {
   Send, Trash2, ChevronDown, ChevronLeft, ChevronRight, BarChart3, Filter, AlertCircle, Eye, EyeOff,
   FileImage, ThumbsUp, ThumbsDown, Bell, Phone, Info,
   ClipboardList, Check, Wallet, TrendingUp, KeyRound, MessageCircle,
+  Rocket, ExternalLink, Save, Link,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -774,7 +775,7 @@ export default function Admin() {
   const [error,         setError]         = useState("");
   const [receiptModal,  setReceiptModal]  = useState<User|null>(null);
   const [detailUser,    setDetailUser]    = useState<User|null>(null);
-  const [tab,           setTab]           = useState<"users"|"deposits"|"messages">("users");
+  const [tab,           setTab]           = useState<"users"|"deposits"|"messages"|"launch">("users");
   const [chatUsers,     setChatUsers]     = useState<{email:string;name:string;phone:string;country:string;lastMessage:string;lastAt:string;unread:number}[]>([]);
   const [selectedChat,  setSelectedChat]  = useState<string|null>(null);
   const [chatMessages,  setChatMessages]  = useState<any[]>([]);
@@ -794,6 +795,13 @@ export default function Admin() {
   const [depositError,  setDepositError]  = useState("");
   const [receiptData,   setReceiptData]   = useState<Record<string,string>>({});
   const { copied: cellCopied, copy: copyCell } = useCopy();
+
+  const [launchUrlInput,  setLaunchUrlInput]  = useState("");
+  const [launchSaving,    setLaunchSaving]    = useState(false);
+  const [launchSaved,     setLaunchSaved]     = useState(false);
+  const [launchSending,   setLaunchSending]   = useState(false);
+  const [launchResult,    setLaunchResult]    = useState<{ sent: number; failed: number; total: number; byProvider?: Record<string, number> } | null>(null);
+  const [launchError,     setLaunchError]     = useState("");
 
   const hdrs = { "x-admin-secret": secret || "" };
 
@@ -865,6 +873,52 @@ export default function Admin() {
   useEffect(() => { fetchUsers(); fetchCountries(); }, [fetchUsers, fetchCountries]);
   useEffect(() => { if (tab === "deposits") fetchDeposits(); }, [tab, fetchDeposits]);
   useEffect(() => { if (tab === "messages") fetchMessages(); }, [tab]);
+  useEffect(() => { if (tab === "launch") fetchLaunchSettings(); }, [tab]);
+
+  const fetchLaunchSettings = useCallback(async () => {
+    if (!secret) return;
+    try {
+      const r = await fetch(`${API}/settings`, { headers: hdrs });
+      if (!r.ok) return;
+      const d = await r.json();
+      setLaunchUrlInput(d.settings?.officialSiteUrl ?? "");
+    } catch {}
+  }, [secret]);
+
+  const saveLaunchUrl = async () => {
+    if (!secret || !launchUrlInput.trim()) return;
+    setLaunchSaving(true); setLaunchSaved(false); setLaunchError("");
+    try {
+      const r = await fetch(`${API}/settings`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...hdrs },
+        body: JSON.stringify({ key: "officialSiteUrl", value: launchUrlInput.trim() }),
+      });
+      if (r.ok) { setLaunchSaved(true); setTimeout(() => setLaunchSaved(false), 3000); }
+      else { const d = await r.json(); setLaunchError(d.error || "Failed to save."); }
+    } catch { setLaunchError("Network error."); }
+    finally { setLaunchSaving(false); }
+  };
+
+  const sendLaunchEmails = async () => {
+    if (!secret) return;
+    const confirmed = window.confirm(
+      `This will send the official launch email with login credentials to ALL paid users.\n\nEach user will receive:\n• The official website link\n• Their login email\n• Their unique password\n\nThis action cannot be undone. Proceed?`
+    );
+    if (!confirmed) return;
+    setLaunchSending(true); setLaunchResult(null); setLaunchError("");
+    try {
+      const r = await fetch(`${API}/launch-email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...hdrs },
+        body: JSON.stringify({}),
+      });
+      const d = await r.json();
+      if (!r.ok) { setLaunchError(d.error || "Failed to send."); }
+      else { setLaunchResult({ sent: d.sent, failed: d.failed, total: d.total, byProvider: d.byProvider }); }
+    } catch { setLaunchError("Network error."); }
+    finally { setLaunchSending(false); }
+  };
 
   const fetchMessages = useCallback(async () => {
     if (!secret) return;
@@ -1096,22 +1150,25 @@ export default function Admin() {
         {/* ── tab bar ── */}
         <div className="flex gap-1 mb-6 p-1 rounded-xl w-fit" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
           {([
-            { id: "users",    label: "All Users",     icon: Users,  count: stats.total,            alert: false },
-            { id: "deposits", label: "Deposits",       icon: Wallet, count: depositUsers.length, alert: pendingDeposits > 0 },
-            { id: "messages", label: "Messages",      icon: MessageCircle, count: chatUsers.filter(c=>c.unread>0).length, alert: chatUsers.some(c=>c.unread>0) },
-          ] as const).map(({ id, label, icon: Icon, count, alert }) => (
+            { id: "users",    label: "All Users",  icon: Users,         count: stats.total,                             alert: false },
+            { id: "deposits", label: "Deposits",    icon: Wallet,        count: depositUsers.length,                     alert: pendingDeposits > 0 },
+            { id: "messages", label: "Messages",   icon: MessageCircle, count: chatUsers.filter(c=>c.unread>0).length,  alert: chatUsers.some(c=>c.unread>0) },
+            { id: "launch",   label: "Launch",     icon: Rocket,        count: null,                                    alert: false },
+          ] as { id: "users"|"deposits"|"messages"|"launch"; label: string; icon: any; count: number|null; alert: boolean }[]).map(({ id, label, icon: Icon, count, alert }) => (
             <button key={id} onClick={() => setTab(id)}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all"
               style={{
-                background: tab===id ? (id==="deposits" ? "rgba(96,165,250,0.15)" : id==="messages" ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.08)") : "transparent",
-                color:      tab===id ? (id==="deposits" ? "#93c5fd" : id==="messages" ? GOLD : "rgba(255,255,255,0.9)") : "rgba(255,255,255,0.4)",
+                background: tab===id ? (id==="deposits" ? "rgba(96,165,250,0.15)" : id==="launch" ? "rgba(201,162,39,0.15)" : id==="messages" ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.08)") : "transparent",
+                color:      tab===id ? (id==="deposits" ? "#93c5fd" : id==="launch" ? GOLD : id==="messages" ? GOLD : "rgba(255,255,255,0.9)") : "rgba(255,255,255,0.4)",
               }}>
               <Icon size={13} />
               {label}
-              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black"
-                style={{ background: (alert && tab!==id) ? "rgba(96,165,250,0.25)" : "rgba(255,255,255,0.08)", color: (alert && tab!==id) ? "#93c5fd" : "inherit" }}>
-                {count}
-              </span>
+              {count !== null && (
+                <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black"
+                  style={{ background: (alert && tab!==id) ? "rgba(96,165,250,0.25)" : "rgba(255,255,255,0.08)", color: (alert && tab!==id) ? "#93c5fd" : "inherit" }}>
+                  {count}
+                </span>
+              )}
               {alert && tab!==id && <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />}
             </button>
           ))}
@@ -1537,7 +1594,145 @@ export default function Admin() {
           </>
         )}
 
-        {/* ═══════════════ MESSAGES TAB ═══════════════ */}
+        {/* ═══════════════ LAUNCH CONTROL TAB ═══════════════ */}
+        {tab === "launch" && (
+          <div className="max-w-2xl space-y-6">
+            {/* Header */}
+            <div className="flex items-center gap-4 p-6 rounded-2xl" style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)" }}>
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
+                <Rocket size={22} style={{ color: GOLD }} />
+              </div>
+              <div>
+                <h2 className="font-black text-white text-base">Launch Control</h2>
+                <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>Set the official site URL and send credentials to all paid members at launch time.</p>
+              </div>
+            </div>
+
+            {/* Step 1 — Set URL */}
+            <div className="rounded-2xl overflow-hidden" style={{ background: "#0f172a", border: "1px solid rgba(255,255,255,0.07)" }}>
+              <div className="px-5 py-4 border-b flex items-center gap-2" style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
+                <Link size={13} style={{ color: GOLD }} />
+                <p className="text-xs font-black text-white">Step 1 — Set Official Website URL</p>
+              </div>
+              <div className="p-5 space-y-3">
+                <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>
+                  This URL will appear in the member dashboard Site Access card and will be included in the launch email sent to all paid users.
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={launchUrlInput}
+                    onChange={(e) => setLaunchUrlInput(e.target.value)}
+                    placeholder="https://glamour.io"
+                    className="flex-1 px-4 py-2.5 rounded-xl text-sm border outline-none transition-colors"
+                    style={{
+                      background: "rgba(255,255,255,0.04)",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                      color: "rgba(255,255,255,0.9)",
+                    }}
+                    onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)")}
+                    onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
+                  />
+                  <button
+                    onClick={saveLaunchUrl}
+                    disabled={launchSaving || !launchUrlInput.trim()}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all hover:scale-105 active:scale-95 disabled:opacity-40"
+                    style={{ background: launchSaved ? "rgba(34,197,94,0.15)" : "rgba(201,162,39,0.12)", color: launchSaved ? "#86efac" : GOLD, border: `1px solid ${launchSaved ? "rgba(34,197,94,0.3)" : "rgba(201,162,39,0.25)"}` }}
+                  >
+                    {launchSaving ? <RefreshCw size={12} className="animate-spin" /> : launchSaved ? <Check size={12} /> : <Save size={12} />}
+                    {launchSaving ? "Saving…" : launchSaved ? "Saved!" : "Save URL"}
+                  </button>
+                </div>
+                {launchUrlInput && (
+                  <a href={launchUrlInput} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[11px] transition-colors" style={{ color: "rgba(201,162,39,0.5)" }}
+                    onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = GOLD}
+                    onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = "rgba(201,162,39,0.5)"}>
+                    <ExternalLink size={10} /> Preview URL
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {/* Step 2 — Send Launch Email */}
+            <div className="rounded-2xl overflow-hidden" style={{ background: "#0f172a", border: "1px solid rgba(255,255,255,0.07)" }}>
+              <div className="px-5 py-4 border-b flex items-center gap-2" style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
+                <Send size={13} style={{ color: "#60a5fa" }} />
+                <p className="text-xs font-black text-white">Step 2 — Send Launch Email to All Paid Members</p>
+              </div>
+              <div className="p-5 space-y-4">
+                <div className="rounded-xl p-4" style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                  <p className="text-xs font-bold text-white mb-1">What members will receive:</p>
+                  <ul className="text-xs space-y-1" style={{ color: "rgba(255,255,255,0.5)" }}>
+                    <li>• Subject: <span className="font-semibold" style={{ color: GOLD }}>🎉 Glamour is Now Live — Your Access Credentials Inside</span></li>
+                    <li>• The official website link as a clickable button</li>
+                    <li>• Their login email address</li>
+                    <li>• Their unique password (member key with lowercase fx)</li>
+                    <li>• Getting-started instructions</li>
+                  </ul>
+                </div>
+
+                {!launchUrlInput.trim() && (
+                  <div className="flex items-center gap-2 text-xs text-amber-400 px-3 py-2 rounded-lg" style={{ background: "rgba(251,191,36,0.07)", border: "1px solid rgba(251,191,36,0.2)" }}>
+                    <AlertCircle size={12} /> Save the official site URL in Step 1 before sending.
+                  </div>
+                )}
+
+                {launchError && (
+                  <div className="flex items-center gap-2 text-xs text-red-400 px-3 py-2 rounded-lg" style={{ background: "rgba(239,68,68,0.07)", border: "1px solid rgba(239,68,68,0.2)" }}>
+                    <AlertCircle size={12} /> {launchError}
+                  </div>
+                )}
+
+                {launchResult && (
+                  <div className="rounded-xl p-4" style={{ background: "rgba(34,197,94,0.06)", border: "1px solid rgba(34,197,94,0.25)" }}>
+                    <div className="flex items-center gap-2 mb-2">
+                      <CheckCircle size={14} style={{ color: "#4ade80" }} />
+                      <p className="text-sm font-black" style={{ color: "#4ade80" }}>Launch emails sent!</p>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { label: "Total", value: launchResult.total,  color: "rgba(255,255,255,0.6)" },
+                        { label: "Sent",  value: launchResult.sent,   color: "#4ade80" },
+                        { label: "Failed",value: launchResult.failed, color: launchResult.failed > 0 ? "#f87171" : "rgba(255,255,255,0.3)" },
+                      ].map(({ label, value, color }) => (
+                        <div key={label} className="rounded-lg p-3 text-center" style={{ background: "rgba(0,0,0,0.2)" }}>
+                          <p className="text-lg font-black" style={{ color }}>{value}</p>
+                          <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.3)" }}>{label}</p>
+                        </div>
+                      ))}
+                    </div>
+                    {launchResult.byProvider && Object.keys(launchResult.byProvider).length > 0 && (
+                      <p className="text-[10px] mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>
+                        By provider: {Object.entries(launchResult.byProvider).map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <button
+                  onClick={sendLaunchEmails}
+                  disabled={launchSending || !launchUrlInput.trim()}
+                  className="w-full py-3.5 rounded-xl text-sm font-black flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40"
+                  style={{
+                    background: "linear-gradient(135deg, #C9A227, #b8911f)",
+                    color: "#020617",
+                    boxShadow: "0 8px 24px rgba(201,162,39,0.25)",
+                  }}
+                >
+                  {launchSending ? (
+                    <><RefreshCw size={14} className="animate-spin" /> Sending launch emails…</>
+                  ) : (
+                    <><Rocket size={14} /> Send Launch Email to All Paid Members</>
+                  )}
+                </button>
+                <p className="text-[10px] text-center" style={{ color: "rgba(255,255,255,0.2)" }}>
+                  Only users with <strong>Paid</strong> status and a generated member key will receive this email.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {tab === "messages" && (
           <div className="flex gap-4 h-[calc(100vh-300px)] min-h-[400px]">
             {/* Sidebar: user list */}

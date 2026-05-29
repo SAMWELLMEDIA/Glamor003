@@ -795,6 +795,69 @@ async function sendBatchViaMailerSend(emails: { to: string; subject: string; htm
   return { sent, failed };
 }
 
+/* ══════════════════════════════════════════════════════
+   LAUNCH DAY EMAIL
+══════════════════════════════════════════════════════ */
+
+export function launchEmailHtml(fullName: string, loginEmail: string, password: string, officialUrl: string): string {
+  return shell(`
+    ${header()}
+
+    <!-- Launch celebration banner -->
+    <tr>
+      <td style="padding:18px 25px 0px;">
+        <div style="text-align:center;padding:18px;border-radius:14px;background:linear-gradient(135deg,rgba(201,162,39,0.14),rgba(201,162,39,0.04));border:1px solid rgba(201,162,39,0.3);">
+          <p style="margin:0 0 6px;font-size:26px;">🎉</p>
+          <p style="margin:0;font-size:13px;font-weight:700;color:${GOLD};letter-spacing:1.5px;text-transform:uppercase;">The Official Platform Is Live</p>
+        </div>
+      </td>
+    </tr>
+
+    ${titleRow("Glamour Is Now Live!", "Your account is ready — log in and start earning")}
+    ${bodyRow(`
+      <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
+      <p>The moment you've been waiting for is here. The official Glamour platform has officially launched, and your account is fully activated and waiting for you.</p>
+      <p>Use the credentials below to log in. <strong style="color:${GOLD};">Keep your password safe</strong> — it is your unique member credential.</p>
+    `)}
+
+    <!-- Credentials card -->
+    <tr>
+      <td style="padding:10px 25px;">
+        <div style="padding:22px;border-radius:14px;background:${CARD_HDR};border:1px solid rgba(201,162,39,0.35);">
+          <p style="color:${GOLD};font-weight:700;font-size:13px;margin:0 0 16px;letter-spacing:0.5px;">Your Login Credentials</p>
+          <table width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding:10px 14px;border-radius:10px;background:rgba(201,162,39,0.06);border:1px solid rgba(201,162,39,0.15);margin-bottom:8px;display:block;">
+                <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1.5px;">Login Email</p>
+                <p style="color:${T1};font-family:'Courier New',monospace;font-size:14px;margin:0;word-break:break-all;">${loginEmail}</p>
+              </td>
+            </tr>
+            <tr><td style="height:8px;"></td></tr>
+            <tr>
+              <td style="padding:10px 14px;border-radius:10px;background:rgba(201,162,39,0.06);border:1px solid rgba(201,162,39,0.15);display:block;">
+                <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1.5px;">Password</p>
+                <p style="color:${GOLD};font-family:'Courier New',monospace;font-size:17px;font-weight:700;margin:0;letter-spacing:3px;word-break:break-all;">${password}</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </td>
+    </tr>
+
+    ${ctaRow("Access the Official Glamour Platform →", officialUrl, "Click the button above to go directly to the official Glamour website.")}
+
+    ${stepsCard("Getting started in 4 steps:", [
+      "Click the button above to visit the official Glamour website",
+      "Sign in with your email address and the password shown above",
+      "Complete your profile to unlock all 6 income streams",
+      "Start your first task and earn today",
+    ])}
+
+    ${divRow()}
+    ${waRow("Need help logging in or have questions?")}
+  `);
+}
+
 export async function sendBulkEmail(recipients: string[], subject: string, html: string) {
   const client = getClient();
   const hasBrevo = !!getBrevoKey();

@@ -1,22 +1,15 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import {
-  TrendingUp,
-  Briefcase,
-  BookOpen,
-  Star,
-  Globe,
-  Award,
-  Copy,
-  Check,
-  LogOut,
-  Clock,
-  MessageCircle,
-  User,
+  TrendingUp, Briefcase, BookOpen, Star, Globe, Award,
+  Copy, Check, LogOut, Clock, MessageCircle, User,
+  ExternalLink, Lock, Mail, DollarSign, Video, Languages,
+  ChevronRight, PlayCircle, Wallet, Users, Zap,
 } from "lucide-react";
 
-const GOLD = "#C9A227";
-const BG   = "#0C0900";
+const GOLD      = "#C9A227";
+const BG        = "#0C0900";
+const VIP_GROUP_URL = "https://chat.whatsapp.com/EMkDJlMyBuVAvOgnU37AGN";
 
 interface GlamourUser {
   fullName: string;
@@ -46,19 +39,126 @@ function Avatar({ name }: { name: string }) {
   );
 }
 
-const features = [
-  { Icon: TrendingUp, label: "6 Income Streams",   desc: "Active earning channels"       },
-  { Icon: Briefcase,  label: "GlamWorks Jobs",      desc: "Remote job matching platform"  },
-  { Icon: BookOpen,   label: "SkillUp Mentorship",  desc: "Expert-led learning programs"  },
-  { Icon: Star,       label: "Lifetime Access",     desc: "No renewals or hidden fees"    },
-  { Icon: Globe,      label: "Pan-African Network", desc: "Community across Africa"       },
-  { Icon: Award,      label: "VIP Group Access",    desc: "Exclusive member community"    },
+const tutorials = [
+  {
+    Icon: ExternalLink,
+    step: "01",
+    title: "Log Into the Official Site",
+    desc: "When the platform launches, you'll get a notification. Visit the official website and sign in with your email and the password shown in your Access Card below.",
+  },
+  {
+    Icon: User,
+    step: "02",
+    title: "Complete Your Profile",
+    desc: "Fill in your bio, upload a profile photo, and set your earning preferences. A complete profile unlocks higher-paying tasks and better job matches.",
+  },
+  {
+    Icon: Globe,
+    step: "03",
+    title: "Navigate Your Dashboard",
+    desc: "Your dashboard shows all 6 income streams. Each has its own tab — explore every section to see available tasks, your earnings, and your progress.",
+  },
+  {
+    Icon: Briefcase,
+    step: "04",
+    title: "How Tasks Are Assigned",
+    desc: "Glamour uses a smart matching system to pair you with jobs that fit your skills, location, and availability. Check daily for new assignments.",
+  },
+  {
+    Icon: ChevronRight,
+    step: "05",
+    title: "Submit Your Work",
+    desc: "Each task has a clear brief and deadline. Complete the work, upload your submission inside the app, and wait for approval — usually within 24 hours.",
+  },
+  {
+    Icon: Wallet,
+    step: "06",
+    title: "Request a Withdrawal",
+    desc: "Once you reach the minimum payout threshold, go to Wallet › Withdraw and select your preferred payment method. Funds arrive within 1–3 business days.",
+  },
+  {
+    Icon: Users,
+    step: "07",
+    title: "Refer Friends & Earn",
+    desc: "Find your unique referral link on your dashboard. Share it with friends — you earn a bonus each time someone you referred activates their account.",
+  },
+  {
+    Icon: MessageCircle,
+    step: "08",
+    title: "Join the VIP Group",
+    desc: "The VIP group is where members get early task alerts, insider tips, strategy sessions, and direct support from the Glamour team. Don't miss out.",
+  },
+];
+
+const streams = [
+  {
+    Icon: Briefcase,
+    name: "GlamWorks",
+    sub: "Remote Jobs",
+    desc: "Get matched to remote work opportunities with European companies. Tasks include data entry, content moderation, research, and customer support.",
+    range: "€50 – €300/month",
+    color: "#60a5fa",
+    bg: "rgba(96,165,250,0.07)",
+    border: "rgba(96,165,250,0.18)",
+  },
+  {
+    Icon: TrendingUp,
+    name: "Glam Status",
+    sub: "Content Rewards",
+    desc: "Earn passive income every time someone views or engages with your posts. The more consistent your content, the higher your monthly earnings.",
+    range: "€10 – €80/month",
+    color: "#f472b6",
+    bg: "rgba(244,114,182,0.07)",
+    border: "rgba(244,114,182,0.18)",
+  },
+  {
+    Icon: Zap,
+    name: "Glam Fitness",
+    sub: "Activity Rewards",
+    desc: "Track your daily steps, workouts, and health goals in the app. Every activity you log earns points that convert to real cash at month end.",
+    range: "€15 – €60/month",
+    color: "#4ade80",
+    bg: "rgba(74,222,128,0.07)",
+    border: "rgba(74,222,128,0.18)",
+  },
+  {
+    Icon: Video,
+    name: "GlamFaceTime",
+    sub: "Virtual Calls",
+    desc: "Get paid for hosting virtual consultations, cultural exchanges, and language practice sessions with clients from Europe and North America.",
+    range: "€20 – €100/month",
+    color: "#a78bfa",
+    bg: "rgba(167,139,250,0.07)",
+    border: "rgba(167,139,250,0.18)",
+  },
+  {
+    Icon: Languages,
+    name: "Glam Lingua",
+    sub: "Language Exchange",
+    desc: "Teach African languages — Yoruba, Igbo, Hausa, Swahili, Zulu, and more — to global learners. No formal teaching experience required.",
+    range: "€30 – €150/month",
+    color: GOLD,
+    bg: "rgba(201,162,39,0.07)",
+    border: "rgba(201,162,39,0.18)",
+  },
+  {
+    Icon: DollarSign,
+    name: "Global Access",
+    sub: "Gig Tasks",
+    desc: "Browse a marketplace of micro-tasks matched to your skills and schedule — from graphic design and writing to surveys and product testing.",
+    range: "€40 – €200/month",
+    color: "#fb923c",
+    bg: "rgba(251,146,60,0.07)",
+    border: "rgba(251,146,60,0.18)",
+  },
 ];
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
   const [user, setUser] = useState<GlamourUser | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState<"overview" | "tutorials" | "earn">("overview");
+  const [officialSiteUrl, setOfficialSiteUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
     const raw = sessionStorage.getItem("glamour_user");
@@ -72,16 +172,23 @@ export default function Dashboard() {
     setUser(u);
   }, []);
 
+  useEffect(() => {
+    const base = (import.meta as any).env?.BASE_URL ?? "/";
+    fetch(`${base}api/settings/public`)
+      .then((r) => r.json())
+      .then((d) => setOfficialSiteUrl(d.officialSiteUrl ?? null))
+      .catch(() => {});
+  }, []);
+
   const handleLogout = () => {
     sessionStorage.removeItem("glamour_user");
     navigate("/login");
   };
 
-  const copyKey = () => {
-    if (!user?.userKey) return;
-    navigator.clipboard.writeText(user.userKey).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+  const copyText = (text: string, key: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(key);
+      setTimeout(() => setCopied(null), 2000);
     });
   };
 
@@ -91,6 +198,14 @@ export default function Dashboard() {
   const joined = new Date(user.createdAt).toLocaleDateString("en-GB", {
     day: "numeric", month: "long", year: "numeric",
   });
+
+  const officialPassword = user.userKey ? user.userKey.replace(/^FX-/, "fx-") : null;
+
+  const tabs = [
+    { id: "overview"  as const, label: "Overview"   },
+    { id: "tutorials" as const, label: "Tutorials"  },
+    { id: "earn"      as const, label: "How to Earn" },
+  ];
 
   return (
     <div className="min-h-screen text-white" style={{ background: BG, fontFamily: "Poppins, sans-serif" }}>
@@ -117,7 +232,7 @@ export default function Dashboard() {
               style={{ background: "rgba(201,162,39,0.08)", border: "1px solid rgba(201,162,39,0.2)" }}
             >
               <Clock size={11} style={{ color: GOLD }} />
-              <span className="text-xs font-semibold" style={{ color: GOLD }}>Launching Soon</span>
+              <span className="text-xs font-semibold" style={{ color: GOLD }}>Pre-Launch</span>
             </div>
             <button
               onClick={handleLogout}
@@ -137,187 +252,398 @@ export default function Dashboard() {
             </button>
           </div>
         </div>
+
+        {/* ── Tab bar ── */}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="flex border-t" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className="px-4 py-3 text-xs font-bold transition-all relative"
+                style={{
+                  color: tab === t.id ? GOLD : "rgba(255,255,255,0.35)",
+                  borderBottom: tab === t.id ? `2px solid ${GOLD}` : "2px solid transparent",
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </header>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-5">
 
-        {/* ── Launch Notice Banner ── */}
-        <div
-          className="rounded-2xl px-5 py-4 flex items-start gap-3"
-          style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)" }}
-        >
-          <Clock size={16} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
-          <div>
-            <p className="text-sm font-bold" style={{ color: GOLD }}>Platform launching soon</p>
-            <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>
-              Your account is confirmed and ready. Full access to all features will be available once we officially launch. Stay tuned.
-            </p>
-          </div>
-        </div>
-
-        {/* ── Welcome Banner ── */}
-        <div
-          className="rounded-3xl p-6 sm:p-8 relative overflow-hidden"
-          style={{
-            background: "linear-gradient(135deg, rgba(30,20,0,0.9), rgba(20,14,0,0.9))",
-            border: "1px solid rgba(201,162,39,0.12)",
-          }}
-        >
-          <div
-            className="absolute top-0 right-0 w-72 h-72 pointer-events-none"
-            style={{ background: `radial-gradient(circle at top right, rgba(201,162,39,0.1), transparent 70%)` }}
-          />
-          <div className="relative flex items-start gap-4">
-            <Avatar name={user.fullName} />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Welcome back,</p>
-              <h1 className="text-2xl sm:text-3xl font-black text-white truncate">{firstName}</h1>
-              <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.35)" }}>Member since {joined}</p>
-            </div>
-          </div>
-
-          {/* User Key */}
-          {user.userKey && (
-            <div
-              className="mt-6 rounded-2xl p-4 flex items-center justify-between gap-4"
-              style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)" }}
-            >
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>
-                  Your Member Key
-                </p>
-                <p className="font-black text-base tracking-widest truncate" style={{ color: GOLD }}>{user.userKey}</p>
-              </div>
-              <button
-                onClick={copyKey}
-                className="flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95"
+        {/* ════════════════════════════════ OVERVIEW TAB ════════════════════════════════ */}
+        {tab === "overview" && (
+          <>
+            {/* ── Site Access Card (shown when officialSiteUrl is set) ── */}
+            {officialSiteUrl && officialPassword ? (
+              <div
+                className="rounded-3xl p-6 relative overflow-hidden"
                 style={{
-                  background: copied ? "rgba(34,197,94,0.12)" : "rgba(201,162,39,0.12)",
-                  border: `1px solid ${copied ? "rgba(34,197,94,0.3)" : "rgba(201,162,39,0.25)"}`,
-                  color: copied ? "#86efac" : GOLD,
+                  background: "linear-gradient(135deg, rgba(20,40,10,0.95), rgba(10,30,5,0.95))",
+                  border: "2px solid rgba(74,222,128,0.4)",
+                  boxShadow: "0 0 40px rgba(74,222,128,0.08)",
                 }}
               >
-                {copied ? <Check size={13} /> : <Copy size={13} />}
-                {copied ? "Copied" : "Copy"}
-              </button>
-            </div>
-          )}
-        </div>
+                <div className="absolute top-0 right-0 w-72 h-72 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(74,222,128,0.08), transparent 70%)" }} />
+                <div className="relative">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(74,222,128,0.15)", border: "1px solid rgba(74,222,128,0.3)" }}>
+                      <Zap size={18} style={{ color: "#4ade80" }} />
+                    </div>
+                    <div>
+                      <p className="font-black text-base" style={{ color: "#4ade80" }}>🎉 The Official Platform is Live!</p>
+                      <p className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>Use your credentials below to log in</p>
+                    </div>
+                  </div>
 
-        {/* ── Stats Row ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {[
-            { label: "Account Status", value: "Active",      sub: "Fully confirmed",        color: "#22c55e", bg: "rgba(34,197,94,0.07)"    },
-            { label: "Payment Status", value: "Completed",   sub: "One-time fee cleared",   color: GOLD,      bg: "rgba(201,162,39,0.07)"   },
-            { label: "Country",        value: user.country,  sub: user.currency,             color: "#a78bfa", bg: "rgba(167,139,250,0.07)"  },
-          ].map((s) => (
-            <div
-              key={s.label}
-              className="rounded-2xl p-4"
-              style={{ background: s.bg, border: "1px solid rgba(255,255,255,0.05)" }}
-            >
-              <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: "rgba(255,255,255,0.3)" }}>
-                {s.label}
-              </p>
-              <p className="text-base font-black truncate" style={{ color: s.color }}>{s.value}</p>
-              <p className="text-[11px] mt-0.5" style={{ color: "rgba(255,255,255,0.3)" }}>{s.sub}</p>
-            </div>
-          ))}
-        </div>
+                  <a
+                    href={officialSiteUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-black text-sm mb-5 transition-all hover:opacity-90 active:scale-[0.98]"
+                    style={{ background: "linear-gradient(135deg, #4ade80, #16a34a)", color: "#0a1f0a", boxShadow: "0 8px 24px rgba(74,222,128,0.25)" }}
+                  >
+                    <ExternalLink size={15} />
+                    Access Official Glamour Platform
+                  </a>
 
-        {/* ── Account Details ── */}
-        <div
-          className="rounded-3xl overflow-hidden"
-          style={{ background: "rgba(20,14,0,0.6)", border: "1px solid rgba(201,162,39,0.08)" }}
-        >
-          <div
-            className="px-6 py-4 border-b flex items-center gap-2"
-            style={{ borderColor: "rgba(201,162,39,0.08)", background: "rgba(201,162,39,0.03)" }}
-          >
-            <User size={14} style={{ color: GOLD }} />
-            <h2 className="font-black text-sm text-white">Account Details</h2>
-          </div>
-          <div className="divide-y" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
-            {[
-              { label: "Full Name", value: user.fullName },
-              { label: "Email",     value: user.email    },
-              { label: "Phone",     value: user.phone    },
-              { label: "Country",   value: user.country  },
-              { label: "Package",   value: "Standard — Lifetime Access" },
-            ].map((r) => (
-              <div
-                key={r.label}
-                className="flex items-center justify-between px-6 py-3.5"
-                style={{ borderColor: "rgba(255,255,255,0.04)" }}
-              >
-                <span className="text-xs w-28 flex-shrink-0" style={{ color: "rgba(255,255,255,0.3)" }}>{r.label}</span>
-                <span className="text-sm font-medium text-right break-all" style={{ color: "rgba(255,255,255,0.8)" }}>{r.value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Benefits ── */}
-        <div>
-          <h2 className="font-black text-sm text-white mb-4">What You Unlock at Launch</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {features.map(({ Icon, label, desc }) => (
-              <div
-                key={label}
-                className="rounded-2xl p-4 transition-colors"
-                style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(201,162,39,0.08)" }}
-                onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.2)"}
-                onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.08)"}
-              >
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center mb-3"
-                  style={{ background: "rgba(201,162,39,0.1)" }}
-                >
-                  <Icon size={15} style={{ color: GOLD }} />
+                  <div className="space-y-3">
+                    {[
+                      { label: "Your Login Email", value: user.email, key: "email", Icon: Mail },
+                      { label: "Your Password", value: officialPassword, key: "pass", Icon: Lock },
+                    ].map(({ label, value, key, Icon }) => (
+                      <div
+                        key={key}
+                        className="flex items-center justify-between gap-3 rounded-2xl p-4"
+                        style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.2)" }}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <Icon size={14} style={{ color: "#4ade80", flexShrink: 0 }} />
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "rgba(255,255,255,0.3)" }}>{label}</p>
+                            <p className="text-sm font-black truncate" style={{ color: "#4ade80", fontFamily: "Courier New, monospace", letterSpacing: 1 }}>{value}</p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => copyText(value, key)}
+                          className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95"
+                          style={{
+                            background: copied === key ? "rgba(34,197,94,0.15)" : "rgba(74,222,128,0.1)",
+                            border: `1px solid ${copied === key ? "rgba(34,197,94,0.4)" : "rgba(74,222,128,0.25)"}`,
+                            color: copied === key ? "#86efac" : "#4ade80",
+                          }}
+                        >
+                          {copied === key ? <Check size={11} /> : <Copy size={11} />}
+                          {copied === key ? "Copied" : "Copy"}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <p className="text-sm font-bold text-white">{label}</p>
-                <p className="text-[11px] mt-0.5" style={{ color: "rgba(255,255,255,0.35)" }}>{desc}</p>
               </div>
-            ))}
-          </div>
-        </div>
+            ) : (
+              /* ── Pre-Launch Notice Banner ── */
+              <div
+                className="rounded-2xl px-5 py-4 flex items-start gap-3"
+                style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)" }}
+              >
+                <Clock size={16} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
+                <div>
+                  <p className="text-sm font-bold" style={{ color: GOLD }}>This is the Pre-Launch Portal</p>
+                  <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>
+                    You're accessing the official pre-launch registration site — not the main Glamour platform yet. Your account is confirmed and ready. When the official platform launches, you'll receive your login link and credentials here and by email.
+                  </p>
+                </div>
+              </div>
+            )}
 
-        {/* ── VIP CTA ── */}
-        <div
-          className="rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden"
-          style={{ background: "rgba(20,14,0,0.8)", border: "1px solid rgba(201,162,39,0.2)" }}
-        >
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{ background: `radial-gradient(ellipse at center, rgba(201,162,39,0.07), transparent 70%)` }}
-          />
-          <div className="relative">
+            {/* ── Welcome Banner ── */}
             <div
-              className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4"
-              style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.2)" }}
+              className="rounded-3xl p-6 sm:p-8 relative overflow-hidden"
+              style={{
+                background: "linear-gradient(135deg, rgba(30,20,0,0.9), rgba(20,14,0,0.9))",
+                border: "1px solid rgba(201,162,39,0.12)",
+              }}
             >
-              <MessageCircle size={22} style={{ color: GOLD }} />
+              <div className="absolute top-0 right-0 w-72 h-72 pointer-events-none" style={{ background: `radial-gradient(circle at top right, rgba(201,162,39,0.1), transparent 70%)` }} />
+              <div className="relative flex items-start gap-4">
+                <Avatar name={user.fullName} />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Welcome back,</p>
+                  <h1 className="text-2xl sm:text-3xl font-black text-white truncate">{firstName}</h1>
+                  <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.35)" }}>Member since {joined}</p>
+                </div>
+              </div>
+
+              {user.userKey && (
+                <div
+                  className="mt-6 rounded-2xl p-4 flex items-center justify-between gap-4"
+                  style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)" }}
+                >
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>
+                      Your Member Key
+                    </p>
+                    <p className="font-black text-base tracking-widest truncate" style={{ color: GOLD }}>{user.userKey}</p>
+                  </div>
+                  <button
+                    onClick={() => copyText(user.userKey!, "key")}
+                    className="flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95"
+                    style={{
+                      background: copied === "key" ? "rgba(34,197,94,0.12)" : "rgba(201,162,39,0.12)",
+                      border: `1px solid ${copied === "key" ? "rgba(34,197,94,0.3)" : "rgba(201,162,39,0.25)"}`,
+                      color: copied === "key" ? "#86efac" : GOLD,
+                    }}
+                  >
+                    {copied === "key" ? <Check size={13} /> : <Copy size={13} />}
+                    {copied === "key" ? "Copied" : "Copy"}
+                  </button>
+                </div>
+              )}
             </div>
-            <h3 className="font-black text-white text-lg mb-1">Join the VIP Community</h3>
-            <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.4)" }}>
-              Connect with fellow members, get early updates, and access exclusive pre-launch resources.
-            </p>
+
+            {/* ── Stats Row ── */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {[
+                { label: "Account Status", value: "Active",     sub: "Fully confirmed",      color: "#22c55e", bg: "rgba(34,197,94,0.07)"   },
+                { label: "Payment Status", value: "Completed",  sub: "One-time fee cleared", color: GOLD,      bg: "rgba(201,162,39,0.07)"  },
+                { label: "Country",        value: user.country, sub: user.currency,           color: "#a78bfa", bg: "rgba(167,139,250,0.07)" },
+              ].map((s) => (
+                <div key={s.label} className="rounded-2xl p-4" style={{ background: s.bg, border: "1px solid rgba(255,255,255,0.05)" }}>
+                  <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: "rgba(255,255,255,0.3)" }}>{s.label}</p>
+                  <p className="text-base font-black truncate" style={{ color: s.color }}>{s.value}</p>
+                  <p className="text-[11px] mt-0.5" style={{ color: "rgba(255,255,255,0.3)" }}>{s.sub}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* ── Account Details ── */}
+            <div
+              className="rounded-3xl overflow-hidden"
+              style={{ background: "rgba(20,14,0,0.6)", border: "1px solid rgba(201,162,39,0.08)" }}
+            >
+              <div className="px-6 py-4 border-b flex items-center gap-2" style={{ borderColor: "rgba(201,162,39,0.08)", background: "rgba(201,162,39,0.03)" }}>
+                <User size={14} style={{ color: GOLD }} />
+                <h2 className="font-black text-sm text-white">Account Details</h2>
+              </div>
+              <div className="divide-y" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
+                {[
+                  { label: "Full Name", value: user.fullName },
+                  { label: "Email",     value: user.email    },
+                  { label: "Phone",     value: user.phone    },
+                  { label: "Country",   value: user.country  },
+                  { label: "Package",   value: "Standard — Lifetime Access" },
+                ].map((r) => (
+                  <div key={r.label} className="flex items-center justify-between px-6 py-3.5" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
+                    <span className="text-xs w-28 flex-shrink-0" style={{ color: "rgba(255,255,255,0.3)" }}>{r.label}</span>
+                    <span className="text-sm font-medium text-right break-all" style={{ color: "rgba(255,255,255,0.8)" }}>{r.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ── What You Unlock at Launch ── */}
+            <div>
+              <h2 className="font-black text-sm text-white mb-4">What You Unlock at Launch</h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {[
+                  { Icon: TrendingUp, label: "6 Income Streams",   desc: "Active earning channels"       },
+                  { Icon: Briefcase,  label: "GlamWorks Jobs",      desc: "Remote job matching platform"  },
+                  { Icon: BookOpen,   label: "SkillUp Mentorship",  desc: "Expert-led learning programs"  },
+                  { Icon: Star,       label: "Lifetime Access",     desc: "No renewals or hidden fees"    },
+                  { Icon: Globe,      label: "Pan-African Network", desc: "Community across Africa"       },
+                  { Icon: Award,      label: "VIP Group Access",    desc: "Exclusive member community"    },
+                ].map(({ Icon, label, desc }) => (
+                  <div
+                    key={label}
+                    className="rounded-2xl p-4 transition-colors"
+                    style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(201,162,39,0.08)" }}
+                    onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.2)"}
+                    onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.08)"}
+                  >
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center mb-3" style={{ background: "rgba(201,162,39,0.1)" }}>
+                      <Icon size={15} style={{ color: GOLD }} />
+                    </div>
+                    <p className="text-sm font-bold text-white">{label}</p>
+                    <p className="text-[11px] mt-0.5" style={{ color: "rgba(255,255,255,0.35)" }}>{desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ── VIP CTA ── */}
+            <div
+              className="rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden"
+              style={{ background: "rgba(20,14,0,0.8)", border: "1px solid rgba(201,162,39,0.2)" }}
+            >
+              <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at center, rgba(201,162,39,0.08), transparent 70%)` }} />
+              <div className="relative">
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4"
+                  style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.25)" }}
+                >
+                  <MessageCircle size={26} style={{ color: GOLD }} />
+                </div>
+                <h3 className="font-black text-white text-xl mb-2">Join the VIP Community</h3>
+                <p className="text-sm mb-7 max-w-md mx-auto" style={{ color: "rgba(255,255,255,0.45)" }}>
+                  Get early task alerts, exclusive tutorials, member-only strategies, and direct support from the Glamour team — before launch.
+                </p>
+                <a
+                  href={VIP_GROUP_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-3 px-10 py-4 rounded-2xl font-black text-base transition-all hover:opacity-90 active:scale-[0.97]"
+                  style={{
+                    background: `linear-gradient(135deg, ${GOLD}, #b8911f)`,
+                    color: BG,
+                    boxShadow: `0 0 0 0 rgba(201,162,39,0.6)`,
+                    animation: "vip-pulse 2s ease-in-out infinite",
+                  }}
+                >
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                  </svg>
+                  Join VIP Group
+                </a>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ════════════════════════════════ TUTORIALS TAB ════════════════════════════════ */}
+        {tab === "tutorials" && (
+          <div className="space-y-5">
+            <div>
+              <h2 className="font-black text-xl text-white mb-1">Platform Tutorials</h2>
+              <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
+                Step-by-step guides to help you hit the ground running when the official platform launches.
+              </p>
+            </div>
+
+            {/* VIP Group CTA banner in tutorials */}
             <a
-              href="mailto:support@glamour.com"
-              className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-2xl font-black text-sm transition-all hover:opacity-90 active:scale-[0.98]"
+              href={VIP_GROUP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-4 p-5 rounded-2xl transition-all hover:opacity-90 active:scale-[0.99] block"
+              style={{
+                background: `linear-gradient(135deg, rgba(201,162,39,0.15), rgba(201,162,39,0.05))`,
+                border: `1px solid rgba(201,162,39,0.3)`,
+              }}
+            >
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)` }}>
+                <PlayCircle size={22} color={BG} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-black text-sm text-white">Get Video Tutorials in VIP Group</p>
+                <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>Video walkthroughs, live Q&amp;A sessions, and insider strategies — exclusive to VIP members</p>
+              </div>
+              <ChevronRight size={16} style={{ color: GOLD, flexShrink: 0 }} />
+            </a>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              {tutorials.map(({ Icon, step, title, desc }) => (
+                <div
+                  key={step}
+                  className="rounded-2xl p-5 transition-all"
+                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(201,162,39,0.07)" }}
+                  onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.2)"}
+                  onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.07)"}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.2)" }}>
+                      <Icon size={17} style={{ color: GOLD }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[9px] font-black tracking-widest" style={{ color: "rgba(201,162,39,0.4)" }}>STEP {step}</span>
+                      </div>
+                      <p className="font-black text-sm text-white mb-1.5">{title}</p>
+                      <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>{desc}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ════════════════════════════════ HOW TO EARN TAB ════════════════════════════════ */}
+        {tab === "earn" && (
+          <div className="space-y-5">
+            <div>
+              <h2 className="font-black text-xl text-white mb-1">How to Earn on Glamour</h2>
+              <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
+                You have access to all 6 income streams from day one. Here's exactly how each one works and what you can realistically earn.
+              </p>
+            </div>
+
+            <div
+              className="rounded-2xl px-5 py-4 flex items-center gap-3"
+              style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)" }}
+            >
+              <DollarSign size={16} style={{ color: GOLD, flexShrink: 0 }} />
+              <div>
+                <p className="text-sm font-bold" style={{ color: GOLD }}>Combined potential: €165 – €890/month</p>
+                <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>Estimates based on active members. Your results depend on consistency and engagement across streams.</p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {streams.map(({ Icon, name, sub, desc, range, color, bg, border }) => (
+                <div
+                  key={name}
+                  className="rounded-2xl p-5"
+                  style={{ background: bg, border: `1px solid ${border}` }}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(0,0,0,0.3)" }}>
+                      <Icon size={20} style={{ color }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-3 mb-1 flex-wrap">
+                        <div>
+                          <p className="font-black text-sm text-white">{name}</p>
+                          <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.4)" }}>{sub}</p>
+                        </div>
+                        <span
+                          className="text-xs font-black px-3 py-1 rounded-full flex-shrink-0"
+                          style={{ background: "rgba(0,0,0,0.3)", color, border: `1px solid ${border}` }}
+                        >
+                          {range}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed mt-2" style={{ color: "rgba(255,255,255,0.5)" }}>{desc}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Bottom VIP CTA */}
+            <a
+              href={VIP_GROUP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-center gap-3 w-full py-4 rounded-2xl font-black text-sm transition-all hover:opacity-90 active:scale-[0.98] mt-2"
               style={{
                 background: `linear-gradient(135deg, ${GOLD}, #b8911f)`,
                 color: BG,
                 boxShadow: `0 8px 32px rgba(201,162,39,0.25)`,
+                animation: "vip-pulse 2s ease-in-out infinite",
               }}
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
               </svg>
-              Join VIP Group
+              Join VIP Group for Exclusive Earning Tips
             </a>
           </div>
-        </div>
+        )}
 
         <p className="text-center text-xs pb-4" style={{ color: "rgba(255,255,255,0.15)" }}>
           © 2025 Glamour Platform · All rights reserved
@@ -327,6 +653,10 @@ export default function Dashboard() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');
         * { font-family: 'Poppins', sans-serif; }
+        @keyframes vip-pulse {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(201,162,39,0.5), 0 8px 32px rgba(201,162,39,0.3); }
+          50%       { box-shadow: 0 0 0 10px rgba(201,162,39,0), 0 8px 32px rgba(201,162,39,0.3); }
+        }
       `}</style>
     </div>
   );

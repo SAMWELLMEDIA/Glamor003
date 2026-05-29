@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { db, usersTable, messagesTable } from "@workspace/db";
-import { eq, ilike, or, and, desc, count, gte, lt, gt, isNotNull, type SQL } from "drizzle-orm";
+import { db, usersTable, messagesTable, settingsTable } from "@workspace/db";
+import { eq, ilike, or, and, desc, count, gte, isNotNull, type SQL } from "drizzle-orm";
 import { mongoUpsertUser, mongoDeleteUser } from "../lib/mongo.js";
 import {
   sendBulkEmail,
@@ -11,6 +11,7 @@ import {
   paymentReminderEmailHtml,
   motivationEmailHtml,
   internationalEmailHtml,
+  launchEmailHtml,
 } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
 
@@ -440,6 +441,88 @@ router.get("/messages", async (req, res) => {
     return res.json({ messages: rows.reverse() });
   } catch (err) {
     logger.error({ err }, "Admin get messages error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+/* ══════════════════════════════════════════════════
+   PLATFORM SETTINGS
+══════════════════════════════════════════════════ */
+
+router.get("/settings", async (_req, res) => {
+  try {
+    const rows = await db.select().from(settingsTable);
+    const settings: Record<string, string> = {};
+    for (const r of rows) settings[r.key] = r.value;
+    return res.json({ settings });
+  } catch (err) {
+    logger.error({ err }, "Admin get settings error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.patch("/settings", async (req, res) => {
+  try {
+    const { key, value } = req.body;
+    if (!key || typeof value !== "string") {
+      return res.status(400).json({ error: "key and value are required" });
+    }
+    await db
+      .insert(settingsTable)
+      .values({ key, value, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: settingsTable.key,
+        set: { value, updatedAt: new Date() },
+      });
+    return res.json({ success: true, key, value });
+  } catch (err) {
+    logger.error({ err }, "Admin patch settings error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.post("/launch-email", async (req, res) => {
+  try {
+    const [urlRow] = await db
+      .select()
+      .from(settingsTable)
+      .where(eq(settingsTable.key, "officialSiteUrl"))
+      .limit(1);
+
+    const officialUrl = urlRow?.value;
+    if (!officialUrl) {
+      return res.status(400).json({ error: "Official site URL not set. Save it in Launch Control first." });
+    }
+
+    const paidUsers = await db
+      .select({ fullName: usersTable.fullName, email: usersTable.email, userKey: usersTable.userKey })
+      .from(usersTable)
+      .where(eq(usersTable.paymentStatus, "Paid"));
+
+    if (paidUsers.length === 0) {
+      return res.json({ sent: 0, failed: 0, total: 0, message: "No paid users found" });
+    }
+
+    const batch: { to: string; subject: string; html: string }[] = [];
+    for (const u of paidUsers) {
+      if (!u.userKey) continue;
+      const password = u.userKey.replace(/^FX-/, "fx-");
+      batch.push({
+        to: u.email,
+        subject: "🎉 Glamour is Now Live — Your Access Credentials Inside",
+        html: launchEmailHtml(u.fullName, u.email, password, officialUrl),
+      });
+    }
+
+    if (batch.length === 0) {
+      return res.json({ sent: 0, failed: 0, total: 0, message: "No paid users with a generated key" });
+    }
+
+    const { sent, failed, byProvider } = await sendBatchEmails(batch);
+    logger.info({ sent, failed, total: batch.length, officialUrl }, "Launch emails sent");
+    return res.json({ sent, failed, total: batch.length, byProvider });
+  } catch (err) {
+    logger.error({ err }, "Launch email error");
     return res.status(500).json({ error: "Server error" });
   }
 });
