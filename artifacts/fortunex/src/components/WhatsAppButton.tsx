@@ -23,7 +23,8 @@ export default function WhatsAppButton() {
         setHref(`https://wa.me/${PHONE}?text=${encodeURIComponent("Hi Glamour support")}`);
       }
     } else {
-      setHref(`https://wa.me/${PHONE}?text=${encodeURIComponent("Hi Glamour support")}`);
+      const text = "Hi Glamour support, I want to complete registration for my glamour account";
+      setHref(`https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`);
     }
   }, []);
 
