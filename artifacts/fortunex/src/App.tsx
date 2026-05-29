@@ -13,6 +13,7 @@ import Dashboard   from "@/pages/dashboard";
 import PaymentCallback from "@/pages/payment-callback";
 import ThankYou from "@/pages/thank-you";
 import Coupons   from "@/pages/coupons";
+import MyKeys    from "@/pages/my-keys";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/thank-you"        component={ThankYou}         />
       <Route path="/dashboard"      component={Dashboard}     />
       <Route path="/coupons"        component={Coupons}       />
+      <Route path="/my-keys"         component={MyKeys}        />
       <Route path="/admin"          component={Admin}         />
       <Route                        component={NotFound}      />
     </Switch>

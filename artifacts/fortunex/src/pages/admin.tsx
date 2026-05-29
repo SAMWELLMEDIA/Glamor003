@@ -907,20 +907,26 @@ export default function Admin() {
     finally { setCouponLoading(false); }
   }
 
-  async function deliverCoupon(id: string) {
-    const code = couponInputs[id]?.trim();
-    if (!code) return;
+  async function deliverCoupon(id: string, qty: number) {
+    const raw = couponInputs[id]?.trim() || "";
+    if (!raw) return;
+    const codes = raw.split(",").map(c => c.trim()).filter(Boolean);
+    if (codes.length === 0) return;
+    if (codes.length < qty) {
+      alert(`This order requires ${qty} Glam Key${qty > 1 ? "s" : ""}. You entered ${codes.length}. Please separate each key with a comma.`);
+      return;
+    }
     setCouponDelivering(id);
     try {
       const r = await fetch(`${API}/coupons/${id}/deliver`, {
         method: "POST", headers: { ...hdrs, "Content-Type": "application/json" },
-        body: JSON.stringify({ couponCode: code }),
+        body: JSON.stringify({ couponCodes: codes }),
       });
       if (!r.ok) throw new Error("Failed");
       setCouponDelivered(id);
-      setCouponOrders(prev => prev.map(o => o.id === id ? { ...o, status: "delivered", couponCode: code } : o));
+      setCouponOrders(prev => prev.map(o => o.id === id ? { ...o, status: "delivered", couponCode: codes.join(", ") } : o));
       setTimeout(() => setCouponDelivered(null), 3000);
-    } catch { alert("Failed to deliver coupon. Please try again."); }
+    } catch { alert("Failed to deliver. Please try again."); }
     finally { setCouponDelivering(null); }
   }
 
@@ -2088,14 +2094,14 @@ export default function Admin() {
                               type="text"
                               value={couponInputs[order.id] || ""}
                               onChange={e => setCouponInputs(p => ({ ...p, [order.id]: e.target.value }))}
-                              placeholder="Enter Glam Key to deliver…"
+                              placeholder={`Enter ${order.quantity} Glam Key${order.quantity > 1 ? "s" : ""} (comma-separated)…`}
                               className="flex-1 px-4 py-2.5 rounded-xl text-sm outline-none transition-colors"
                               style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.9)", fontFamily: "Courier New, monospace", letterSpacing: 1 }}
                               onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)")}
                               onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
                             />
                             <button
-                              onClick={() => deliverCoupon(order.id)}
+                              onClick={() => deliverCoupon(order.id, order.quantity)}
                               disabled={!couponInputs[order.id]?.trim() || couponDelivering === order.id}
                               className="px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all hover:scale-105 active:scale-95 disabled:opacity-40"
                               style={{ background: justDone ? "rgba(34,197,94,0.15)" : `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: justDone ? "#86efac" : "#0C0900", minWidth: 90 }}>
@@ -2106,7 +2112,7 @@ export default function Admin() {
                             </button>
                           </div>
                           <p className="text-[10px] mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>
-                            Mark delivered then send the Glam Key to <span style={{ color: GOLD }}>{order.whatsapp}</span> on WhatsApp.
+                            Mark delivered then send {order.quantity} Glam Key{order.quantity > 1 ? "s" : ""} to <span style={{ color: GOLD }}>{order.whatsapp}</span> on WhatsApp.
                           </p>
                         </div>
                       )}

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { db, couponOrdersTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
 import { logger } from "../lib/logger.js";
 import { sendAdminCouponAlert } from "../lib/email.js";
 
@@ -24,6 +25,26 @@ router.post("/order", async (req, res) => {
     return res.json({ success: true, id: order.id });
   } catch (err) {
     logger.error({ err }, "Glam Key order error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+/* Public: fetch all orders by WhatsApp number so users can see their history */
+router.get("/orders", async (req, res) => {
+  try {
+    const { whatsapp } = req.query;
+    if (!whatsapp || typeof whatsapp !== "string") {
+      return res.status(400).json({ error: "whatsapp query param is required" });
+    }
+    const normalized = whatsapp.trim();
+    const orders = await db
+      .select()
+      .from(couponOrdersTable)
+      .where(eq(couponOrdersTable.whatsapp, normalized))
+      .orderBy(couponOrdersTable.createdAt);
+    return res.json({ orders });
+  } catch (err) {
+    logger.error({ err }, "Glam Key orders fetch error");
     return res.status(500).json({ error: "Server error" });
   }
 });

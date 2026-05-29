@@ -547,18 +547,22 @@ router.get("/coupons", async (req, res) => {
 
 router.post("/coupons/:id/deliver", async (req, res) => {
   try {
-    const { couponCode } = req.body;
-    if (!couponCode?.trim()) return res.status(400).json({ error: "Coupon code is required" });
+    const { couponCodes } = req.body;
+    if (!couponCodes || !Array.isArray(couponCodes) || couponCodes.length === 0) {
+      return res.status(400).json({ error: "couponCodes array is required" });
+    }
+    const trimmed = couponCodes.map((c: string) => String(c).trim()).filter(Boolean);
+    if (trimmed.length === 0) return res.status(400).json({ error: "At least one Glam Key code is required" });
 
     const [order] = await db
       .update(couponOrdersTable)
-      .set({ status: "delivered", couponCode: couponCode.trim(), deliveredAt: new Date() })
+      .set({ status: "delivered", couponCode: trimmed.join(", "), deliveredAt: new Date() })
       .where(eq(couponOrdersTable.id, req.params.id))
       .returning();
 
     if (!order) return res.status(404).json({ error: "Order not found" });
 
-    logger.info({ id: order.id, whatsapp: order.whatsapp, couponCode }, "Glam Key marked delivered — deliver via WhatsApp");
+    logger.info({ id: order.id, whatsapp: order.whatsapp, count: trimmed.length }, "Glam Key marked delivered — deliver via WhatsApp");
     return res.json({ success: true, order });
   } catch (err) {
     logger.error({ err }, "Admin deliver coupon error");

@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { useLocation } from "wouter";
 import {
   Copy, Check, Upload, X, ArrowLeft, ChevronRight, KeyRound,
-  MessageCircle, User, Plus, Minus,
+  MessageCircle, User, Plus, Minus, Package,
 } from "lucide-react";
 
 const GOLD    = "#C9A227";
@@ -315,6 +315,12 @@ export default function CouponsPage() {
             )}
           </>
         )}
+
+        <button onClick={() => navigate("/my-keys")}
+          className="w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all hover:opacity-80"
+          style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.5)" }}>
+          <Package size={14} /> View My Glam Key History
+        </button>
 
         <p className="text-center text-xs pb-4" style={{ color: "rgba(255,255,255,0.15)" }}>
           © 2025 Glamour Platform · All rights reserved
