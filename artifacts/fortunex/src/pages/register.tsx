@@ -76,10 +76,10 @@ const REGIONS = ["West Africa", "East Africa", "North Africa", "Southern Africa"
 
 const NIGERIA = COUNTRIES[0];
 
-/* Welcome bonus = ₦10,000 for Nigeria; proportional for others */
+/* Welcome bonus = ₦12,000 for Nigeria; proportional for others */
 function welcomeBonus(c: Country): number {
   const ratio = c.amount / NIGERIA.amount;
-  const raw = Math.round(ratio * 10000);
+  const raw = Math.round(ratio * 12000);
   if (raw < 100) return Math.round(raw / 5) * 5;       /* round to nearest 5 */
   if (raw < 1000) return Math.round(raw / 10) * 10;   /* round to nearest 10 */
   if (raw < 10000) return Math.round(raw / 50) * 50;  /* round to nearest 50 */
