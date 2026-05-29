@@ -208,7 +208,7 @@ export default function MyKeysPage() {
                             <p className="text-sm font-bold text-white">{o.quantity} Glam Key{o.quantity > 1 ? "s" : ""}</p>
                           </div>
 
-                          {/* Codes display */}
+                          {/* Codes display — each key with copy */}
                           {codes.length > 0 && (
                             <div className="space-y-2">
                               {codes.map((code, idx) => (
@@ -222,6 +222,12 @@ export default function MyKeysPage() {
                                       {code}
                                     </p>
                                   </div>
+                                  <button
+                                    onClick={() => { navigator.clipboard.writeText(code); alert("Copied to clipboard!"); }}
+                                    className="px-3 py-1.5 rounded-lg text-[10px] font-black transition-all hover:scale-105 active:scale-95 flex-shrink-0"
+                                    style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>
+                                    Copy
+                                  </button>
                                 </div>
                               ))}
                             </div>

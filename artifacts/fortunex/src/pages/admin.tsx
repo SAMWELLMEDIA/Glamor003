@@ -816,7 +816,8 @@ export default function Admin() {
   const [couponOrders,     setCouponOrders]     = useState<CouponOrder[]>([]);
   const [couponLoading,    setCouponLoading]    = useState(false);
   const [couponError,      setCouponError]      = useState("");
-  const [couponInputs,     setCouponInputs]     = useState<Record<string, string>>({});
+  const [couponInputs,     setCouponInputs]     = useState<Record<string, string[]>>({});
+  const [couponInputTab,   setCouponInputTab]   = useState<Record<string, number>>({});
   const [couponDelivering, setCouponDelivering] = useState<string | null>(null);
   const [couponDelivered,  setCouponDelivered]  = useState<string | null>(null);
   const [couponReceiptModal, setCouponReceiptModal] = useState<{ id: string; url: string | null } | null>(null);
@@ -908,12 +909,10 @@ export default function Admin() {
   }
 
   async function deliverCoupon(id: string, qty: number) {
-    const raw = couponInputs[id]?.trim() || "";
-    if (!raw) return;
-    const codes = raw.split(",").map(c => c.trim()).filter(Boolean);
+    const codes = (couponInputs[id] || []).map(c => c.trim()).filter(Boolean);
     if (codes.length === 0) return;
     if (codes.length < qty) {
-      alert(`This order requires ${qty} Glam Key${qty > 1 ? "s" : ""}. You entered ${codes.length}. Please separate each key with a comma.`);
+      alert(`This order requires ${qty} Glam Key${qty > 1 ? "s" : ""}. You filled ${codes.length}. Please fill all ${qty} fields.`);
       return;
     }
     setCouponDelivering(id);
@@ -2069,46 +2068,97 @@ export default function Admin() {
                         ))}
                       </div>
 
-                      {/* Delivered code display */}
+                      {/* Delivered code display — one key per tab */}
                       {!isPending && order.couponCode && (
-                        <div className="mx-5 mb-4 rounded-xl p-3 flex items-center gap-3"
-                          style={{ background: "rgba(74,222,128,0.05)", border: "1px solid rgba(74,222,128,0.2)" }}>
-                          <Check size={13} style={{ color: "#4ade80", flexShrink: 0 }} />
-                          <div className="flex-1">
-                            <p className="text-[9px] font-black uppercase tracking-widest mb-0.5" style={{ color: "#4ade80" }}>Glam Key Delivered</p>
-                            <p className="text-sm font-black" style={{ fontFamily: "Courier New, monospace", color: GOLD, letterSpacing: 3 }}>{order.couponCode}</p>
-                          </div>
+                        <div className="mx-5 mb-4 space-y-2">
+                          {(order.couponCode ? order.couponCode.split(", ").filter(Boolean) : []).map((code, idx) => (
+                            <div key={idx} className="rounded-xl p-3 flex items-center gap-3"
+                              style={{ background: "rgba(74,222,128,0.05)", border: "1px solid rgba(74,222,128,0.2)" }}>
+                              <Check size={13} style={{ color: "#4ade80", flexShrink: 0 }} />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[9px] font-black uppercase tracking-widest mb-0.5" style={{ color: "#4ade80" }}>Key {idx + 1}</p>
+                                <p className="text-sm font-black" style={{ fontFamily: "Courier New, monospace", color: GOLD, letterSpacing: 3 }}>{code}</p>
+                              </div>
+                              <button
+                                onClick={() => { navigator.clipboard.writeText(code); alert("Copied to clipboard!"); }}
+                                className="px-3 py-1.5 rounded-lg text-[10px] font-black transition-all hover:scale-105 active:scale-95 flex-shrink-0"
+                                style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>
+                                Copy
+                              </button>
+                            </div>
+                          ))}
                           {order.deliveredAt && (
-                            <span className="text-[9px]" style={{ color: "rgba(255,255,255,0.2)" }}>
-                              {new Date(order.deliveredAt).toLocaleDateString("en-NG", { day:"numeric", month:"short" })}
-                            </span>
+                            <p className="text-[9px] px-1" style={{ color: "rgba(255,255,255,0.2)" }}>
+                              Delivered {new Date(order.deliveredAt).toLocaleDateString("en-NG", { day:"numeric", month:"short" })}
+                            </p>
                           )}
                         </div>
                       )}
 
-                      {/* Deliver form (pending only) */}
+                      {/* Deliver form (pending only) — tabbed key inputs */}
                       {isPending && (
                         <div className="px-5 pb-4">
-                          <div className="flex gap-2">
-                            <input
-                              type="text"
-                              value={couponInputs[order.id] || ""}
-                              onChange={e => setCouponInputs(p => ({ ...p, [order.id]: e.target.value }))}
-                              placeholder={`Enter ${order.quantity} Glam Key${order.quantity > 1 ? "s" : ""} (comma-separated)…`}
-                              className="flex-1 px-4 py-2.5 rounded-xl text-sm outline-none transition-colors"
-                              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.9)", fontFamily: "Courier New, monospace", letterSpacing: 1 }}
-                              onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)")}
-                              onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
-                            />
+                          <div className="space-y-3">
+                            {/* Tabs: one per key */}
+                            <div className="flex gap-1">
+                              {Array.from({ length: order.quantity }).map((_, idx) => {
+                                const vals = couponInputs[order.id] || [];
+                                const active = (couponInputTab[order.id] || 0) === idx;
+                                const filled = !!vals[idx]?.trim();
+                                return (
+                                  <button
+                                    key={idx}
+                                    onClick={() => setCouponInputTab(p => ({ ...p, [order.id]: idx }))}
+                                    className="flex-1 py-2 rounded-xl text-[10px] font-black transition-all"
+                                    style={{
+                                      background: active ? "rgba(201,162,39,0.15)" : filled ? "rgba(34,197,94,0.08)" : "rgba(255,255,255,0.03)",
+                                      border: active ? `1px solid rgba(201,162,39,0.4)` : filled ? "1px solid rgba(34,197,94,0.3)" : "1px solid rgba(255,255,255,0.06)",
+                                      color: active ? GOLD : filled ? "#4ade80" : "rgba(255,255,255,0.3)",
+                                    }}
+                                  >
+                                    {filled ? <Check size={9} className="inline mr-1" /> : null}
+                                    Key {idx + 1}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {/* Active tab input */}
+                            {(() => {
+                              const vals = couponInputs[order.id] || [];
+                              const activeIdx = couponInputTab[order.id] || 0;
+                              return (
+                                <div className="relative">
+                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-black px-1.5 py-0.5 rounded" style={{ background: "rgba(201,162,39,0.12)", color: GOLD }}>
+                                    Key {activeIdx + 1}
+                                  </span>
+                                  <input
+                                    type="text"
+                                    value={vals[activeIdx] || ""}
+                                    onChange={e => {
+                                      const newVals = [...vals];
+                                      newVals[activeIdx] = e.target.value;
+                                      setCouponInputs(p => ({ ...p, [order.id]: newVals }));
+                                    }}
+                                    placeholder="Enter Glam Key code"
+                                    className="w-full px-4 py-2.5 pl-14 rounded-xl text-sm outline-none transition-colors"
+                                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.9)", fontFamily: "Courier New, monospace", letterSpacing: 1 }}
+                                    onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)")}
+                                    onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
+                                  />
+                                </div>
+                              );
+                            })()}
+
                             <button
                               onClick={() => deliverCoupon(order.id, order.quantity)}
-                              disabled={!couponInputs[order.id]?.trim() || couponDelivering === order.id}
-                              className="px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all hover:scale-105 active:scale-95 disabled:opacity-40"
-                              style={{ background: justDone ? "rgba(34,197,94,0.15)" : `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: justDone ? "#86efac" : "#0C0900", minWidth: 90 }}>
+                              disabled={!(couponInputs[order.id] || []).some(Boolean) || couponDelivering === order.id}
+                              className="w-full py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-40"
+                              style={{ background: justDone ? "rgba(34,197,94,0.15)" : `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: justDone ? "#86efac" : "#0C0900" }}>
                               {couponDelivering === order.id
                                 ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                : justDone ? <><Check size={11} /> Sent!</>
-                                : <><Send size={11} /> Deliver</>}
+                                : justDone ? <><Check size={11} /> Delivered!</>
+                                : <><Send size={11} /> Deliver All {order.quantity} Key{order.quantity > 1 ? "s" : ""}</>}
                             </button>
                           </div>
                           <p className="text-[10px] mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>

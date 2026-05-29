@@ -5,6 +5,7 @@ import {
   Copy, Check, LogOut, Clock, MessageCircle, User,
   ExternalLink, Lock, Mail, DollarSign, Video, Languages,
   ChevronRight, PlayCircle, Wallet, Users, Zap, Ticket, KeyRound,
+  ShoppingCart, History,
 } from "lucide-react";
 
 const GOLD      = "#C9A227";
@@ -156,7 +157,7 @@ const streams = [
 export default function Dashboard() {
   const [, navigate] = useLocation();
   const [user, setUser] = useState<GlamourUser | null>(null);
-  const [tab, setTab] = useState<"overview" | "tutorials" | "earn">("overview");
+  const [tab, setTab] = useState<"overview" | "tutorials" | "earn" | "purchase">("overview");
   const [officialSiteUrl,       setOfficialSiteUrl]       = useState<string | null>(null);
   const [officialLoginEmail,    setOfficialLoginEmail]    = useState<string | null>(null);
   const [officialLoginPassword, setOfficialLoginPassword] = useState<string | null>(null);
@@ -210,9 +211,10 @@ export default function Dashboard() {
   const displayPassword = officialLoginPassword || officialPassword;
 
   const tabs = [
-    { id: "overview"  as const, label: "Overview"   },
-    { id: "tutorials" as const, label: "Tutorials"  },
-    { id: "earn"      as const, label: "How to Earn" },
+    { id: "overview"  as const, label: "Overview"        },
+    { id: "tutorials" as const, label: "Tutorials"       },
+    { id: "earn"      as const, label: "How to Earn"     },
+    { id: "purchase"  as const, label: "Purchase Glam Key" },
   ];
 
   return (
@@ -368,6 +370,30 @@ export default function Dashboard() {
                 </div>
               </div>
             )}
+
+            {/* ── Buy Glam Keys CTA (always visible on Overview) ── */}
+            <div
+              className="rounded-3xl p-5 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99]"
+              style={{ background: "linear-gradient(135deg, rgba(22,10,0,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(201,162,39,0.3)", boxShadow: "0 8px 32px rgba(201,162,39,0.06)" }}
+              onClick={() => setTab("purchase")}
+            >
+              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(201,162,39,0.12), transparent 70%)" }} />
+              <div className="relative flex items-center gap-4">
+                <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
+                  <KeyRound size={20} style={{ color: GOLD }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <p className="font-black text-sm text-white">Buy Glam Keys</p>
+                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(201,162,39,0.15)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>NEW</span>
+                  </div>
+                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>
+                    Purchase Glam Keys to share with referrals. <strong style={{ color: GOLD }}>₦14,000</strong> per key via Opay.
+                  </p>
+                </div>
+                <ChevronRight size={16} style={{ color: GOLD, flexShrink: 0 }} />
+              </div>
+            </div>
 
             {/* ── Welcome Banner ── */}
             <div
@@ -599,6 +625,73 @@ export default function Dashboard() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* ════════════════════════════════ PURCHASE GLAM KEY TAB ════════════════════════════════ */}
+        {tab === "purchase" && (
+          <div className="space-y-6">
+            {/* Hero heading */}
+            <div>
+              <h2 className="font-black text-xl text-white mb-1">Purchase Glam Key</h2>
+              <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
+                Buy Glam Keys to share with your referrals during registration. Each key costs <strong style={{ color: GOLD }}>₦14,000</strong>.
+              </p>
+            </div>
+
+            {/* Price card */}
+            <div className="rounded-3xl p-6 relative overflow-hidden"
+              style={{ background: "linear-gradient(135deg, rgba(22,10,0,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(201,162,39,0.3)", boxShadow: "0 8px 32px rgba(201,162,39,0.06)" }}>
+              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(201,162,39,0.12), transparent 70%)" }} />
+              <div className="relative flex items-center gap-5">
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
+                  <KeyRound size={26} style={{ color: GOLD }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-black text-lg text-white">Buy Glam Keys</p>
+                  <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>
+                    1 Key = <strong style={{ color: GOLD }}>₦14,000</strong> · Pay via Opay to <strong style={{ color: GOLD }}>8134513137</strong> (Samuel Dumkwu)
+                  </p>
+                </div>
+                <button
+                  onClick={() => window.location.href = `${(import.meta as any).env?.BASE_URL ?? "/"}coupons`}
+                  className="px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all hover:scale-105 active:scale-95 flex-shrink-0"
+                  style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG }}>
+                  <ShoppingCart size={13} /> Buy Now
+                </button>
+              </div>
+            </div>
+
+            {/* How it works */}
+            <div className="space-y-3">
+              {[
+                { num: "1", title: "Choose quantity", desc: "Select how many Glam Keys you want to buy. Each one costs ₦14,000." },
+                { num: "2", title: "Make payment", desc: "Transfer ₦14,000 per key to Opay 8134513137 (Samuel Dumkwu)." },
+                { num: "3", title: "Upload receipt", desc: "Submit your payment screenshot or receipt on the purchase page." },
+                { num: "4", title: "Receive your keys", desc: "Admin will verify your payment and send the Glam Keys to your WhatsApp — then you can also find them here!" },
+              ].map(({ num, title, desc }) => (
+                <div key={num} className="rounded-2xl p-4 flex items-start gap-4"
+                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(201,162,39,0.07)" }}
+                  onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.2)"}
+                  onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.07)"}>
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.2)" }}>
+                    <span className="text-xs font-black" style={{ color: GOLD }}>{num}</span>
+                  </div>
+                  <div>
+                    <p className="font-black text-sm text-white mb-0.5">{title}</p>
+                    <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>{desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* My keys link */}
+            <button
+              onClick={() => window.location.href = `${(import.meta as any).env?.BASE_URL ?? "/"}my-keys`}
+              className="w-full py-3 rounded-xl text-sm font-bold transition-all hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-2"
+              style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.6)" }}>
+              <History size={15} /> View My Glam Key History
+            </button>
           </div>
         )}
 
