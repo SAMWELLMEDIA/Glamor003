@@ -38,6 +38,15 @@ export default function MyKeysPage() {
       const d = await r.json();
       if (!r.ok) { setError(d.error || "Failed to load history"); return; }
       setHistory(d.orders || []);
+      /* Mark all delivered orders as seen so the bell clears */
+      const orders = (d.orders || []) as Order[];
+      const deliveredIds = orders.filter((o: any) => o.status === "delivered" && o.couponCode).map((o: any) => o.id);
+      if (deliveredIds.length > 0) {
+        const seenKey = "glamkey_seen_ids";
+        const existing = new Set(JSON.parse(sessionStorage.getItem(seenKey) || "[]"));
+        deliveredIds.forEach((id: string) => existing.add(id));
+        sessionStorage.setItem(seenKey, JSON.stringify([...existing]));
+      }
     } catch { setError("Network error. Please try again."); }
     finally { setLoading(false); }
   };

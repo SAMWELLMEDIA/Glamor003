@@ -5,7 +5,7 @@ import {
   Copy, Check, LogOut, Clock, MessageCircle, User,
   ExternalLink, Lock, Mail, DollarSign, Video, Languages,
   ChevronRight, PlayCircle, Wallet, Users, Zap, Ticket, KeyRound,
-  ShoppingCart, History,
+  ShoppingCart, History, Bell,
 } from "lucide-react";
 
 const GOLD      = "#C9A227";
@@ -163,6 +163,9 @@ export default function Dashboard() {
   const [officialLoginPassword, setOfficialLoginPassword] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
+  const [keyNotifCount, setKeyNotifCount] = useState(0);
+  const [keyNotifPulse, setKeyNotifPulse] = useState(false);
+
   useEffect(() => {
     const raw = sessionStorage.getItem("glamour_user");
     if (!raw) { navigate("/login"); return; }
@@ -186,6 +189,41 @@ export default function Dashboard() {
       })
       .catch(() => {});
   }, []);
+
+  /* ── Poll for delivered Glam Keys ── */
+  useEffect(() => {
+    const phone = user?.phone;
+    if (!phone) return;
+    const base = (import.meta as any).env?.BASE_URL ?? "/";
+    const seenKey = "glamkey_seen_ids";
+    const seenIds = new Set(JSON.parse(sessionStorage.getItem(seenKey) || "[]"));
+
+    async function check() {
+      try {
+        const r = await fetch(`${base}api/coupons/orders?whatsapp=${encodeURIComponent(phone!)}`);
+        if (!r.ok) return;
+        const data = await r.json();
+        const orders = (data.orders || []) as { id: string; status: string; couponCode: string | null }[];
+        const delivered = orders.filter((o: any) => o.status === "delivered" && o.couponCode);
+        const unseen = delivered.filter((o: any) => !seenIds.has(o.id));
+        if (unseen.length > 0) {
+          setKeyNotifCount(unseen.length);
+          setKeyNotifPulse(true);
+          setTimeout(() => setKeyNotifPulse(false), 2000);
+        } else {
+          setKeyNotifCount(0);
+        }
+      } catch {}
+    }
+    check();
+    const iv = setInterval(check, 15000);
+    return () => clearInterval(iv);
+  }, [user?.phone]);
+
+  const handleBellClick = () => {
+    const base = (import.meta as any).env?.BASE_URL ?? "/";
+    navigate(`${base}my-keys`);
+  };
 
   const handleLogout = () => {
     sessionStorage.removeItem("glamour_user");
@@ -237,6 +275,33 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center gap-3">
+            {/* ── Glam Key notification bell ── */}
+            <button
+              onClick={handleBellClick}
+              className="relative flex items-center justify-center w-9 h-9 rounded-xl transition-all"
+              style={{
+                background: keyNotifCount > 0 ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.03)",
+                border: `1px solid ${keyNotifCount > 0 ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.06)"}`,
+                animation: keyNotifPulse ? "bell-ring 0.5s ease-in-out 3" : "none",
+              }}
+              onMouseEnter={e => {
+                (e.currentTarget as HTMLButtonElement).style.background = "rgba(201,162,39,0.12)";
+                (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(201,162,39,0.3)";
+              }}
+              onMouseLeave={e => {
+                (e.currentTarget as HTMLButtonElement).style.background = keyNotifCount > 0 ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.03)";
+                (e.currentTarget as HTMLButtonElement).style.borderColor = keyNotifCount > 0 ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.06)";
+              }}
+            >
+              <Bell size={16} style={{ color: keyNotifCount > 0 ? GOLD : "rgba(255,255,255,0.4)" }} />
+              {keyNotifCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center text-[9px] font-black"
+                  style={{ background: "#ef4444", color: "white", border: "1px solid rgba(0,0,0,0.3)" }}>
+                  {keyNotifCount > 9 ? "9+" : keyNotifCount}
+                </span>
+              )}
+            </button>
+
             <div
               className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full"
               style={{ background: "rgba(201,162,39,0.08)", border: "1px solid rgba(201,162,39,0.2)" }}
@@ -779,6 +844,16 @@ export default function Dashboard() {
         @keyframes vip-pulse {
           0%, 100% { box-shadow: 0 0 0 0 rgba(201,162,39,0.5), 0 8px 32px rgba(201,162,39,0.3); }
           50%       { box-shadow: 0 0 0 10px rgba(201,162,39,0), 0 8px 32px rgba(201,162,39,0.3); }
+        }
+        @keyframes bell-ring {
+          0%, 100% { transform: rotate(0); }
+          10% { transform: rotate(15deg); }
+          20% { transform: rotate(-15deg); }
+          30% { transform: rotate(10deg); }
+          40% { transform: rotate(-10deg); }
+          50% { transform: rotate(5deg); }
+          60% { transform: rotate(-5deg); }
+          70% { transform: rotate(0); }
         }
       `}</style>
     </div>
