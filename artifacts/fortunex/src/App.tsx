@@ -12,6 +12,7 @@ import PaymentPending from "@/pages/payment-pending";
 import Dashboard   from "@/pages/dashboard";
 import PaymentCallback from "@/pages/payment-callback";
 import ThankYou from "@/pages/thank-you";
+import Coupons   from "@/pages/coupons";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/payment-callback" component={PaymentCallback} />
       <Route path="/thank-you"        component={ThankYou}         />
       <Route path="/dashboard"      component={Dashboard}     />
+      <Route path="/coupons"        component={Coupons}       />
       <Route path="/admin"          component={Admin}         />
       <Route                        component={NotFound}      />
     </Switch>

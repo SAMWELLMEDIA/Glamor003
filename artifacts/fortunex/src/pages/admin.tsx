@@ -4,7 +4,7 @@ import {
   Send, Trash2, ChevronDown, ChevronLeft, ChevronRight, BarChart3, Filter, AlertCircle, Eye, EyeOff,
   FileImage, ThumbsUp, ThumbsDown, Bell, Phone, Info,
   ClipboardList, Check, Wallet, TrendingUp, KeyRound, MessageCircle,
-  Rocket, ExternalLink, Save, Link,
+  Rocket, ExternalLink, Save, Link, Ticket, Package,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -775,7 +775,7 @@ export default function Admin() {
   const [error,         setError]         = useState("");
   const [receiptModal,  setReceiptModal]  = useState<User|null>(null);
   const [detailUser,    setDetailUser]    = useState<User|null>(null);
-  const [tab,           setTab]           = useState<"users"|"deposits"|"messages"|"launch">("users");
+  const [tab,           setTab]           = useState<"users"|"deposits"|"messages"|"launch"|"coupons">("users");
   const [chatUsers,     setChatUsers]     = useState<{email:string;name:string;phone:string;country:string;lastMessage:string;lastAt:string;unread:number}[]>([]);
   const [selectedChat,  setSelectedChat]  = useState<string|null>(null);
   const [chatMessages,  setChatMessages]  = useState<any[]>([]);
@@ -807,6 +807,20 @@ export default function Admin() {
   const [launchSending,         setLaunchSending]         = useState(false);
   const [launchResult,          setLaunchResult]          = useState<{ sent: number; failed: number; total: number; byProvider?: Record<string, number> } | null>(null);
   const [launchError,           setLaunchError]           = useState("");
+
+  interface CouponOrder {
+    id: string; fullName: string; email: string; phone: string;
+    receiptUrl: string | null; status: string; couponCode: string | null;
+    createdAt: string; deliveredAt: string | null;
+  }
+  const [couponOrders,     setCouponOrders]     = useState<CouponOrder[]>([]);
+  const [couponLoading,    setCouponLoading]    = useState(false);
+  const [couponError,      setCouponError]      = useState("");
+  const [couponInputs,     setCouponInputs]     = useState<Record<string, string>>({});
+  const [couponDelivering, setCouponDelivering] = useState<string | null>(null);
+  const [couponDelivered,  setCouponDelivered]  = useState<string | null>(null);
+  const [couponReceiptModal, setCouponReceiptModal] = useState<{ id: string; url: string | null } | null>(null);
+  const [couponReceiptData,  setCouponReceiptData]  = useState<Record<string, string>>({});
 
   const hdrs = { "x-admin-secret": secret || "" };
 
@@ -879,6 +893,46 @@ export default function Admin() {
   useEffect(() => { if (tab === "deposits") fetchDeposits(); }, [tab, fetchDeposits]);
   useEffect(() => { if (tab === "messages") fetchMessages(); }, [tab]);
   useEffect(() => { if (tab === "launch") fetchLaunchSettings(); }, [tab]);
+  useEffect(() => { if (tab === "coupons") fetchCouponOrders(); }, [tab]);
+
+  async function fetchCouponOrders() {
+    if (!secret) return;
+    setCouponLoading(true); setCouponError("");
+    try {
+      const r = await fetch(`${API}/coupons`, { headers: hdrs });
+      if (!r.ok) throw new Error("Failed");
+      const d = await r.json();
+      setCouponOrders(d.orders || []);
+    } catch { setCouponError("Failed to load coupon orders"); }
+    finally { setCouponLoading(false); }
+  }
+
+  async function deliverCoupon(id: string) {
+    const code = couponInputs[id]?.trim();
+    if (!code) return;
+    setCouponDelivering(id);
+    try {
+      const r = await fetch(`${API}/coupons/${id}/deliver`, {
+        method: "POST", headers: { ...hdrs, "Content-Type": "application/json" },
+        body: JSON.stringify({ couponCode: code }),
+      });
+      if (!r.ok) throw new Error("Failed");
+      setCouponDelivered(id);
+      setCouponOrders(prev => prev.map(o => o.id === id ? { ...o, status: "delivered", couponCode: code } : o));
+      setTimeout(() => setCouponDelivered(null), 3000);
+    } catch { alert("Failed to deliver coupon. Please try again."); }
+    finally { setCouponDelivering(null); }
+  }
+
+  async function openCouponReceipt(order: { id: string; receiptUrl: string | null }) {
+    if (couponReceiptData[order.id]) { setCouponReceiptModal({ id: order.id, url: couponReceiptData[order.id] }); return; }
+    if (order.receiptUrl) { setCouponReceiptData(p => ({ ...p, [order.id]: order.receiptUrl! })); setCouponReceiptModal({ id: order.id, url: order.receiptUrl }); return; }
+    try {
+      const r = await fetch(`${API}/coupons/${order.id}/receipt`, { headers: hdrs });
+      const d = await r.json();
+      if (d.receiptUrl) { setCouponReceiptData(p => ({ ...p, [order.id]: d.receiptUrl })); setCouponReceiptModal({ id: order.id, url: d.receiptUrl }); }
+    } catch {}
+  }
 
   const fetchLaunchSettings = useCallback(async () => {
     if (!secret) return;
@@ -1184,11 +1238,12 @@ export default function Admin() {
         {/* ── tab bar ── */}
         <div className="flex gap-1 mb-6 p-1 rounded-xl w-fit" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
           {([
-            { id: "users",    label: "All Users",  icon: Users,         count: stats.total,                             alert: false },
-            { id: "deposits", label: "Deposits",    icon: Wallet,        count: depositUsers.length,                     alert: pendingDeposits > 0 },
-            { id: "messages", label: "Messages",   icon: MessageCircle, count: chatUsers.filter(c=>c.unread>0).length,  alert: chatUsers.some(c=>c.unread>0) },
-            { id: "launch",   label: "Launch",     icon: Rocket,        count: null,                                    alert: false },
-          ] as { id: "users"|"deposits"|"messages"|"launch"; label: string; icon: any; count: number|null; alert: boolean }[]).map(({ id, label, icon: Icon, count, alert }) => (
+            { id: "users",    label: "All Users",  icon: Users,         count: stats.total,                              alert: false },
+            { id: "deposits", label: "Deposits",    icon: Wallet,        count: depositUsers.length,                      alert: pendingDeposits > 0 },
+            { id: "messages", label: "Messages",    icon: MessageCircle, count: chatUsers.filter(c=>c.unread>0).length,   alert: chatUsers.some(c=>c.unread>0) },
+            { id: "coupons",  label: "Coupons",     icon: Ticket,        count: couponOrders.filter(o=>o.status==="pending").length, alert: couponOrders.some(o=>o.status==="pending") },
+            { id: "launch",   label: "Launch",      icon: Rocket,        count: null,                                     alert: false },
+          ] as { id: "users"|"deposits"|"messages"|"coupons"|"launch"; label: string; icon: any; count: number|null; alert: boolean }[]).map(({ id, label, icon: Icon, count, alert }) => (
             <button key={id} onClick={() => setTab(id)}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all"
               style={{
@@ -1926,6 +1981,172 @@ export default function Admin() {
             </div>
           </div>
         )}
+
+        {/* ═══════════════ COUPONS TAB ═══════════════ */}
+        {tab === "coupons" && (
+          <div>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.25)" }}>
+                  <Ticket size={18} style={{ color: GOLD }} />
+                </div>
+                <div>
+                  <h2 className="font-black text-white text-base">Coupon Orders</h2>
+                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>{couponOrders.filter(o=>o.status==="pending").length} pending · {couponOrders.filter(o=>o.status==="delivered").length} delivered</p>
+                </div>
+              </div>
+              <button onClick={fetchCouponOrders} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:opacity-80" style={{ background: "rgba(255,255,255,0.05)", color: "rgba(255,255,255,0.5)", border: "1px solid rgba(255,255,255,0.07)" }}>
+                <RefreshCw size={11} className={couponLoading ? "animate-spin" : ""} /> Refresh
+              </button>
+            </div>
+
+            {couponLoading && (
+              <div className="flex items-center justify-center gap-3 py-24 text-white/40">
+                <RefreshCw size={18} className="animate-spin" /> Loading orders…
+              </div>
+            )}
+            {!couponLoading && couponError && (
+              <div className="flex items-center justify-center gap-3 py-24 text-red-400/80">
+                <AlertCircle size={18} /> {couponError}
+              </div>
+            )}
+            {!couponLoading && !couponError && couponOrders.length === 0 && (
+              <div className="text-center py-24" style={{ color: "rgba(255,255,255,0.2)" }}>
+                <Package size={40} className="mx-auto mb-3 opacity-30" />
+                <p className="text-sm">No coupon orders yet</p>
+                <p className="text-xs mt-1 text-white/15">Orders appear here when members purchase a coupon</p>
+              </div>
+            )}
+
+            {!couponLoading && !couponError && couponOrders.length > 0 && (
+              <div className="space-y-3">
+                {couponOrders.map(order => {
+                  const isPending = order.status === "pending";
+                  const justDone  = couponDelivered === order.id;
+                  return (
+                    <div key={order.id} className="rounded-2xl overflow-hidden"
+                      style={{ background: "#0f172a", border: `1px solid ${isPending ? "rgba(251,191,36,0.25)" : "rgba(74,222,128,0.2)"}` }}>
+
+                      {/* Order header */}
+                      <div className="flex items-center justify-between px-5 py-3 border-b"
+                        style={{ borderColor: "rgba(255,255,255,0.05)", background: isPending ? "rgba(251,191,36,0.04)" : "rgba(74,222,128,0.04)" }}>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest"
+                            style={{ background: isPending ? "rgba(251,191,36,0.12)" : "rgba(74,222,128,0.12)", color: isPending ? "#fbbf24" : "#4ade80" }}>
+                            {order.status}
+                          </span>
+                          <span className="text-[10px]" style={{ color: "rgba(255,255,255,0.3)" }}>
+                            {new Date(order.createdAt).toLocaleDateString("en-NG", { day:"numeric", month:"short", year:"numeric" })}
+                          </span>
+                        </div>
+                        {order.receiptUrl && (
+                          <button onClick={() => openCouponReceipt(order)}
+                            className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-bold transition-all hover:opacity-80"
+                            style={{ background: "rgba(255,255,255,0.05)", color: "rgba(255,255,255,0.5)", border: "1px solid rgba(255,255,255,0.07)" }}>
+                            <FileImage size={10} /> View Receipt
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Buyer info */}
+                      <div className="px-5 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {[
+                          { label: "Name",  value: order.fullName },
+                          { label: "Email", value: order.email    },
+                          { label: "Phone", value: order.phone    },
+                        ].map(({ label, value }) => (
+                          <div key={label}>
+                            <p className="text-[9px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "rgba(255,255,255,0.25)" }}>{label}</p>
+                            <p className="text-sm font-bold text-white/80">{value}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Delivered code display */}
+                      {!isPending && order.couponCode && (
+                        <div className="mx-5 mb-4 rounded-xl p-3 flex items-center gap-3"
+                          style={{ background: "rgba(74,222,128,0.05)", border: "1px solid rgba(74,222,128,0.2)" }}>
+                          <Check size={13} style={{ color: "#4ade80", flexShrink: 0 }} />
+                          <div className="flex-1">
+                            <p className="text-[9px] font-black uppercase tracking-widest mb-0.5" style={{ color: "#4ade80" }}>Code Delivered</p>
+                            <p className="text-sm font-black" style={{ fontFamily: "Courier New, monospace", color: GOLD, letterSpacing: 3 }}>{order.couponCode}</p>
+                          </div>
+                          {order.deliveredAt && (
+                            <span className="text-[9px]" style={{ color: "rgba(255,255,255,0.2)" }}>
+                              {new Date(order.deliveredAt).toLocaleDateString("en-NG", { day:"numeric", month:"short" })}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Deliver form (pending only) */}
+                      {isPending && (
+                        <div className="px-5 pb-4">
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={couponInputs[order.id] || ""}
+                              onChange={e => setCouponInputs(p => ({ ...p, [order.id]: e.target.value }))}
+                              placeholder="Enter coupon code to deliver…"
+                              className="flex-1 px-4 py-2.5 rounded-xl text-sm outline-none transition-colors"
+                              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.9)", fontFamily: "Courier New, monospace", letterSpacing: 1 }}
+                              onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)")}
+                              onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
+                            />
+                            <button
+                              onClick={() => deliverCoupon(order.id)}
+                              disabled={!couponInputs[order.id]?.trim() || couponDelivering === order.id}
+                              className="px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all hover:scale-105 active:scale-95 disabled:opacity-40"
+                              style={{ background: justDone ? "rgba(34,197,94,0.15)" : `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: justDone ? "#86efac" : "#0C0900", minWidth: 90 }}>
+                              {couponDelivering === order.id
+                                ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                : justDone ? <><Check size={11} /> Sent!</>
+                                : <><Send size={11} /> Deliver</>}
+                            </button>
+                          </div>
+                          <p className="text-[10px] mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>
+                            The code will be emailed to <span style={{ color: GOLD }}>{order.email}</span> instantly.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Receipt modal */}
+            {couponReceiptModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
+                style={{ background: "rgba(0,0,0,0.85)", backdropFilter: "blur(10px)" }}
+                onClick={() => setCouponReceiptModal(null)}>
+                <div className="relative max-w-lg w-full rounded-2xl overflow-hidden"
+                  style={{ background: "#0f172a", border: "1px solid rgba(201,162,39,0.2)" }}
+                  onClick={e => e.stopPropagation()}>
+                  <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: "rgba(255,255,255,0.07)" }}>
+                    <span className="text-xs font-black text-white">Payment Receipt</span>
+                    <button onClick={() => setCouponReceiptModal(null)}
+                      className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors"
+                      style={{ color: "rgba(255,255,255,0.5)" }}><X size={13} /></button>
+                  </div>
+                  <div className="p-4">
+                    {couponReceiptModal.url?.startsWith("data:image") || couponReceiptModal.url?.startsWith("http") ? (
+                      <img src={couponReceiptModal.url} alt="Receipt" className="w-full rounded-xl object-contain max-h-[70vh]" />
+                    ) : couponReceiptModal.url?.startsWith("data:application/pdf") ? (
+                      <div className="text-center py-8">
+                        <a href={couponReceiptModal.url} target="_blank" rel="noreferrer" className="text-sm font-bold" style={{ color: GOLD }}>Open PDF Receipt</a>
+                      </div>
+                    ) : (
+                      <p className="text-center text-sm py-8" style={{ color: "rgba(255,255,255,0.4)" }}>No receipt available</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
       </div>
     </div>
   );

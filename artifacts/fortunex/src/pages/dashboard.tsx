@@ -4,7 +4,7 @@ import {
   TrendingUp, Briefcase, BookOpen, Star, Globe, Award,
   Copy, Check, LogOut, Clock, MessageCircle, User,
   ExternalLink, Lock, Mail, DollarSign, Video, Languages,
-  ChevronRight, PlayCircle, Wallet, Users, Zap,
+  ChevronRight, PlayCircle, Wallet, Users, Zap, Ticket,
 } from "lucide-react";
 
 const GOLD      = "#C9A227";
@@ -337,7 +337,7 @@ export default function Dashboard() {
                           </div>
                         </div>
                         <button
-                          onClick={() => copyText(value, key)}
+                          onClick={() => value && copyText(value, key)}
                           className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95"
                           style={{
                             background: copied === key ? "rgba(34,197,94,0.15)" : "rgba(74,222,128,0.1)",
@@ -480,6 +480,28 @@ export default function Dashboard() {
                     <p className="text-[11px] mt-0.5" style={{ color: "rgba(255,255,255,0.35)" }}>{desc}</p>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            {/* ── Coupon Code CTA ── */}
+            <div
+              className="rounded-3xl p-6 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99]"
+              style={{ background: "linear-gradient(135deg, rgba(22,10,0,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(201,162,39,0.3)", boxShadow: "0 8px 32px rgba(201,162,39,0.06)" }}
+              onClick={() => window.location.href = `${(import.meta as any).env?.BASE_URL ?? "/"}coupons`}
+            >
+              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(201,162,39,0.12), transparent 70%)" }} />
+              <div className="relative flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
+                  <Ticket size={22} style={{ color: GOLD }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <p className="font-black text-white text-base">Buy a Referral Coupon Code</p>
+                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(201,162,39,0.15)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>NEW</span>
+                  </div>
+                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>Get a unique code to share with your referrals when they register. Pay via Opay to get started.</p>
+                </div>
+                <ChevronRight size={18} style={{ color: GOLD, flexShrink: 0 }} />
               </div>
             </div>
 

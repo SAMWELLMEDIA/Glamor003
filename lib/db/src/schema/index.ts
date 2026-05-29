@@ -20,3 +20,4 @@
 export * from "./users";
 export * from "./messages";
 export * from "./settings";
+export * from "./coupons";

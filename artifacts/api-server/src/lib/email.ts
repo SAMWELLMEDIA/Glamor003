@@ -858,6 +858,66 @@ export function launchEmailHtml(fullName: string, loginEmail: string, password: 
   `);
 }
 
+/* ══════════════════════════════════════════════════════
+   COUPON EMAILS
+══════════════════════════════════════════════════════ */
+
+export function couponDeliveryEmailHtml(fullName: string, couponCode: string): string {
+  return shell(`
+    ${header()}
+    ${titleRow("Your Referral Coupon Code is Ready! 🎫", "Share it with your referral to activate their bonus")}
+    ${bodyRow(`
+      <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
+      <p>Great news — your referral coupon code has been delivered and is ready to use. Share it with anyone you're referring to the Glamour platform.</p>
+    `)}
+
+    <!-- Big coupon code card -->
+    <tr>
+      <td style="padding:10px 25px;">
+        <div style="text-align:center;padding:28px 20px;border-radius:16px;background:${CARD_HDR};border:2px solid rgba(201,162,39,0.45);box-shadow:0 0 30px rgba(201,162,39,0.08);">
+          <p style="color:${T4};font-size:11px;margin:0 0 10px;text-transform:uppercase;letter-spacing:2.5px;">Your Coupon Code</p>
+          <p style="color:${GOLD};font-family:'Courier New',monospace;font-size:30px;font-weight:900;margin:0;letter-spacing:8px;word-break:break-all;">${couponCode}</p>
+        </div>
+      </td>
+    </tr>
+
+    ${stepsCard("How to use your coupon code:", [
+      "Share this code with a friend you want to refer to Glamour",
+      "Your friend enters the code during their registration",
+      "They get their discount or bonus, and you earn your referral reward",
+      "There is no expiry — the code is yours to use whenever you're ready",
+    ])}
+
+    ${divRow()}
+    ${waRow("Have questions about your coupon or referral?")}
+  `);
+}
+
+export async function sendCouponDeliveryEmail(to: string, fullName: string, couponCode: string): Promise<void> {
+  const subject = "🎫 Your Referral Coupon Code is Ready — Glamour";
+  const html = couponDeliveryEmailHtml(fullName, couponCode);
+  await send(to, subject, html);
+}
+
+export async function sendAdminCouponAlert(buyerName: string, buyerEmail: string): Promise<void> {
+  if (!ADMIN_EMAIL) return;
+  const html = shell(`
+    ${header()}
+    ${titleRow("New Coupon Code Order", "A member has submitted a coupon purchase request")}
+    ${bodyRow(`
+      <p>A new coupon purchase request has been received.</p>
+      <div style="padding:14px;border-radius:10px;background:${CARD_HDR};border:1px solid rgba(201,162,39,0.2);">
+        <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">Buyer</p>
+        <p style="color:${GOLD};font-size:15px;font-weight:700;margin:0 0 8px;">${buyerName}</p>
+        <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">Email</p>
+        <p style="color:${T2};font-size:14px;margin:0;">${buyerEmail}</p>
+      </div>
+      <p style="margin-top:14px;">Log into the admin dashboard to review their receipt and deliver the coupon code.</p>
+    `)}
+  `);
+  await send(ADMIN_EMAIL, "New Coupon Order — Action Required", html);
+}
+
 export async function sendBulkEmail(recipients: string[], subject: string, html: string) {
   const client = getClient();
   const hasBrevo = !!getBrevoKey();

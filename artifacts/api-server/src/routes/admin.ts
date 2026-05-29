@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, usersTable, messagesTable, settingsTable } from "@workspace/db";
+import { db, usersTable, messagesTable, settingsTable, couponOrdersTable } from "@workspace/db";
 import { eq, ilike, or, and, desc, count, gte, isNotNull, type SQL } from "drizzle-orm";
 import { mongoUpsertUser, mongoDeleteUser } from "../lib/mongo.js";
 import {
@@ -12,6 +12,7 @@ import {
   motivationEmailHtml,
   internationalEmailHtml,
   launchEmailHtml,
+  sendCouponDeliveryEmail,
 } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
 
@@ -523,6 +524,63 @@ router.post("/launch-email", async (req, res) => {
     return res.json({ sent, failed, total: batch.length, byProvider });
   } catch (err) {
     logger.error({ err }, "Launch email error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+/* ══════════════════════════════════════════════════
+   COUPON ORDERS
+══════════════════════════════════════════════════ */
+
+router.get("/coupons", async (req, res) => {
+  try {
+    const orders = await db
+      .select()
+      .from(couponOrdersTable)
+      .orderBy(desc(couponOrdersTable.createdAt));
+    return res.json({ orders });
+  } catch (err) {
+    logger.error({ err }, "Admin list coupons error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.post("/coupons/:id/deliver", async (req, res) => {
+  try {
+    const { couponCode } = req.body;
+    if (!couponCode?.trim()) return res.status(400).json({ error: "Coupon code is required" });
+
+    const [order] = await db
+      .update(couponOrdersTable)
+      .set({ status: "delivered", couponCode: couponCode.trim(), deliveredAt: new Date() })
+      .where(eq(couponOrdersTable.id, req.params.id))
+      .returning();
+
+    if (!order) return res.status(404).json({ error: "Order not found" });
+
+    try { await sendCouponDeliveryEmail(order.email, order.fullName, couponCode.trim()); } catch (e) {
+      logger.warn({ e }, "Coupon delivery email failed but order was updated");
+    }
+
+    logger.info({ id: order.id, email: order.email, couponCode }, "Coupon delivered");
+    return res.json({ success: true, order });
+  } catch (err) {
+    logger.error({ err }, "Admin deliver coupon error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.get("/coupons/:id/receipt", async (req, res) => {
+  try {
+    const [order] = await db
+      .select({ receiptUrl: couponOrdersTable.receiptUrl })
+      .from(couponOrdersTable)
+      .where(eq(couponOrdersTable.id, req.params.id))
+      .limit(1);
+    if (!order) return res.status(404).json({ error: "Not found" });
+    return res.json({ receiptUrl: order.receiptUrl });
+  } catch (err) {
+    logger.error({ err }, "Coupon receipt error");
     return res.status(500).json({ error: "Server error" });
   }
 });
