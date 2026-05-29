@@ -1,21 +1,31 @@
 import { Router } from "express";
 import { db, settingsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { logger } from "../lib/logger.js";
 
 const router = Router();
 
+const PUBLIC_KEYS = ["officialSiteUrl", "officialLoginEmail", "officialLoginPassword"] as const;
+
 router.get("/public", async (_req, res) => {
   try {
-    const [row] = await db
+    const rows = await db
       .select()
       .from(settingsTable)
-      .where(eq(settingsTable.key, "officialSiteUrl"))
-      .limit(1);
-    return res.json({ officialSiteUrl: row?.value ?? null });
+      .where(inArray(settingsTable.key, [...PUBLIC_KEYS]));
+
+    const out: Record<string, string | null> = {
+      officialSiteUrl: null,
+      officialLoginEmail: null,
+      officialLoginPassword: null,
+    };
+    for (const r of rows) {
+      if (r.value.trim()) out[r.key] = r.value.trim();
+    }
+    return res.json(out);
   } catch (err) {
     logger.error({ err }, "Public settings error");
-    return res.json({ officialSiteUrl: null });
+    return res.json({ officialSiteUrl: null, officialLoginEmail: null, officialLoginPassword: null });
   }
 });
 

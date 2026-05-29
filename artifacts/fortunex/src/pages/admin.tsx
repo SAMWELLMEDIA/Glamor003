@@ -796,12 +796,17 @@ export default function Admin() {
   const [receiptData,   setReceiptData]   = useState<Record<string,string>>({});
   const { copied: cellCopied, copy: copyCell } = useCopy();
 
-  const [launchUrlInput,  setLaunchUrlInput]  = useState("");
-  const [launchSaving,    setLaunchSaving]    = useState(false);
-  const [launchSaved,     setLaunchSaved]     = useState(false);
-  const [launchSending,   setLaunchSending]   = useState(false);
-  const [launchResult,    setLaunchResult]    = useState<{ sent: number; failed: number; total: number; byProvider?: Record<string, number> } | null>(null);
-  const [launchError,     setLaunchError]     = useState("");
+  const [launchUrlInput,        setLaunchUrlInput]        = useState("");
+  const [launchSaving,          setLaunchSaving]          = useState(false);
+  const [launchSaved,           setLaunchSaved]           = useState(false);
+  const [launchRemoving,        setLaunchRemoving]        = useState(false);
+  const [launchEmailOverride,   setLaunchEmailOverride]   = useState("");
+  const [launchPasswordOverride,setLaunchPasswordOverride]= useState("");
+  const [launchOverrideSaving,  setLaunchOverrideSaving]  = useState(false);
+  const [launchOverrideSaved,   setLaunchOverrideSaved]   = useState(false);
+  const [launchSending,         setLaunchSending]         = useState(false);
+  const [launchResult,          setLaunchResult]          = useState<{ sent: number; failed: number; total: number; byProvider?: Record<string, number> } | null>(null);
+  const [launchError,           setLaunchError]           = useState("");
 
   const hdrs = { "x-admin-secret": secret || "" };
 
@@ -882,22 +887,51 @@ export default function Admin() {
       if (!r.ok) return;
       const d = await r.json();
       setLaunchUrlInput(d.settings?.officialSiteUrl ?? "");
+      setLaunchEmailOverride(d.settings?.officialLoginEmail ?? "");
+      setLaunchPasswordOverride(d.settings?.officialLoginPassword ?? "");
     } catch {}
   }, [secret]);
+
+  const patchSetting = async (key: string, value: string) => {
+    await fetch(`${API}/settings`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...hdrs },
+      body: JSON.stringify({ key, value }),
+    });
+  };
 
   const saveLaunchUrl = async () => {
     if (!secret || !launchUrlInput.trim()) return;
     setLaunchSaving(true); setLaunchSaved(false); setLaunchError("");
     try {
-      const r = await fetch(`${API}/settings`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", ...hdrs },
-        body: JSON.stringify({ key: "officialSiteUrl", value: launchUrlInput.trim() }),
-      });
-      if (r.ok) { setLaunchSaved(true); setTimeout(() => setLaunchSaved(false), 3000); }
-      else { const d = await r.json(); setLaunchError(d.error || "Failed to save."); }
+      await patchSetting("officialSiteUrl", launchUrlInput.trim());
+      setLaunchSaved(true); setTimeout(() => setLaunchSaved(false), 3000);
     } catch { setLaunchError("Network error."); }
     finally { setLaunchSaving(false); }
+  };
+
+  const removeUrl = async () => {
+    if (!secret) return;
+    if (!window.confirm("Remove the official site URL?\n\nThis will hide the Site Access card for all members until you add a new URL.")) return;
+    setLaunchRemoving(true); setLaunchError("");
+    try {
+      await patchSetting("officialSiteUrl", "");
+      setLaunchUrlInput("");
+    } catch { setLaunchError("Network error."); }
+    finally { setLaunchRemoving(false); }
+  };
+
+  const saveOverrides = async () => {
+    if (!secret) return;
+    setLaunchOverrideSaving(true); setLaunchOverrideSaved(false); setLaunchError("");
+    try {
+      await Promise.all([
+        patchSetting("officialLoginEmail",    launchEmailOverride.trim()),
+        patchSetting("officialLoginPassword", launchPasswordOverride.trim()),
+      ]);
+      setLaunchOverrideSaved(true); setTimeout(() => setLaunchOverrideSaved(false), 3000);
+    } catch { setLaunchError("Network error."); }
+    finally { setLaunchOverrideSaving(false); }
   };
 
   const sendLaunchEmails = async () => {
@@ -1612,44 +1646,85 @@ export default function Admin() {
             <div className="rounded-2xl overflow-hidden" style={{ background: "#0f172a", border: "1px solid rgba(255,255,255,0.07)" }}>
               <div className="px-5 py-4 border-b flex items-center gap-2" style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
                 <Link size={13} style={{ color: GOLD }} />
-                <p className="text-xs font-black text-white">Step 1 — Set Official Website URL</p>
+                <p className="text-xs font-black text-white">Step 1 — Official Website URL</p>
               </div>
-              <div className="p-5 space-y-3">
+              <div className="p-5 space-y-4">
                 <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>
-                  This URL will appear in the member dashboard Site Access card and will be included in the launch email sent to all paid users.
+                  This URL appears in the member dashboard Site Access card. Removing it hides the green card for all members.
                 </p>
+
+                {/* URL row */}
                 <div className="flex gap-2">
                   <input
                     type="url"
                     value={launchUrlInput}
                     onChange={(e) => setLaunchUrlInput(e.target.value)}
                     placeholder="https://glamour.io"
-                    className="flex-1 px-4 py-2.5 rounded-xl text-sm border outline-none transition-colors"
-                    style={{
-                      background: "rgba(255,255,255,0.04)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      color: "rgba(255,255,255,0.9)",
-                    }}
+                    className="flex-1 px-4 py-2.5 rounded-xl text-sm outline-none transition-colors"
+                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.9)" }}
                     onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)")}
                     onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
                   />
-                  <button
-                    onClick={saveLaunchUrl}
-                    disabled={launchSaving || !launchUrlInput.trim()}
+                  <button onClick={saveLaunchUrl} disabled={launchSaving || !launchUrlInput.trim()}
                     className="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all hover:scale-105 active:scale-95 disabled:opacity-40"
-                    style={{ background: launchSaved ? "rgba(34,197,94,0.15)" : "rgba(201,162,39,0.12)", color: launchSaved ? "#86efac" : GOLD, border: `1px solid ${launchSaved ? "rgba(34,197,94,0.3)" : "rgba(201,162,39,0.25)"}` }}
-                  >
+                    style={{ background: launchSaved ? "rgba(34,197,94,0.15)" : "rgba(201,162,39,0.12)", color: launchSaved ? "#86efac" : GOLD, border: `1px solid ${launchSaved ? "rgba(34,197,94,0.3)" : "rgba(201,162,39,0.25)"}` }}>
                     {launchSaving ? <RefreshCw size={12} className="animate-spin" /> : launchSaved ? <Check size={12} /> : <Save size={12} />}
-                    {launchSaving ? "Saving…" : launchSaved ? "Saved!" : "Save URL"}
+                    {launchSaving ? "Saving…" : launchSaved ? "Saved!" : "Save"}
                   </button>
+                  {launchUrlInput && (
+                    <button onClick={removeUrl} disabled={launchRemoving}
+                      className="px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 disabled:opacity-40"
+                      style={{ background: "rgba(239,68,68,0.1)", color: "#f87171", border: "1px solid rgba(239,68,68,0.2)" }}>
+                      {launchRemoving ? <RefreshCw size={11} className="animate-spin" /> : <X size={11} />}
+                      Remove
+                    </button>
+                  )}
                 </div>
+
                 {launchUrlInput && (
-                  <a href={launchUrlInput} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[11px] transition-colors" style={{ color: "rgba(201,162,39,0.5)" }}
+                  <a href={launchUrlInput} target="_blank" rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: "rgba(201,162,39,0.5)" }}
                     onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = GOLD}
                     onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = "rgba(201,162,39,0.5)"}>
-                    <ExternalLink size={10} /> Preview URL
+                    <ExternalLink size={10} /> Preview link
                   </a>
                 )}
+
+                {/* Credential overrides */}
+                <div className="pt-2 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+                  <p className="text-[10px] font-bold uppercase tracking-widest mb-3" style={{ color: "rgba(255,255,255,0.25)" }}>
+                    Credential Overrides
+                  </p>
+                  <p className="text-xs mb-3" style={{ color: "rgba(255,255,255,0.4)" }}>
+                    Leave blank to show each member their own email and key-derived password. Fill these in to show a custom email or password to <em>all</em> members on the Site Access card.
+                  </p>
+                  <div className="space-y-2">
+                    {[
+                      { label: "Login Email shown on dashboard",   placeholder: "e.g. member@glamour.io  (leave blank = user's own email)", value: launchEmailOverride,    setter: setLaunchEmailOverride    },
+                      { label: "Password shown on dashboard",      placeholder: "e.g. fx-ABC123           (leave blank = member key)",        value: launchPasswordOverride, setter: setLaunchPasswordOverride },
+                    ].map(({ label, placeholder, value, setter }) => (
+                      <div key={label}>
+                        <p className="text-[10px] text-white/30 mb-1">{label}</p>
+                        <input
+                          type="text"
+                          value={value}
+                          onChange={e => setter(e.target.value)}
+                          placeholder={placeholder}
+                          className="w-full px-3 py-2 rounded-xl text-xs outline-none"
+                          style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.8)", fontFamily: "Courier New, monospace" }}
+                          onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.35)")}
+                          onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)")}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <button onClick={saveOverrides} disabled={launchOverrideSaving}
+                    className="mt-3 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all hover:scale-105 active:scale-95 disabled:opacity-40"
+                    style={{ background: launchOverrideSaved ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.06)", color: launchOverrideSaved ? "#86efac" : "rgba(255,255,255,0.6)", border: `1px solid ${launchOverrideSaved ? "rgba(34,197,94,0.25)" : "rgba(255,255,255,0.1)"}` }}>
+                    {launchOverrideSaving ? <RefreshCw size={11} className="animate-spin" /> : launchOverrideSaved ? <Check size={11} /> : <Save size={11} />}
+                    {launchOverrideSaving ? "Saving…" : launchOverrideSaved ? "Saved!" : "Save Overrides"}
+                  </button>
+                </div>
               </div>
             </div>
 

@@ -157,7 +157,9 @@ export default function Dashboard() {
   const [, navigate] = useLocation();
   const [user, setUser] = useState<GlamourUser | null>(null);
   const [tab, setTab] = useState<"overview" | "tutorials" | "earn">("overview");
-  const [officialSiteUrl, setOfficialSiteUrl] = useState<string | null>(null);
+  const [officialSiteUrl,       setOfficialSiteUrl]       = useState<string | null>(null);
+  const [officialLoginEmail,    setOfficialLoginEmail]    = useState<string | null>(null);
+  const [officialLoginPassword, setOfficialLoginPassword] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
@@ -176,7 +178,11 @@ export default function Dashboard() {
     const base = (import.meta as any).env?.BASE_URL ?? "/";
     fetch(`${base}api/settings/public`)
       .then((r) => r.json())
-      .then((d) => setOfficialSiteUrl(d.officialSiteUrl ?? null))
+      .then((d) => {
+        setOfficialSiteUrl(d.officialSiteUrl ?? null);
+        setOfficialLoginEmail(d.officialLoginEmail ?? null);
+        setOfficialLoginPassword(d.officialLoginPassword ?? null);
+      })
       .catch(() => {});
   }, []);
 
@@ -199,7 +205,9 @@ export default function Dashboard() {
     day: "numeric", month: "long", year: "numeric",
   });
 
-  const officialPassword = user.userKey ? user.userKey.replace(/^FX-/, "fx-") : null;
+  const officialPassword  = user.userKey ? user.userKey.replace(/^FX-/, "fx-") : null;
+  const displayEmail    = officialLoginEmail    || user.email;
+  const displayPassword = officialLoginPassword || officialPassword;
 
   const tabs = [
     { id: "overview"  as const, label: "Overview"   },
@@ -313,8 +321,8 @@ export default function Dashboard() {
 
                   <div className="space-y-3">
                     {[
-                      { label: "Your Login Email", value: user.email, key: "email", Icon: Mail },
-                      { label: "Your Password", value: officialPassword, key: "pass", Icon: Lock },
+                      { label: "Your Login Email", value: displayEmail,    key: "email", Icon: Mail },
+                      { label: "Your Password",    value: displayPassword, key: "pass",  Icon: Lock },
                     ].map(({ label, value, key, Icon }) => (
                       <div
                         key={key}
