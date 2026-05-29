@@ -9,7 +9,7 @@ import {
 
 const GOLD      = "#C9A227";
 const BG        = "#0C0900";
-const VIP_GROUP_URL = "https://chat.whatsapp.com/EMkDJlMyBuVAvOgnU37AGN";
+const VIP_GROUP_URL = "https://chat.whatsapp.com/KQDKzanQufA1MEaJYHjNdb?s=cl&p=i&mlu=0&amv=2";
 
 interface GlamourUser {
   fullName: string;
