@@ -1142,6 +1142,25 @@ export default function Register() {
                       )}
 
 
+                      {/* WhatsApp help button */}
+                      <a
+                        href={`https://wa.me/2348134513137?text=${encodeURIComponent(
+                          `Hi, I'm ${form.fullName} (${form.email}) from ${country.name} and I want to complete my Glamour registration payment of ${country.symbol}${country.amount.toLocaleString()} ${country.currency}.`
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="w-full py-3 text-sm font-bold flex items-center justify-center gap-2 mb-3 transition-transform hover:scale-[1.02]"
+                        style={{
+                          borderRadius: "12px",
+                          background: "#25D366",
+                          color: "#fff",
+                          boxShadow: "0 4px 14px rgba(37,211,102,0.35)",
+                        }}
+                      >
+                        <MessageCircle size={16} />
+                        Message Us on WhatsApp
+                      </a>
+
                       <button
                         onClick={() => setStep("form")}
                         className="w-full text-center text-xs text-white/25 hover:text-white/55 transition-colors"
