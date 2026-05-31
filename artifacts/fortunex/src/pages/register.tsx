@@ -22,54 +22,54 @@ interface Country {
 
 const COUNTRIES: Country[] = [
   /* West Africa */
-  { code: "NG", name: "Nigeria",       flag: "🇳🇬", currency: "NGN", symbol: "₦",    amount: 14000, region: "West Africa" },
-  { code: "GH", name: "Ghana",         flag: "🇬🇭", currency: "GHS", symbol: "GH₵",  amount: 250,   region: "West Africa" },
-  { code: "SN", name: "Senegal",       flag: "🇸🇳", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
-  { code: "CI", name: "Ivory Coast",   flag: "🇨🇮", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
-  { code: "ML", name: "Mali",          flag: "🇲🇱", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
-  { code: "BF", name: "Burkina Faso",  flag: "🇧🇫", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
-  { code: "GN", name: "Guinea",        flag: "🇬🇳", currency: "GNF", symbol: "FG",   amount: 86000, region: "West Africa" },
-  { code: "LR", name: "Liberia",       flag: "🇱🇷", currency: "LRD", symbol: "L$",   amount: 4000,  region: "West Africa" },
-  { code: "SL", name: "Sierra Leone",  flag: "🇸🇱", currency: "SLE", symbol: "Le",   amount: 350,   region: "West Africa" },
-  { code: "GM", name: "The Gambia",    flag: "🇬🇲", currency: "GMD", symbol: "D",    amount: 2200,  region: "West Africa" },
-  { code: "TG", name: "Togo",          flag: "🇹🇬", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
-  { code: "BJ", name: "Benin",         flag: "🇧🇯", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
-  { code: "NE", name: "Niger",         flag: "🇳🇪", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
+  { code: "NG", name: "Nigeria",       flag: "🇳🇬", currency: "NGN", symbol: "₦",    amount: 13000, region: "West Africa" },
+  { code: "GH", name: "Ghana",         flag: "🇬🇭", currency: "GHS", symbol: "GH₵",  amount: 232,   region: "West Africa" },
+  { code: "SN", name: "Senegal",       flag: "🇸🇳", currency: "XOF", symbol: "CFA",  amount: 13000, region: "West Africa" },
+  { code: "CI", name: "Ivory Coast",   flag: "🇨🇮", currency: "XOF", symbol: "CFA",  amount: 13000, region: "West Africa" },
+  { code: "ML", name: "Mali",          flag: "🇲🇱", currency: "XOF", symbol: "CFA",  amount: 13000, region: "West Africa" },
+  { code: "BF", name: "Burkina Faso",  flag: "🇧🇫", currency: "XOF", symbol: "CFA",  amount: 13000, region: "West Africa" },
+  { code: "GN", name: "Guinea",        flag: "🇬🇳", currency: "GNF", symbol: "FG",   amount: 80000, region: "West Africa" },
+  { code: "LR", name: "Liberia",       flag: "🇱🇷", currency: "LRD", symbol: "L$",   amount: 3700,  region: "West Africa" },
+  { code: "SL", name: "Sierra Leone",  flag: "🇸🇱", currency: "SLE", symbol: "Le",   amount: 325,   region: "West Africa" },
+  { code: "GM", name: "The Gambia",    flag: "🇬🇲", currency: "GMD", symbol: "D",    amount: 2050,  region: "West Africa" },
+  { code: "TG", name: "Togo",          flag: "🇹🇬", currency: "XOF", symbol: "CFA",  amount: 13000, region: "West Africa" },
+  { code: "BJ", name: "Benin",         flag: "🇧🇯", currency: "XOF", symbol: "CFA",  amount: 13000, region: "West Africa" },
+  { code: "NE", name: "Niger",         flag: "🇳🇪", currency: "XOF", symbol: "CFA",  amount: 13000, region: "West Africa" },
   /* East Africa */
-  { code: "KE", name: "Kenya",         flag: "🇰🇪", currency: "KES", symbol: "KSh",  amount: 2800,  region: "East Africa" },
-  { code: "TZ", name: "Tanzania",      flag: "🇹🇿", currency: "TZS", symbol: "TSh",  amount: 58000, region: "East Africa" },
-  { code: "UG", name: "Uganda",        flag: "🇺🇬", currency: "UGX", symbol: "USh",  amount: 70000, region: "East Africa" },
-  { code: "RW", name: "Rwanda",        flag: "🇷🇼", currency: "RWF", symbol: "RWF",  amount: 35000, region: "East Africa" },
-  { code: "SS", name: "South Sudan",   flag: "🇸🇸", currency: "SSP", symbol: "SSP",  amount: 85000, region: "East Africa" },
-  { code: "ET", name: "Ethiopia",      flag: "🇪🇹", currency: "ETB", symbol: "Br",   amount: 600,   region: "East Africa" },
-  { code: "SO", name: "Somalia",       flag: "🇸🇴", currency: "USD", symbol: "$",    amount: 10,    region: "East Africa" },
-  { code: "DJ", name: "Djibouti",      flag: "🇩🇯", currency: "DJF", symbol: "Fdj",  amount: 1800,  region: "East Africa" },
-  { code: "ER", name: "Eritrea",       flag: "🇪🇷", currency: "ERN", symbol: "Nfk",  amount: 150,   region: "East Africa" },
+  { code: "KE", name: "Kenya",         flag: "🇰🇪", currency: "KES", symbol: "KSh",  amount: 2600,  region: "East Africa" },
+  { code: "TZ", name: "Tanzania",      flag: "🇹🇿", currency: "TZS", symbol: "TSh",  amount: 54000, region: "East Africa" },
+  { code: "UG", name: "Uganda",        flag: "🇺🇬", currency: "UGX", symbol: "USh",  amount: 65000, region: "East Africa" },
+  { code: "RW", name: "Rwanda",        flag: "🇷🇼", currency: "RWF", symbol: "RWF",  amount: 32500, region: "East Africa" },
+  { code: "SS", name: "South Sudan",   flag: "🇸🇸", currency: "SSP", symbol: "SSP",  amount: 79000, region: "East Africa" },
+  { code: "ET", name: "Ethiopia",      flag: "🇪🇹", currency: "ETB", symbol: "Br",   amount: 560,   region: "East Africa" },
+  { code: "SO", name: "Somalia",       flag: "🇸🇴", currency: "USD", symbol: "$",    amount: 9,     region: "East Africa" },
+  { code: "DJ", name: "Djibouti",      flag: "🇩🇯", currency: "DJF", symbol: "Fdj",  amount: 1700,  region: "East Africa" },
+  { code: "ER", name: "Eritrea",       flag: "🇪🇷", currency: "ERN", symbol: "Nfk",  amount: 140,   region: "East Africa" },
   /* North Africa */
-  { code: "EG", name: "Egypt",         flag: "🇪🇬", currency: "EGP", symbol: "E£",   amount: 490,   region: "North Africa" },
-  { code: "MA", name: "Morocco",       flag: "🇲🇦", currency: "MAD", symbol: "MAD",  amount: 100,   region: "North Africa" },
-  { code: "TN", name: "Tunisia",       flag: "🇹🇳", currency: "TND", symbol: "TND",  amount: 32,    region: "North Africa" },
-  { code: "DZ", name: "Algeria",       flag: "🇩🇿", currency: "DZD", symbol: "DZD",  amount: 1350,  region: "North Africa" },
-  { code: "LY", name: "Libya",         flag: "🇱🇾", currency: "LYD", symbol: "LD",   amount: 49,    region: "North Africa" },
-  { code: "SD", name: "Sudan",         flag: "🇸🇩", currency: "USD", symbol: "$",    amount: 10,    region: "North Africa" },
+  { code: "EG", name: "Egypt",         flag: "🇪🇬", currency: "EGP", symbol: "E£",   amount: 455,   region: "North Africa" },
+  { code: "MA", name: "Morocco",       flag: "🇲🇦", currency: "MAD", symbol: "MAD",  amount: 93,    region: "North Africa" },
+  { code: "TN", name: "Tunisia",       flag: "🇹🇳", currency: "TND", symbol: "TND",  amount: 30,    region: "North Africa" },
+  { code: "DZ", name: "Algeria",       flag: "🇩🇿", currency: "DZD", symbol: "DZD",  amount: 1250,  region: "North Africa" },
+  { code: "LY", name: "Libya",         flag: "🇱🇾", currency: "LYD", symbol: "LD",   amount: 46,    region: "North Africa" },
+  { code: "SD", name: "Sudan",         flag: "🇸🇩", currency: "USD", symbol: "$",    amount: 9,     region: "North Africa" },
   /* Southern Africa */
-  { code: "ZA", name: "South Africa",  flag: "🇿🇦", currency: "ZAR", symbol: "R",    amount: 380,   region: "Southern Africa" },
-  { code: "ZM", name: "Zambia",        flag: "🇿🇲", currency: "ZMW", symbol: "ZK",   amount: 600,   region: "Southern Africa" },
-  { code: "ZW", name: "Zimbabwe",      flag: "🇿🇼", currency: "USD", symbol: "$",    amount: 30,    region: "Southern Africa" },
-  { code: "MZ", name: "Mozambique",    flag: "🇲🇿", currency: "MZN", symbol: "MT",   amount: 635,   region: "Southern Africa" },
-  { code: "BW", name: "Botswana",      flag: "🇧🇼", currency: "BWP", symbol: "P",    amount: 300,   region: "Southern Africa" },
-  { code: "NA", name: "Namibia",       flag: "🇳🇦", currency: "NAD", symbol: "N$",   amount: 400,   region: "Southern Africa" },
-  { code: "MW", name: "Malawi",        flag: "🇲🇼", currency: "MWK", symbol: "MK",   amount: 85000, region: "Southern Africa" },
-  { code: "SZ", name: "Eswatini",      flag: "🇸🇿", currency: "SZL", symbol: "L",    amount: 185,   region: "Southern Africa" },
-  { code: "LS", name: "Lesotho",       flag: "🇱🇸", currency: "LSL", symbol: "L",    amount: 185,   region: "Southern Africa" },
+  { code: "ZA", name: "South Africa",  flag: "🇿🇦", currency: "ZAR", symbol: "R",    amount: 353,   region: "Southern Africa" },
+  { code: "ZM", name: "Zambia",        flag: "🇿🇲", currency: "ZMW", symbol: "ZK",   amount: 560,   region: "Southern Africa" },
+  { code: "ZW", name: "Zimbabwe",      flag: "🇿🇼", currency: "USD", symbol: "$",    amount: 28,    region: "Southern Africa" },
+  { code: "MZ", name: "Mozambique",    flag: "🇲🇿", currency: "MZN", symbol: "MT",   amount: 590,   region: "Southern Africa" },
+  { code: "BW", name: "Botswana",      flag: "🇧🇼", currency: "BWP", symbol: "P",    amount: 279,   region: "Southern Africa" },
+  { code: "NA", name: "Namibia",       flag: "🇳🇦", currency: "NAD", symbol: "N$",   amount: 371,   region: "Southern Africa" },
+  { code: "MW", name: "Malawi",        flag: "🇲🇼", currency: "MWK", symbol: "MK",   amount: 79000, region: "Southern Africa" },
+  { code: "SZ", name: "Eswatini",      flag: "🇸🇿", currency: "SZL", symbol: "L",    amount: 172,   region: "Southern Africa" },
+  { code: "LS", name: "Lesotho",       flag: "🇱🇸", currency: "LSL", symbol: "L",    amount: 172,   region: "Southern Africa" },
   /* Central Africa */
-  { code: "CM", name: "Cameroon",      flag: "🇨🇲", currency: "XAF", symbol: "CFA",  amount: 14000, region: "Central Africa" },
-  { code: "CD", name: "DR Congo",      flag: "🇨🇩", currency: "USD", symbol: "$",    amount: 10,    region: "Central Africa" },
-  { code: "CG", name: "Congo",         flag: "🇨🇬", currency: "XAF", symbol: "CFA",  amount: 14000, region: "Central Africa" },
-  { code: "GA", name: "Gabon",         flag: "🇬🇦", currency: "XAF", symbol: "CFA",  amount: 14000, region: "Central Africa" },
-  { code: "AO", name: "Angola",        flag: "🇦🇴", currency: "AOA", symbol: "Kz",   amount: 8400,  region: "Central Africa" },
-  { code: "CF", name: "Central Afr. Rep.", flag: "🇨🇫", currency: "XAF", symbol: "CFA", amount: 14000, region: "Central Africa" },
-  { code: "TD", name: "Chad",          flag: "🇹🇩", currency: "XAF", symbol: "CFA",  amount: 14000, region: "Central Africa" },
+  { code: "CM", name: "Cameroon",      flag: "🇨🇲", currency: "XAF", symbol: "CFA",  amount: 13000, region: "Central Africa" },
+  { code: "CD", name: "DR Congo",      flag: "🇨🇩", currency: "USD", symbol: "$",    amount: 9,     region: "Central Africa" },
+  { code: "CG", name: "Congo",         flag: "🇨🇬", currency: "XAF", symbol: "CFA",  amount: 13000, region: "Central Africa" },
+  { code: "GA", name: "Gabon",         flag: "🇬🇦", currency: "XAF", symbol: "CFA",  amount: 13000, region: "Central Africa" },
+  { code: "AO", name: "Angola",        flag: "🇦🇴", currency: "AOA", symbol: "Kz",   amount: 7800,  region: "Central Africa" },
+  { code: "CF", name: "Central Afr. Rep.", flag: "🇨🇫", currency: "XAF", symbol: "CFA", amount: 13000, region: "Central Africa" },
+  { code: "TD", name: "Chad",          flag: "🇹🇩", currency: "XAF", symbol: "CFA",  amount: 13000, region: "Central Africa" },
 ];
 
 const REGIONS = ["West Africa", "East Africa", "North Africa", "Southern Africa", "Central Africa"];
@@ -660,6 +660,15 @@ export default function Register() {
                       Registration Fee
                     </p>
 
+                    {/* New Month Discount badge */}
+                    <div
+                      className="flex items-center gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg w-fit"
+                      style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}
+                    >
+                      <span className="text-xs">🎉</span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>New Month Deal — ~7% Off</span>
+                    </div>
+
                     {/* Current country */}
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-3">
@@ -670,6 +679,9 @@ export default function Register() {
                         </div>
                       </div>
                       <div className="text-right">
+                        <p className="text-[11px] text-white/30 line-through">
+                          {`${country.symbol}${Math.round(country.amount * 14 / 13).toLocaleString()}`}
+                        </p>
                         <p className="text-2xl font-black" style={{ color: GOLD }}>
                           {`${country.symbol}${country.amount.toLocaleString()}`}
                         </p>
@@ -741,9 +753,15 @@ export default function Register() {
                           <span className="text-2xl">{country.flag}</span>
                           <div>
                             <p className="font-semibold text-white text-sm">{country.name}</p>
-                            <p className="text-xs font-bold" style={{ color: GOLD }}>
-                              {`${country.symbol}${country.amount.toLocaleString()} ${country.currency}`}
-                            </p>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <p className="text-[10px] text-white/30 line-through">
+                                {`${country.symbol}${Math.round(country.amount * 14 / 13).toLocaleString()}`}
+                              </p>
+                              <p className="text-xs font-bold" style={{ color: GOLD }}>
+                                {`${country.symbol}${country.amount.toLocaleString()} ${country.currency}`}
+                              </p>
+                              <span className="text-[9px] font-bold px-1 py-0.5 rounded" style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>🎉 -7%</span>
+                            </div>
                           </div>
                         </div>
                         <button
@@ -973,6 +991,33 @@ export default function Register() {
                   {/* ── STEP 2: PAYMENT ── */}
                   {step === "payment" && (
                     <>
+                      {/* New Month Discount Banner */}
+                      <div
+                        className="rounded-2xl p-4 mb-6 flex items-center gap-3"
+                        style={{
+                          background: "linear-gradient(135deg, rgba(201,162,39,0.1), rgba(201,162,39,0.04))",
+                          border: "1px solid rgba(201,162,39,0.3)",
+                        }}
+                      >
+                        <span className="text-2xl flex-shrink-0">🎉</span>
+                        <div>
+                          <p className="text-xs font-black uppercase tracking-wider" style={{ color: GOLD }}>New Month Special Deal</p>
+                          <p className="text-xs text-white/50 mt-0.5">
+                            You're saving{" "}
+                            <span className="font-bold" style={{ color: GOLD }}>
+                              {country.symbol}{(Math.round(country.amount * 14 / 13) - country.amount).toLocaleString()}
+                            </span>
+                            {" "}this month —{" "}
+                            <span className="line-through text-white/30">
+                              {country.symbol}{Math.round(country.amount * 14 / 13).toLocaleString()}
+                            </span>
+                            {" "}→{" "}
+                            <span className="font-bold text-white">{country.symbol}{country.amount.toLocaleString()}</span>
+                          </p>
+                          <p className="text-[10px] text-white/30 mt-1">Plus ₦12,000 welcome bonus credited on activation · No monthly fees ever</p>
+                        </div>
+                      </div>
+
                       <div className="mb-8">
                         <h1 className="text-2xl font-black text-white mb-1.5">Complete your payment</h1>
                         <p className="text-sm text-white/40">You're one step away from full platform access.</p>

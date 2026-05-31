@@ -61,7 +61,7 @@ const steps = [
   {
     number: "02",
     title: "Pay the One-Time Fee",
-    desc: "Complete the ₦14,000 one-time registration fee via Flutterwave — bank transfer, card, or mobile money all accepted. No recurring charges ever.",
+    desc: "Complete the ₦13,000 one-time registration fee via Flutterwave — bank transfer, card, or mobile money all accepted. No recurring charges ever.",
   },
   {
     number: "03",
@@ -83,7 +83,7 @@ const steps = [
 const faqs = [
   {
     q: "Is Glamour platform legit in Nigeria?",
-    a: "Yes — Glamour is a legitimate, European-backed digital engagement platform operating across Africa. It partners with artists, brands, and European companies to connect African talent with real income opportunities. There is a one-time ₦14,000 registration fee for lifetime premium access. Glamour does not promise guaranteed returns — earnings depend on the tasks you complete.",
+    a: "Yes — Glamour is a legitimate, European-backed digital engagement platform operating across Africa. It partners with artists, brands, and European companies to connect African talent with real income opportunities. There is a one-time ₦13,000 registration fee for lifetime premium access (currently discounted from ₦14,000 for the new month). Glamour does not promise guaranteed returns — earnings depend on the tasks you complete.",
     tag: "Legitimacy",
   },
   {
@@ -123,12 +123,12 @@ const faqs = [
   },
   {
     q: "How do I register on Glamour?",
-    a: "Click the 'Get Started' button on this page, fill in your details (full name, email, phone, password), then complete the one-time ₦14,000 payment by transferring to the provided bank account and uploading your receipt. Your account is reviewed and activated by the Glamour team, usually within 24 hours.",
+    a: "Click the 'Get Started' button on this page, fill in your details (full name, email, phone, password), then complete the one-time ₦13,000 payment (new month special — was ₦14,000) by transferring to the provided bank account and uploading your receipt. Your account is reviewed and activated by the Glamour team, usually within 24 hours.",
     tag: "Registration",
   },
   {
-    q: "Is the ₦14,000 Glamour registration fee a monthly charge?",
-    a: "No. The ₦14,000 is a one-time lifetime registration fee. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges of any kind.",
+    q: "Is the Glamour registration fee a monthly charge?",
+    a: "No. The registration fee (currently ₦13,000 — discounted from ₦14,000 for the new month) is a one-time lifetime fee. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges of any kind.",
     tag: "Fees",
   },
   {
@@ -437,7 +437,7 @@ export default function Home() {
               transition={{ duration: 0.6, delay: 0.7 }}
               className="text-xs text-white/30 mt-7"
             >
-              One-time ₦14,000 registration · No monthly fees · Lifetime access
+              🎉 New Month Deal — ₦13,000 (was ₦14,000) · No monthly fees · Lifetime access
             </motion.p>
 
             {/* Live signups tracker */}
@@ -725,13 +725,24 @@ export default function Home() {
                   <h3 className="text-xl font-bold text-white mb-1 text-center">Premium Access</h3>
                   <p className="text-center text-white/35 text-xs mb-8">One-time payment · Lifetime access · Everything included</p>
 
+                  {/* New Month Discount badge */}
+                  <div className="flex justify-center mb-4">
+                    <span
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
+                      style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.35)", color: GOLD }}
+                    >
+                      🎉 New Month Special — ~7% Off
+                    </span>
+                  </div>
+
                   {/* Price */}
                   <div className="text-center mb-10">
+                    <p className="text-white/30 text-sm line-through mb-1">₦14,000</p>
                     <div className="flex items-start justify-center gap-1">
                       <span className="text-2xl font-bold mt-2" style={{ color: GOLD }}>₦</span>
-                      <span className="text-7xl font-black text-white leading-none">14,000</span>
+                      <span className="text-7xl font-black text-white leading-none">13,000</span>
                     </div>
-                    <p className="text-white/30 text-xs mt-2">No recurring charges. Ever.</p>
+                    <p className="text-white/30 text-xs mt-2">No recurring charges. Ever. · Save ₦1,000 this month</p>
                   </div>
 
                   {/* Divider */}
@@ -830,7 +841,7 @@ export default function Home() {
                 Register Now — Get Started Today
                 <ArrowRight size={16} />
               </Link>
-              <p className="text-white/25 text-xs mt-4">One-time ₦14,000 · No monthly fees · Instant activation</p>
+              <p className="text-white/25 text-xs mt-4">🎉 New Month Deal: ₦13,000 (was ₦14,000) · No monthly fees · Instant activation</p>
             </Reveal>
           </div>
         </div>
@@ -986,7 +997,7 @@ export default function Home() {
                   href="/register"
                   className="btn-gold inline-flex items-center gap-2 px-9 py-4 text-base"
                 >
-                  Get Started — ₦14,000
+                  Get Started — ₦13,000 🎉
                   <ArrowRight size={16} />
                 </Link>
                 <p className="text-white/25 text-xs mt-5">Secure · One-time fee · Instant access</p>
@@ -1042,7 +1053,7 @@ export default function Home() {
             <div>
               <h6 className="text-xs font-semibold uppercase tracking-widest text-white/30 mb-5">Join</h6>
               <p className="text-sm text-white/40 mb-5 leading-relaxed">
-                One-time ₦14,000 · Lifetime access · Start today.
+                🎉 New Month Deal: ₦13,000 · Lifetime access · Start today.
               </p>
               <Link href="/register" className="btn-gold inline-block px-5 py-2.5 text-sm">
                 Register Now
@@ -1078,7 +1089,7 @@ export default function Home() {
             boxShadow: "0 8px 40px rgba(201,162,39,0.45), 0 2px 8px rgba(0,0,0,0.6)",
           }}
         >
-          Register Now — ₦14,000 One-Time
+          Register Now — ₦13,000 🎉
           <ArrowRight size={15} />
         </Link>
       </motion.div>

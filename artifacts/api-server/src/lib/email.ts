@@ -511,13 +511,18 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
       </td>
     </tr>
 
-    <!-- ₦12,000 bonus highlight -->
+    <!-- Discount + ₦12,000 bonus highlight -->
     <tr>
       <td style="padding:10px 25px;">
         <div style="text-align:center;padding:20px;border-radius:14px;background:linear-gradient(135deg,rgba(201,162,39,0.12),rgba(201,162,39,0.04));border:1px solid rgba(201,162,39,0.3);">
-          <p style="margin:0 0 4px;color:${T4};font-size:12px;letter-spacing:1px;text-transform:uppercase;">Activation Bonus — Yours Immediately</p>
-          <h2 style="margin:6px 0;color:${GOLD};font-size:30px;font-weight:900;">₦12,000 Welcome Bonus</h2>
-          <p style="margin:0;color:${T3};font-size:13px;">Credited to your account the moment you activate — no conditions, no waiting.</p>
+          <p style="margin:0 0 4px;color:${T4};font-size:11px;letter-spacing:1px;text-transform:uppercase;">🎉 New Month Special Price</p>
+          <p style="margin:0 0 4px;color:${T4};font-size:13px;text-decoration:line-through;">Was ₦14,000</p>
+          <h2 style="margin:4px 0 2px;color:${GOLD};font-size:38px;font-weight:900;line-height:1;">₦13,000</h2>
+          <p style="margin:0 0 10px;color:#86efac;font-size:12px;font-weight:700;">Save ₦1,000 — This Month Only</p>
+          <div style="height:1px;background:rgba(201,162,39,0.2);margin:10px 0;"></div>
+          <p style="margin:6px 0 0;color:${T4};font-size:12px;letter-spacing:1px;text-transform:uppercase;">Plus Your Activation Bonus</p>
+          <h3 style="margin:4px 0;color:${GOLD};font-size:22px;font-weight:900;">₦12,000 Welcome Bonus</h3>
+          <p style="margin:0;color:${T3};font-size:12px;">Credited instantly on account activation — no conditions, no waiting.</p>
         </div>
       </td>
     </tr>
@@ -526,11 +531,11 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
     <tr>
       <td style="padding:10px 25px;">
         <div style="background:#431407;border:2px solid #f97316;border-radius:14px;padding:18px 22px;text-align:center;">
-          <p style="margin:0 0 6px;font-size:17px;font-weight:800;color:#ffffff;">⏰ Don't Let This Month Pass You By</p>
+          <p style="margin:0 0 6px;font-size:17px;font-weight:800;color:#ffffff;">⏰ ${month} Only — Don't Miss This</p>
           <p style="margin:0;font-size:14px;color:#fdba74;line-height:1.6;">
-            The registration fee is currently <strong style="color:#ffffff;font-size:16px;">₦14,000</strong> — it goes up to
-            <strong style="color:#fbbf24;font-size:17px;">₦21,000</strong> soon.<br/>
-            <span style="font-size:13px;color:#fed7aa;">Lock in the lower price this ${month} and start earning immediately.</span>
+            This <strong style="color:#ffffff;">₦13,000 discounted price</strong> is only available this month.<br/>
+            It goes back to <strong style="color:#fbbf24;font-size:16px;">₦14,000</strong> next month and eventually rises to <strong style="color:#fbbf24;">₦21,000</strong>.<br/>
+            <span style="font-size:13px;color:#fed7aa;">Activate now and lock in lifetime access at the lowest price.</span>
           </p>
         </div>
       </td>
@@ -545,13 +550,13 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
 
     <!-- CTA -->
     ${ctaRow(
-      "✨ Activate My Account This Month →",
+      "✨ Activate at ₦13,000 — This Month Only →",
       resumeLink,
       "Tap the button to complete your registration — your details are already saved."
     )}
 
     ${divRow()}
-    ${waRow("Join thousands already earning on Glamour this ${month}")}
+    ${waRow(`Join thousands already earning on Glamour this ${month}`)}
   `);
 }
 
