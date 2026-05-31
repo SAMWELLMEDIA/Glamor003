@@ -715,7 +715,7 @@ export default function Dashboard() {
                 <div className="flex-1 min-w-0">
                   <p className="font-black text-lg text-white">Buy Glam Keys</p>
                   <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>
-                    1 Key = <strong style={{ color: GOLD }}>₦14,000</strong> · Pay via Opay to <strong style={{ color: GOLD }}>8134513137</strong> (Samuel Dumkwu)
+                    1 Key = <strong style={{ color: GOLD }}>₦14,000</strong> · Pay via Opay to <strong style={{ color: GOLD }}>08051684534</strong> (Samuel Dumkwu)
                   </p>
                 </div>
                 <button
@@ -731,7 +731,7 @@ export default function Dashboard() {
             <div className="space-y-3">
               {[
                 { num: "1", title: "Choose quantity", desc: "Select how many Glam Keys you want to buy. Each one costs ₦14,000." },
-                { num: "2", title: "Make payment", desc: "Transfer ₦14,000 per key to Opay 8134513137 (Samuel Dumkwu)." },
+                { num: "2", title: "Make payment", desc: "Transfer ₦14,000 per key to Opay 08051684534 (Samuel Dumkwu)." },
                 { num: "3", title: "Upload receipt", desc: "Submit your payment screenshot or receipt on the purchase page." },
                 { num: "4", title: "Receive your keys", desc: "Admin will verify your payment and send the Glam Keys to your WhatsApp — then you can also find them here!" },
               ].map(({ num, title, desc }) => (

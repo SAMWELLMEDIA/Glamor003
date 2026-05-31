@@ -13,7 +13,7 @@ const PRICE   = 14000;
 
 const OPAY_DETAILS = [
   { label: "Bank",           value: "Opay"          },
-  { label: "Account Number", value: "8134513137"    },
+  { label: "Account Number", value: "08051684534"    },
   { label: "Account Name",   value: "Samuel Dumkwu" },
 ];
 
