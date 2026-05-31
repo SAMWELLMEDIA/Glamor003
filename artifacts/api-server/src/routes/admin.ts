@@ -374,6 +374,30 @@ router.get("/email/counts", async (req, res) => {
   }
 });
 
+router.post("/email/test", async (req, res) => {
+  try {
+    const { to, template, subject, fullName } = req.body;
+    if (!to) return res.status(400).json({ error: "Missing 'to' email address" });
+
+    const name = fullName || to.split("@")[0];
+    let emailHtml: string | null = null;
+
+    if (template === "new-month")    emailHtml = happyNewMonthEmailHtml(name, to);
+    else if (template === "welcome") emailHtml = welcomeEmailHtml(name, to);
+    else if (template === "reminder") emailHtml = paymentReminderEmailHtml(name, to);
+    else if (template === "motivation") emailHtml = motivationEmailHtml(name);
+    else if (!template) return res.status(400).json({ error: "Missing 'template'" });
+    else return res.status(400).json({ error: `Unknown template: ${template}` });
+
+    const emailSubject = subject || "Test Email from Glamour Platform";
+    const { sent, failed, byProvider } = await sendBatchEmails([{ to, subject: emailSubject, html: emailHtml! }]);
+    return res.json({ sent, failed, byProvider, to, template });
+  } catch (err) {
+    logger.error({ err }, "Test email error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
 router.post("/email/send", async (req, res) => {
   try {
     const { target, country, subject, html, template, offset = 0, limit = 200 } = req.body;
