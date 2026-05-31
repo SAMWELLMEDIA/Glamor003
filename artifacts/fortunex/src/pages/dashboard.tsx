@@ -520,6 +520,27 @@ export default function Dashboard() {
               ))}
             </div>
 
+            {/* ── Welcome Bonus (Locked) ── */}
+            <div
+              className="rounded-2xl p-4 flex items-center gap-4"
+              style={{ background: "rgba(201,162,39,0.05)", border: "1px solid rgba(201,162,39,0.15)" }}
+            >
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.1)" }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "rgba(255,255,255,0.3)" }}>Welcome Bonus</p>
+                <p className="text-lg font-black truncate" style={{ color: GOLD }}>₦12,000 NGN</p>
+                <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.35)" }}>Locked — available after platform launch</p>
+              </div>
+              <span className="text-[10px] font-bold px-2.5 py-1 rounded-full flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: "1px solid rgba(201,162,39,0.2)" }}>
+                LOCKED
+              </span>
+            </div>
+
             {/* ── Account Details ── */}
             <div
               className="rounded-3xl overflow-hidden"
