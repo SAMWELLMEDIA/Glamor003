@@ -354,7 +354,7 @@ export default function Dashboard() {
         {tab === "overview" && (
           <>
             {/* ── Site Access Card (shown when officialSiteUrl is set) ── */}
-            {officialSiteUrl && officialPassword ? (
+            {officialSiteUrl && officialPassword && (
               <div
                 className="rounded-3xl p-6 relative overflow-hidden"
                 style={{
@@ -418,20 +418,6 @@ export default function Dashboard() {
                       </div>
                     ))}
                   </div>
-                </div>
-              </div>
-            ) : (
-              /* ── Pre-Launch Notice Banner ── */
-              <div
-                className="rounded-2xl px-5 py-4 flex items-start gap-3"
-                style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)" }}
-              >
-                <Clock size={16} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
-                <div>
-                  <p className="text-sm font-bold" style={{ color: GOLD }}>This is the Pre-Launch Portal</p>
-                  <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>
-                    You're accessing the official pre-launch registration site — not the main Glamour platform yet. Your account is confirmed and ready. When the official platform launches, you'll receive your login link and credentials here and by email.
-                  </p>
                 </div>
               </div>
             )}
