@@ -453,6 +453,109 @@ export function motivationEmailHtml(fullName: string): string {
 }
 
 /* ══════════════════════════════════════════════════════
+   HAPPY NEW MONTH — celebration campaign flyer
+══════════════════════════════════════════════════════ */
+
+export function happyNewMonthEmailHtml(fullName: string, email: string): string {
+  const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
+
+  const month = new Date().toLocaleString("en-US", { month: "long" });
+
+  const benefits = [
+    { icon: "💼", title: "GlamWorks", desc: "Remote jobs with European companies — paid in Euros, right from your home" },
+    { icon: "📸", title: "Glam Status", desc: "Post content, grow your audience, and earn per every view automatically" },
+    { icon: "🏃", title: "Glam Fitness", desc: "Log your daily steps and workouts — your health literally pays you" },
+    { icon: "🌍", title: "Global Access + 3 More", desc: "GlamFaceTime, Glam Lingua & Global Access gigs — 6 income streams, one activation" },
+  ];
+
+  const benefitCards: string[] = benefits.map(b => `
+    <td style="width:50%;padding:6px;vertical-align:top;">
+      <div style="background:linear-gradient(145deg,${CARD_HDR},#0d1527);border:1px solid rgba(201,162,39,0.22);border-radius:14px;padding:16px 14px;text-align:center;">
+        <div style="font-size:26px;margin-bottom:8px;">${b.icon}</div>
+        <p style="margin:0 0 6px;color:${GOLD};font-size:13px;font-weight:700;">${b.title}</p>
+        <p style="margin:0;color:${T4};font-size:11.5px;line-height:1.55;">${b.desc}</p>
+      </div>
+    </td>`);
+
+  return shell(`
+    ${header()}
+
+    <!-- ✨ Hero celebration banner -->
+    <tr>
+      <td style="padding:0;">
+        <div style="background:linear-gradient(135deg,#0d1527 0%,#1a1200 50%,#0d1527 100%);padding:36px 25px 28px;text-align:center;position:relative;">
+          <p style="margin:0 0 6px;font-size:34px;letter-spacing:2px;">🎉✨🎊</p>
+          <h1 style="margin:0 0 6px;font-size:32px;font-weight:900;color:${GOLD};letter-spacing:1px;text-transform:uppercase;text-shadow:0 0 30px rgba(201,162,39,0.45);">Happy New Month!</h1>
+          <p style="margin:0;font-size:15px;color:${T2};font-weight:600;letter-spacing:0.3px;">Welcome to <span style="color:${GOLD};">${month}</span> — a brand new chapter 🚀</p>
+          <div style="margin-top:18px;display:inline-block;background:rgba(201,162,39,0.1);border:1px solid rgba(201,162,39,0.3);border-radius:30px;padding:6px 18px;">
+            <p style="margin:0;color:${GOLD};font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">New Month · New Opportunities · New Income</p>
+          </div>
+        </div>
+      </td>
+    </tr>
+
+    <!-- Greeting -->
+    ${bodyRow(`
+      <p style="margin:18px 0 8px;">Hi <strong style="color:${T1};">${fullName}</strong> 👋,</p>
+      <p style="margin:0 0 10px;">A fresh month just dropped, and with it comes a <strong style="color:${GOLD};">fresh chance to change your financial story.</strong></p>
+      <p style="margin:0;color:${T3};">While others are wishing for a better month, <strong style="color:${T1};">Glamour members are already earning.</strong> 6 income streams, zero commute — all accessible the moment your account is active.</p>
+    `)}
+
+    <!-- 4-benefit grid -->
+    <tr>
+      <td style="padding:10px 25px;">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr>${benefitCards.slice(0, 2).join("")}</tr>
+          <tr>${benefitCards.slice(2, 4).join("")}</tr>
+        </table>
+      </td>
+    </tr>
+
+    <!-- ₦12,000 bonus highlight -->
+    <tr>
+      <td style="padding:10px 25px;">
+        <div style="text-align:center;padding:20px;border-radius:14px;background:linear-gradient(135deg,rgba(201,162,39,0.12),rgba(201,162,39,0.04));border:1px solid rgba(201,162,39,0.3);">
+          <p style="margin:0 0 4px;color:${T4};font-size:12px;letter-spacing:1px;text-transform:uppercase;">Activation Bonus — Yours Immediately</p>
+          <h2 style="margin:6px 0;color:${GOLD};font-size:30px;font-weight:900;">₦12,000 Welcome Bonus</h2>
+          <p style="margin:0;color:${T3};font-size:13px;">Credited to your account the moment you activate — no conditions, no waiting.</p>
+        </div>
+      </td>
+    </tr>
+
+    <!-- FOMO / urgency banner -->
+    <tr>
+      <td style="padding:10px 25px;">
+        <div style="background:#431407;border:2px solid #f97316;border-radius:14px;padding:18px 22px;text-align:center;">
+          <p style="margin:0 0 6px;font-size:17px;font-weight:800;color:#ffffff;">⏰ Don't Let This Month Pass You By</p>
+          <p style="margin:0;font-size:14px;color:#fdba74;line-height:1.6;">
+            The registration fee is currently <strong style="color:#ffffff;font-size:16px;">₦14,000</strong> — it goes up to
+            <strong style="color:#fbbf24;font-size:17px;">₦21,000</strong> soon.<br/>
+            <span style="font-size:13px;color:#fed7aa;">Lock in the lower price this ${month} and start earning immediately.</span>
+          </p>
+        </div>
+      </td>
+    </tr>
+
+    ${bodyRow(`
+      <p style="margin:14px 0 0;text-align:center;color:${T4};font-size:13px;">
+        One-time fee. <strong style="color:${T1};">No monthly subscriptions. No renewals. Ever.</strong><br/>
+        Pay once — earn for a lifetime. 🔑
+      </p>
+    `)}
+
+    <!-- CTA -->
+    ${ctaRow(
+      "✨ Activate My Account This Month →",
+      resumeLink,
+      "Tap the button to complete your registration — your details are already saved."
+    )}
+
+    ${divRow()}
+    ${waRow("Join thousands already earning on Glamour this ${month}")}
+  `);
+}
+
+/* ══════════════════════════════════════════════════════
    INTERNATIONAL PAYMENTS RESTORED — multi-country
 ══════════════════════════════════════════════════════ */
 

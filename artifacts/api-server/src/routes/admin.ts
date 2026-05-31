@@ -12,6 +12,7 @@ import {
   motivationEmailHtml,
   internationalEmailHtml,
   launchEmailHtml,
+  happyNewMonthEmailHtml,
   sendCouponDeliveryEmail,
 } from "../lib/email.js";
 import { logger } from "../lib/logger.js";
@@ -419,6 +420,7 @@ router.post("/email/send", async (req, res) => {
         else if (template === "reminder") emailHtml = paymentReminderEmailHtml(u.fullName, u.email);
         else if (template === "motivation") emailHtml = motivationEmailHtml(u.fullName);
         else if (template === "international") emailHtml = internationalEmailHtml(u.fullName, u.email, u.country);
+        else if (template === "new-month") emailHtml = happyNewMonthEmailHtml(u.fullName, u.email);
       }
       if (!emailHtml) { skipped++; continue; }
       batch.push({ to: u.email, subject: emailSubject, html: emailHtml });

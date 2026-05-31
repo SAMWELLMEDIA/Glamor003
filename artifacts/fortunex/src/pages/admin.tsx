@@ -37,6 +37,7 @@ const TEMPLATES = [
   { id: "reminder",      label: "Payment Reminder"                },
   { id: "motivation",    label: "Motivation Email"                },
   { id: "international", label: "Intl. Payments Restored"         },
+  { id: "new-month",     label: "Happy New Month 🎉"              },
   { id: "custom",        label: "Custom Email"                    },
 ];
 
