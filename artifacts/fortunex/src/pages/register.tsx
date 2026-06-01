@@ -5,6 +5,7 @@ import {
   ArrowLeft, User, Mail, Phone, Eye, EyeOff,
   CheckCircle, Loader2, ArrowRight, Lock, Globe, Search, X,
   Upload, Image, Clock, Copy, Check, Gift, MessageCircle,
+  Tag, Sparkles, TrendingUp,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -999,22 +1000,25 @@ export default function Register() {
                           border: "1px solid rgba(201,162,39,0.3)",
                         }}
                       >
-                        <span className="text-2xl flex-shrink-0">🎉</span>
+                        <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center"
+                          style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.35)" }}>
+                          <Sparkles size={16} style={{ color: GOLD }} />
+                        </div>
                         <div>
                           <p className="text-xs font-black uppercase tracking-wider" style={{ color: GOLD }}>New Month Special Deal</p>
                           <p className="text-xs text-white/50 mt-0.5">
                             You're saving{" "}
                             <span className="font-bold" style={{ color: GOLD }}>
-                              {country.symbol}{(Math.round(country.amount * 14 / 13) - country.amount).toLocaleString()}
+                              {country.symbol}{(country.code === "NG" ? 14000 : Math.round(country.amount * 14 / 13) - country.amount).toLocaleString()}
                             </span>
                             {" "}this month —{" "}
                             <span className="line-through text-white/30">
-                              {country.symbol}{Math.round(country.amount * 14 / 13).toLocaleString()}
+                              {country.symbol}{(country.code === "NG" ? 14000 : Math.round(country.amount * 14 / 13)).toLocaleString()}
                             </span>
                             {" "}→{" "}
                             <span className="font-bold text-white">{country.symbol}{country.amount.toLocaleString()}</span>
                           </p>
-                          <p className="text-[10px] text-white/30 mt-1">Plus ₦12,000 welcome bonus credited on activation · No monthly fees ever</p>
+                          <p className="text-[10px] text-white/30 mt-1">Plus {country.symbol}{welcomeBonus(country).toLocaleString()} welcome bonus credited on activation · No monthly fees ever</p>
                         </div>
                       </div>
 
@@ -1060,41 +1064,75 @@ export default function Register() {
 
                       {/* Amount block */}
                       <div
-                        className="rounded-2xl p-8 mb-5 text-center border"
+                        className="rounded-2xl p-6 mb-5 border relative overflow-hidden"
                         style={{
-                          borderColor: "rgba(201,162,39,0.25)",
-                          background: "linear-gradient(135deg, rgba(201,162,39,0.07), rgba(255,255,255,0.02))",
+                          borderColor: "rgba(201,162,39,0.35)",
+                          background: "linear-gradient(135deg, rgba(201,162,39,0.09), rgba(255,255,255,0.02))",
                         }}
                       >
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-3">Amount Due</p>
-                        <div className="flex items-center justify-center gap-1 mb-2">
-                          <span className="text-2xl font-bold mt-1.5" style={{ color: GOLD }}>{country.symbol}</span>
-                          <span className="text-6xl font-black text-white leading-none">{country.amount.toLocaleString()}</span>
+                        {/* New Month Discount badge */}
+                        <div className="flex items-center justify-center gap-2 mb-4">
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full"
+                            style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.45)" }}>
+                            <Tag size={11} style={{ color: GOLD }} />
+                            <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: GOLD }}>
+                              New Month Discount
+                            </span>
+                          </div>
+                          <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full"
+                            style={{ background: "rgba(251,191,36,0.08)", border: "1px solid rgba(251,191,36,0.25)" }}>
+                            <Clock size={10} className="text-amber-400 animate-pulse" />
+                            <span className="text-[10px] font-bold text-amber-400">Expires in 24hrs</span>
+                          </div>
                         </div>
-                        <p className="text-xs text-white/25">{country.currency} · One-time payment · Lifetime access</p>
+
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-2 text-center">Amount Due</p>
+
+                        {/* Pricing: original struck-through → discounted big */}
+                        <div className="flex flex-col items-center mb-1">
+                          <div className="flex items-center gap-1.5 mb-1">
+                            <span className="text-lg font-semibold text-white/30 line-through">
+                              {country.symbol}{(country.code === "NG" ? 14000 : Math.round(country.amount * 14 / 13)).toLocaleString()}
+                            </span>
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded text-red-300"
+                              style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.25)" }}>
+                              SAVE {country.symbol}{(country.code === "NG" ? 1000 : Math.round(country.amount * 14 / 13) - country.amount).toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="flex items-end gap-1">
+                            <span className="text-2xl font-bold mb-1.5" style={{ color: GOLD }}>{country.symbol}</span>
+                            <span className="text-7xl font-black text-white leading-none tracking-tight">{country.amount.toLocaleString()}</span>
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-white/25 text-center mb-4">{country.currency} · One-time payment · Lifetime access</p>
 
                         {/* Welcome bonus */}
-                        <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
-                          style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
-                          <Gift size={12} style={{ color: "#86efac" }} />
-                          <span className="text-[11px] font-bold text-green-300">
-                            Welcome Bonus: {country.symbol}{welcomeBonus(country).toLocaleString()} {country.currency} after completing registration
-                          </span>
+                        <div className="flex justify-center mb-2.5">
+                          <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl w-full max-w-sm justify-center"
+                            style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
+                            <Gift size={13} style={{ color: "#86efac" }} />
+                            <span className="text-[11px] font-bold text-green-300">
+                              Welcome Bonus: {country.symbol}{welcomeBonus(country).toLocaleString()} {country.currency} after activation
+                            </span>
+                          </div>
                         </div>
 
-                        {/* Urgency badge */}
-                        <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
-                          style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
-                          <Clock size={12} className="text-red-400 animate-pulse" />
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-red-300">
-                            GLAM FEE INCREASES TO {country.symbol}{Math.round(country.amount * 1.5).toLocaleString()} {country.currency} SOON
-                          </span>
+                        {/* Fee increase urgency */}
+                        <div className="flex justify-center mb-4">
+                          <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl w-full max-w-sm justify-center"
+                            style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)" }}>
+                            <TrendingUp size={13} className="text-red-400 flex-shrink-0" />
+                            <span className="text-[11px] font-bold uppercase tracking-wide text-red-300">
+                              Glam fee increases to {country.symbol}{(country.code === "NG" ? 21000 : Math.round(country.amount * 1.5)).toLocaleString()} {country.currency} soon
+                            </span>
+                          </div>
                         </div>
 
                         <button
                           onClick={() => setStep("form")}
-                          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors hover:opacity-80"
-                          style={{ color: "rgba(255,255,255,0.3)" }}
+                          className="flex items-center gap-1.5 text-xs font-semibold transition-colors hover:opacity-80 mx-auto"
+                          style={{ color: "rgba(255,255,255,0.25)" }}
                         >
                           ← Wrong country? Go back to edit details
                         </button>
