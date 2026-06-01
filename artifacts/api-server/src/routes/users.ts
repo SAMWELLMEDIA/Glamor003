@@ -51,7 +51,7 @@ router.post("/register", async (req, res) => {
       country,
       countryCode: countryCode || "",
       currency: currency || "NGN",
-      amount: amount || 14000,
+      amount: amount || 13000,
       package: pkg || "Standard",
       ...(passwordHash ? { passwordHash } : {}),
     }).returning();

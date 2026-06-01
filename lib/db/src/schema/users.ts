@@ -12,7 +12,7 @@ export const usersTable = pgTable("affiliate_users", {
   country: text("country").notNull(),
   countryCode: text("country_code").notNull().default(""),
   currency: text("currency").notNull().default("NGN"),
-  amount: integer("amount").notNull().default(14000),
+  amount: integer("amount").notNull().default(13000),
   package: text("package").notNull().default("Standard"),
   paymentStatus: paymentStatusEnum("payment_status").notNull().default("Pending"),
   userKey: text("user_key"),
