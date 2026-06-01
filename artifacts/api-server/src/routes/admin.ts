@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, usersTable, messagesTable, settingsTable, couponOrdersTable } from "@workspace/db";
+import { db, usersTable, messagesTable, settingsTable, couponOrdersTable, loginEventsTable } from "@workspace/db";
 import { eq, ilike, or, and, desc, count, gte, isNotNull, type SQL } from "drizzle-orm";
 import { mongoUpsertUser, mongoDeleteUser } from "../lib/mongo.js";
 import {
@@ -631,6 +631,54 @@ router.post("/messages", async (req, res) => {
     return res.json({ success: true, message: msg });
   } catch (err) {
     logger.error({ err }, "Admin post message error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+/* ─── AUDIT LOGS ─── */
+router.get("/audit-logs", async (req, res) => {
+  try {
+    const email = ((req.query.email as string) || "").toLowerCase().trim();
+    if (!email) return res.status(400).json({ error: "email query param is required" });
+
+    // Look up user
+    const [user] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.email, email))
+      .limit(1);
+
+    if (!user) return res.status(404).json({ error: "No user found with that email" });
+
+    // Fetch login events newest-first
+    const events = await db
+      .select()
+      .from(loginEventsTable)
+      .where(eq(loginEventsTable.email, email))
+      .orderBy(desc(loginEventsTable.createdAt))
+      .limit(200);
+
+    return res.json({
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        phone: user.phone,
+        country: user.country,
+        countryCode: user.countryCode,
+        currency: user.currency,
+        amount: user.amount,
+        paymentStatus: user.paymentStatus,
+        verificationStatus: user.verificationStatus,
+        userKey: user.userKey,
+        receiptSubmittedAt: user.receiptSubmittedAt,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      },
+      loginEvents: events,
+    });
+  } catch (err) {
+    logger.error({ err }, "Audit logs error");
     return res.status(500).json({ error: "Server error" });
   }
 });

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, usersTable } from "@workspace/db";
+import { db, usersTable, loginEventsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { sendWelcomeEmail, sendAdminNewUserEmail, sendAdminReceiptEmail } from "../lib/email.js";
@@ -96,6 +96,19 @@ router.post("/login", async (req, res) => {
         return res.status(401).json({ error: "Incorrect password. Please try again." });
       }
     }
+
+    // Record login event
+    const ip =
+      (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
+      req.socket?.remoteAddress ||
+      null;
+    const ua = req.headers["user-agent"] || null;
+    db.insert(loginEventsTable).values({
+      userId: user.id,
+      email: user.email,
+      ipAddress: ip,
+      userAgent: ua,
+    }).catch((err) => logger.error({ err }, "Login event record error"));
 
     return res.json({
       success: true,

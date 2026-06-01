@@ -4,7 +4,7 @@ import {
   Send, Trash2, ChevronDown, ChevronLeft, ChevronRight, BarChart3, Filter, AlertCircle, Eye, EyeOff,
   FileImage, ThumbsUp, ThumbsDown, Bell, Phone, Info,
   ClipboardList, Check, Wallet, TrendingUp, KeyRound, MessageCircle,
-  Rocket, ExternalLink, Save, Link, Ticket, Package,
+  Rocket, ExternalLink, Save, Link, Ticket, Package, ShieldCheck, Monitor, Smartphone, MapPin,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -776,7 +776,11 @@ export default function Admin() {
   const [error,         setError]         = useState("");
   const [receiptModal,  setReceiptModal]  = useState<User|null>(null);
   const [detailUser,    setDetailUser]    = useState<User|null>(null);
-  const [tab,           setTab]           = useState<"users"|"deposits"|"messages"|"launch"|"coupons">("users");
+  const [tab,           setTab]           = useState<"users"|"deposits"|"messages"|"launch"|"coupons"|"audit">("users");
+  const [auditEmail,    setAuditEmail]    = useState("");
+  const [auditLoading,  setAuditLoading]  = useState(false);
+  const [auditError,    setAuditError]    = useState("");
+  const [auditResult,   setAuditResult]   = useState<{ user: any; loginEvents: any[] } | null>(null);
   const [chatUsers,     setChatUsers]     = useState<{email:string;name:string;phone:string;country:string;lastMessage:string;lastAt:string;unread:number}[]>([]);
   const [selectedChat,  setSelectedChat]  = useState<string|null>(null);
   const [chatMessages,  setChatMessages]  = useState<any[]>([]);
@@ -1249,7 +1253,8 @@ export default function Admin() {
             { id: "messages", label: "Messages",    icon: MessageCircle, count: chatUsers.filter(c=>c.unread>0).length,   alert: chatUsers.some(c=>c.unread>0) },
             { id: "coupons",  label: "Coupons",     icon: Ticket,        count: couponOrders.filter(o=>o.status==="pending").length, alert: couponOrders.some(o=>o.status==="pending") },
             { id: "launch",   label: "Launch",      icon: Rocket,        count: null,                                     alert: false },
-          ] as { id: "users"|"deposits"|"messages"|"coupons"|"launch"; label: string; icon: any; count: number|null; alert: boolean }[]).map(({ id, label, icon: Icon, count, alert }) => (
+            { id: "audit",    label: "Audit Logs",  icon: ShieldCheck,   count: null,                                     alert: false },
+          ] as { id: "users"|"deposits"|"messages"|"coupons"|"launch"|"audit"; label: string; icon: any; count: number|null; alert: boolean }[]).map(({ id, label, icon: Icon, count, alert }) => (
             <button key={id} onClick={() => setTab(id)}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all"
               style={{
@@ -2173,7 +2178,7 @@ export default function Admin() {
               </div>
             )}
 
-            {/* Receipt modal */}
+        {/* Receipt modal */}
             {couponReceiptModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
                 style={{ background: "rgba(0,0,0,0.85)", backdropFilter: "blur(10px)" }}
@@ -2199,6 +2204,183 @@ export default function Admin() {
                     )}
                   </div>
                 </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ═══════════════ AUDIT LOGS TAB ═══════════════ */}
+        {tab === "audit" && (
+          <div>
+            {/* Header */}
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.25)" }}>
+                <ShieldCheck size={18} style={{ color: GOLD }} />
+              </div>
+              <div>
+                <h2 className="font-black text-white text-base">Audit Logs</h2>
+                <p className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>Search login history and account activity by email</p>
+              </div>
+            </div>
+
+            {/* Search bar */}
+            <form onSubmit={async (e) => {
+              e.preventDefault();
+              const q = auditEmail.trim().toLowerCase();
+              if (!q) return;
+              setAuditLoading(true); setAuditError(""); setAuditResult(null);
+              try {
+                const r = await fetch(`${API}/audit-logs?email=${encodeURIComponent(q)}`, { headers: { "x-admin-secret": secret } });
+                const d = await r.json();
+                if (!r.ok) { setAuditError(d.error || "Failed to fetch audit logs"); }
+                else { setAuditResult(d); }
+              } catch { setAuditError("Network error. Please try again."); }
+              finally { setAuditLoading(false); }
+            }} className="flex gap-3 mb-6">
+              <div className="relative flex-1">
+                <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: "rgba(255,255,255,0.3)" }} />
+                <input
+                  type="email"
+                  value={auditEmail}
+                  onChange={e => setAuditEmail(e.target.value)}
+                  placeholder="Enter user email address…"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl text-sm outline-none"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)", color: "rgba(255,255,255,0.9)" }}
+                />
+              </div>
+              <button type="submit" disabled={!auditEmail.trim() || auditLoading}
+                className="px-5 py-3 rounded-xl text-sm font-bold flex items-center gap-2 disabled:opacity-40 transition-all"
+                style={{ background: GOLD, color: "#020617" }}>
+                {auditLoading ? <RefreshCw size={14} className="animate-spin" /> : <Search size={14} />}
+                {auditLoading ? "Searching…" : "Search"}
+              </button>
+            </form>
+
+            {/* Error */}
+            {auditError && (
+              <div className="flex items-center gap-2 rounded-xl px-4 py-3 mb-5 text-sm text-red-400" style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
+                <AlertCircle size={14} /> {auditError}
+              </div>
+            )}
+
+            {/* Results */}
+            {auditResult && (() => {
+              const { user: u, loginEvents } = auditResult;
+              const parseUA = (ua: string | null) => {
+                if (!ua) return { device: "Unknown", browser: "Unknown" };
+                const mob = /mobile|android|iphone|ipad/i.test(ua);
+                let browser = "Unknown";
+                if (/chrome/i.test(ua) && !/edg/i.test(ua)) browser = "Chrome";
+                else if (/firefox/i.test(ua)) browser = "Firefox";
+                else if (/safari/i.test(ua) && !/chrome/i.test(ua)) browser = "Safari";
+                else if (/edg/i.test(ua)) browser = "Edge";
+                else if (/opera|opr/i.test(ua)) browser = "Opera";
+                return { device: mob ? "Mobile" : "Desktop", browser };
+              };
+              return (
+                <div className="space-y-5">
+                  {/* Account card */}
+                  <div className="rounded-2xl p-5 border" style={{ background: "rgba(255,255,255,0.02)", borderColor: "rgba(201,162,39,0.2)" }}>
+                    <p className="text-[10px] font-black uppercase tracking-widest mb-3" style={{ color: GOLD }}>Account Profile</p>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                      {[
+                        { label: "Full Name",         value: u.fullName },
+                        { label: "Email",             value: u.email },
+                        { label: "Phone",             value: u.phone },
+                        { label: "Country",           value: u.country },
+                        { label: "Currency",          value: `${u.currency} ${u.amount?.toLocaleString()}` },
+                        { label: "Payment Status",    value: u.paymentStatus },
+                        { label: "User Key",          value: u.userKey || "—" },
+                        { label: "Account Created",   value: fmt(u.createdAt) },
+                        { label: "Last Updated",      value: fmt(u.updatedAt) },
+                        { label: "Receipt Submitted", value: u.receiptSubmittedAt ? fmt(u.receiptSubmittedAt) : "—" },
+                        { label: "Verification",      value: u.verificationStatus || "—" },
+                        { label: "User ID",           value: u.id },
+                      ].map(row => (
+                        <div key={row.label} className="rounded-xl p-3 border border-white/[0.06]" style={{ background: "rgba(255,255,255,0.02)" }}>
+                          <p className="text-[9px] uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>{row.label}</p>
+                          <p className="text-xs font-semibold truncate" style={{ color: row.label === "Payment Status" ? (u.paymentStatus === "Paid" ? "#86efac" : "#fbbf24") : "rgba(255,255,255,0.85)" }}>{row.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Login events table */}
+                  <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "rgba(255,255,255,0.07)" }}>
+                    <div className="px-5 py-3 flex items-center justify-between border-b" style={{ background: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.07)" }}>
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck size={13} style={{ color: GOLD }} />
+                        <span className="text-xs font-black text-white">Login Events</span>
+                        <span className="px-2 py-0.5 rounded-full text-[9px] font-black" style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.5)" }}>
+                          {loginEvents.length} recorded
+                        </span>
+                      </div>
+                      {loginEvents.length === 0 && (
+                        <span className="text-[10px]" style={{ color: "rgba(255,255,255,0.3)" }}>No logins recorded yet — tracking started after this feature was added</span>
+                      )}
+                    </div>
+                    {loginEvents.length === 0 ? (
+                      <div className="py-12 text-center">
+                        <ShieldCheck size={32} className="mx-auto mb-3 opacity-20" style={{ color: "rgba(255,255,255,0.4)" }} />
+                        <p className="text-sm font-semibold" style={{ color: "rgba(255,255,255,0.3)" }}>No login events recorded</p>
+                        <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.2)" }}>Login tracking is now active — events will appear here after the user's next login</p>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs min-w-[640px]">
+                          <thead>
+                            <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
+                              {["#", "Login Time", "IP Address", "Device", "Browser / User Agent"].map(h => (
+                                <th key={h} className="px-4 py-3 text-left font-black uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.3)", fontSize: 9 }}>{h}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {loginEvents.map((ev: any, idx: number) => {
+                              const { device, browser } = parseUA(ev.userAgent);
+                              return (
+                                <tr key={ev.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}
+                                  className="hover:bg-white/[0.02] transition-colors">
+                                  <td className="px-4 py-3 font-black" style={{ color: "rgba(255,255,255,0.2)" }}>{loginEvents.length - idx}</td>
+                                  <td className="px-4 py-3 font-semibold" style={{ color: "rgba(255,255,255,0.8)" }}>{fmt(ev.createdAt)}</td>
+                                  <td className="px-4 py-3">
+                                    <div className="flex items-center gap-1.5">
+                                      <MapPin size={10} style={{ color: "rgba(255,255,255,0.3)", flexShrink: 0 }} />
+                                      <span className="font-mono" style={{ color: ev.ipAddress ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.25)" }}>
+                                        {ev.ipAddress || "—"}
+                                      </span>
+                                    </div>
+                                  </td>
+                                  <td className="px-4 py-3">
+                                    <div className="flex items-center gap-1.5">
+                                      {device === "Mobile"
+                                        ? <Smartphone size={11} style={{ color: GOLD }} />
+                                        : <Monitor size={11} style={{ color: "rgba(255,255,255,0.4)" }} />}
+                                      <span style={{ color: "rgba(255,255,255,0.6)" }}>{device}</span>
+                                    </div>
+                                  </td>
+                                  <td className="px-4 py-3 max-w-xs">
+                                    <p style={{ color: "rgba(255,255,255,0.7)" }} className="font-semibold">{browser}</p>
+                                    <p className="truncate mt-0.5" style={{ color: "rgba(255,255,255,0.25)", fontSize: 9 }}>{ev.userAgent || "—"}</p>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Empty state before search */}
+            {!auditResult && !auditError && !auditLoading && (
+              <div className="text-center py-20">
+                <ShieldCheck size={48} className="mx-auto mb-4 opacity-20" style={{ color: "rgba(255,255,255,0.4)" }} />
+                <p className="text-sm font-semibold" style={{ color: "rgba(255,255,255,0.3)" }}>Enter an email address above to view audit logs</p>
+                <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.2)" }}>Shows account profile, login timestamps, IP addresses, and device info</p>
               </div>
             )}
           </div>
