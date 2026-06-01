@@ -10,6 +10,7 @@ const router = Router();
 
 const KORAPAY_SUPPORTED_CURRENCIES = new Set(["NGN", "USD"]);
 const USD_FALLBACK_AMOUNT = 10;
+const CURRENT_NGN_AMOUNT = 13000; // New Month Discount — overrides any stale DB value
 
 function generateUserKey(): string {
   const timestamp = Date.now().toString(36).toUpperCase();
@@ -35,7 +36,14 @@ router.post("/initiate", async (req: Request, res: Response) => {
 
     const chargeSupported = KORAPAY_SUPPORTED_CURRENCIES.has(user.currency);
     const chargeCurrency = chargeSupported ? user.currency : "USD";
-    const chargeAmount   = chargeSupported ? user.amount  : USD_FALLBACK_AMOUNT;
+    const chargeAmount   = chargeSupported
+      ? (user.currency === "NGN" ? CURRENT_NGN_AMOUNT : user.amount)
+      : USD_FALLBACK_AMOUNT;
+
+    // Keep DB record in sync with the current price for NGN users
+    if (user.currency === "NGN" && user.amount !== CURRENT_NGN_AMOUNT) {
+      await db.update(usersTable).set({ amount: CURRENT_NGN_AMOUNT, updatedAt: new Date() }).where(eq(usersTable.id, user.id));
+    }
 
     const payload: Record<string, unknown> = {
       reference,
