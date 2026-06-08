@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db, usersTable, messagesTable, settingsTable, couponOrdersTable, loginEventsTable } from "@workspace/db";
 import { eq, ilike, or, and, desc, count, gte, isNotNull, type SQL } from "drizzle-orm";
-import { mongoUpsertUser, mongoDeleteUser } from "../lib/mongo.js";
+import { mongoUpsertUser, mongoDeleteUser, getMongoStats, getMongoUsers, mongoSyncAll } from "../lib/mongo.js";
 import {
   sendBulkEmail,
   sendBatchEmails,
@@ -684,6 +684,50 @@ router.get("/audit-logs", async (req, res) => {
     });
   } catch (err) {
     logger.error({ err }, "Audit logs error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+/* ── MongoDB endpoints ── */
+router.get("/mongo/stats", async (_req, res) => {
+  try {
+    const mongoStats = await getMongoStats();
+    return res.json({
+      mongoConnected: !!mongoStats,
+      mongoStats: mongoStats ?? null,
+    });
+  } catch (err) {
+    logger.error({ err }, "MongoDB stats endpoint error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.get("/mongo/users", async (req, res) => {
+  try {
+    const mongoUsers = await getMongoUsers();
+    return res.json({
+      mongoConnected: mongoUsers.length > 0 || await getMongoStats() !== null,
+      users: mongoUsers,
+      count: mongoUsers.length,
+    });
+  } catch (err) {
+    logger.error({ err }, "MongoDB users endpoint error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.post("/mongo/sync", async (_req, res) => {
+  try {
+    const allUsers = await db.select().from(usersTable);
+    await mongoSyncAll(allUsers);
+    const mongoStats = await getMongoStats();
+    return res.json({
+      synced: allUsers.length,
+      mongoConnected: !!mongoStats,
+      mongoStats: mongoStats ?? null,
+    });
+  } catch (err) {
+    logger.error({ err }, "MongoDB sync endpoint error");
     return res.status(500).json({ error: "Server error" });
   }
 });

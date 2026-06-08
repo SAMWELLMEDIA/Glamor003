@@ -71,3 +71,44 @@ export async function mongoSyncAll(users: Record<string, unknown>[]): Promise<vo
     logger.error({ err }, "MongoDB bulk sync failed");
   }
 }
+
+export interface MongoStats {
+  total: number;
+  paid: number;
+  pending: number;
+  today: number;
+  mongoConnected: boolean;
+}
+
+export async function getMongoStats(): Promise<MongoStats | null> {
+  try {
+    const col = await getCollection();
+    if (!col) return null;
+
+    const total = await col.countDocuments();
+    const paid = await col.countDocuments({ paymentStatus: "Paid" });
+    const pending = await col.countDocuments({ paymentStatus: "Pending" });
+
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const today = await col.countDocuments({
+      createdAt: { $gte: todayStart },
+    });
+
+    return { total, paid, pending, today, mongoConnected: true };
+  } catch (err) {
+    logger.error({ err }, "MongoDB stats failed");
+    return null;
+  }
+}
+
+export async function getMongoUsers(): Promise<any[]> {
+  try {
+    const col = await getCollection();
+    if (!col) return [];
+    return await col.find().sort({ createdAt: -1 }).toArray();
+  } catch (err) {
+    logger.error({ err }, "MongoDB get users failed");
+    return [];
+  }
+}

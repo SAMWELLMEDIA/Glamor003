@@ -777,7 +777,7 @@ export default function Admin() {
   const [error,         setError]         = useState("");
   const [receiptModal,  setReceiptModal]  = useState<User|null>(null);
   const [detailUser,    setDetailUser]    = useState<User|null>(null);
-  const [tab,           setTab]           = useState<"users"|"deposits"|"messages"|"launch"|"coupons"|"audit">("users");
+  const [tab,           setTab]           = useState<"users"|"deposits"|"messages"|"launch"|"coupons"|"audit"|"mongo">("users");
   const [auditEmail,    setAuditEmail]    = useState("");
   const [auditLoading,  setAuditLoading]  = useState(false);
   const [auditError,    setAuditError]    = useState("");
@@ -828,6 +828,13 @@ export default function Admin() {
   const [couponDelivered,  setCouponDelivered]  = useState<string | null>(null);
   const [couponReceiptModal, setCouponReceiptModal] = useState<{ id: string; url: string | null } | null>(null);
   const [couponReceiptData,  setCouponReceiptData]  = useState<Record<string, string>>({});
+
+  /* ── MongoDB ── */
+  const [mongoStats,       setMongoStats]       = useState<{ total: number; paid: number; pending: number; today: number; mongoConnected: boolean } | null>(null);
+  const [mongoUsers,       setMongoUsers]       = useState<any[]>([]);
+  const [mongoLoading,     setMongoLoading]     = useState(false);
+  const [mongoError,       setMongoError]       = useState("");
+  const [mongoSyncing,     setMongoSyncing]     = useState(false);
 
   const hdrs = { "x-admin-secret": secret || "" };
 
@@ -902,6 +909,7 @@ export default function Admin() {
   useEffect(() => { if (tab === "messages") fetchMessages(); }, [tab]);
   useEffect(() => { if (tab === "launch") fetchLaunchSettings(); }, [tab]);
   useEffect(() => { if (tab === "coupons") fetchCouponOrders(); }, [tab]);
+  useEffect(() => { if (tab === "mongo") { fetchMongoStats(); fetchMongoUsers(); } }, [tab]);
 
   async function fetchCouponOrders() {
     if (!secret) return;
@@ -913,6 +921,49 @@ export default function Admin() {
       setCouponOrders(d.orders || []);
     } catch { setCouponError("Failed to load coupon orders"); }
     finally { setCouponLoading(false); }
+  }
+
+  async function fetchMongoStats() {
+    if (!secret) return;
+    setMongoLoading(true);
+    try {
+      const r = await fetch(`${API}/mongo/stats`, { headers: hdrs });
+      if (!r.ok) throw new Error("Failed");
+      const d = await r.json();
+      setMongoStats(d.mongoStats || null);
+      setMongoError("");
+    } catch { setMongoError("Failed to load MongoDB stats"); }
+    finally { setMongoLoading(false); }
+  }
+
+  async function fetchMongoUsers() {
+    if (!secret) return;
+    setMongoLoading(true);
+    try {
+      const r = await fetch(`${API}/mongo/users`, { headers: hdrs });
+      if (!r.ok) throw new Error("Failed");
+      const d = await r.json();
+      setMongoUsers(d.users || []);
+      setMongoError("");
+    } catch { setMongoError("Failed to load MongoDB users"); }
+    finally { setMongoLoading(false); }
+  }
+
+  async function syncToMongo() {
+    if (!secret) return;
+    setMongoSyncing(true);
+    try {
+      const r = await fetch(`${API}/mongo/sync`, {
+        method: "POST",
+        headers: hdrs,
+      });
+      if (!r.ok) throw new Error("Failed");
+      const d = await r.json();
+      setMongoStats(d.mongoStats || null);
+      alert(`Synced ${d.synced} users to MongoDB successfully!`);
+      fetchMongoUsers();
+    } catch { alert("Failed to sync to MongoDB"); }
+    finally { setMongoSyncing(false); }
   }
 
   async function deliverCoupon(id: string, qty: number) {
@@ -1256,7 +1307,8 @@ export default function Admin() {
             { id: "coupons",  label: "Coupons",     icon: Ticket,        count: couponOrders.filter(o=>o.status==="pending").length, alert: couponOrders.some(o=>o.status==="pending") },
             { id: "launch",   label: "Launch",      icon: Rocket,        count: null,                                     alert: false },
             { id: "audit",    label: "Audit Logs",  icon: ShieldCheck,   count: null,                                     alert: false },
-          ] as { id: "users"|"deposits"|"messages"|"coupons"|"launch"|"audit"; label: string; icon: any; count: number|null; alert: boolean }[]).map(({ id, label, icon: Icon, count, alert }) => (
+            { id: "mongo",    label: "MongoDB",     icon: Globe,         count: mongoStats?.total ?? null,               alert: false },
+          ] as { id: "users"|"deposits"|"messages"|"coupons"|"launch"|"audit"|"mongo"; label: string; icon: any; count: number|null; alert: boolean }[]).map(({ id, label, icon: Icon, count, alert }) => (
             <button key={id} onClick={() => setTab(id)}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all"
               style={{
@@ -2412,6 +2464,117 @@ export default function Admin() {
                 <ShieldCheck size={48} className="mx-auto mb-4 opacity-20" style={{ color: "rgba(255,255,255,0.4)" }} />
                 <p className="text-sm font-semibold" style={{ color: "rgba(255,255,255,0.3)" }}>Enter an email address above to view audit logs</p>
                 <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.2)" }}>Shows account profile, login timestamps, IP addresses, and device info</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ══════════════════ MONGODB TAB ══════════════════ */}
+        {tab === "mongo" && (
+          <div>
+            {/* MongoDB stats bar */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+              {[
+                { label: "MongoDB Total",   value: mongoStats?.total   ?? 0, icon: Globe,       color: "#6366f1" },
+                { label: "Mongo Paid",      value: mongoStats?.paid    ?? 0, icon: CheckCircle, color: "#22c55e" },
+                { label: "Mongo Pending",   value: mongoStats?.pending ?? 0, icon: Clock,       color: GOLD      },
+                { label: "Mongo Today",     value: mongoStats?.today   ?? 0, icon: TrendingUp,  color: "#34d399" },
+              ].map(({ label, value, icon: Icon, color }) => (
+                <div key={label} className="rounded-2xl p-4 border border-white/[0.06]" style={{ background: "rgba(255,255,255,0.025)" }}>
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/30">{label}</p>
+                    <div className="p-1.5 rounded-lg" style={{ background: `${color}18` }}><Icon size={14} style={{ color }} /></div>
+                  </div>
+                  <p className="text-3xl font-black" style={{ color }}>{value}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Sync button */}
+            <div className="flex items-center gap-3 mb-6">
+              <button
+                onClick={syncToMongo}
+                disabled={mongoSyncing}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold text-white hover:opacity-90 transition-opacity disabled:opacity-40"
+                style={{ background: GOLD, color: "#020617" }}>
+                <RefreshCw size={14} className={mongoSyncing ? "animate-spin" : ""} />
+                {mongoSyncing ? "Syncing..." : "Sync All Users to MongoDB"}
+              </button>
+              <button
+                onClick={() => { fetchMongoStats(); fetchMongoUsers(); }}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold border border-white/10 hover:border-white/20 text-white/60 hover:text-white transition-all"
+                style={{ background: "rgba(255,255,255,0.04)" }}>
+                <RefreshCw size={14} /> Refresh
+              </button>
+              {mongoStats && !mongoStats.mongoConnected && (
+                <span className="text-xs text-red-400 flex items-center gap-1">
+                  <AlertCircle size={12} /> MongoDB disconnected
+                </span>
+              )}
+              {mongoStats && mongoStats.mongoConnected && (
+                <span className="text-xs text-green-400 flex items-center gap-1">
+                  <CheckCircle size={12} /> MongoDB connected
+                </span>
+              )}
+            </div>
+
+            {mongoLoading && (
+              <div className="flex items-center justify-center gap-3 py-24 text-white/40">
+                <RefreshCw size={18} className="animate-spin" /> Loading MongoDB data…
+              </div>
+            )}
+            {!mongoLoading && mongoError && (
+              <div className="flex items-center justify-center gap-3 py-24 text-red-400/80">
+                <AlertCircle size={18} /> {mongoError}
+              </div>
+            )}
+            {!mongoLoading && !mongoError && mongoUsers.length === 0 && (
+              <div className="text-center py-20">
+                <Globe size={48} className="mx-auto mb-4 opacity-20" />
+                <p className="text-sm font-semibold text-white/30">No users found in MongoDB</p>
+                <p className="text-xs mt-1 text-white/20">Click "Sync All Users to MongoDB" to push your PostgreSQL users to MongoDB</p>
+              </div>
+            )}
+            {!mongoLoading && !mongoError && mongoUsers.length > 0 && (
+              <div className="overflow-x-auto rounded-2xl border border-white/[0.06]" style={{ background: "rgba(255,255,255,0.02)" }}>
+                <table className="w-full text-xs min-w-[800px]">
+                  <thead>
+                    <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
+                      {["#", "Name", "Email", "Phone", "Country", "Package", "Status", "Amount", "Date"].map(h => (
+                        <th key={h} className="px-4 py-3 text-left font-black uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.3)", fontSize: 9 }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {mongoUsers.map((u, idx) => (
+                      <tr key={u._id || u.id || idx} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }} className="hover:bg-white/[0.02] transition-colors">
+                        <td className="px-4 py-3 font-black" style={{ color: "rgba(255,255,255,0.2)" }}>{idx + 1}</td>
+                        <td className="px-4 py-3 font-semibold" style={{ color: "rgba(255,255,255,0.8)" }}>{u.fullName || u.full_name || "—"}</td>
+                        <td className="px-4 py-3" style={{ color: "rgba(255,255,255,0.5)" }}>{u.email || "—"}</td>
+                        <td className="px-4 py-3 font-mono" style={{ color: "rgba(255,255,255,0.4)" }}>{u.phone || "—"}</td>
+                        <td className="px-4 py-3" style={{ color: "rgba(255,255,255,0.5)" }}>{u.country || "—"}</td>
+                        <td className="px-4 py-3">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black"
+                            style={{ background: (u.package === "Glam Prime" || u.package === "prime") ? "rgba(201,162,39,0.15)" : "rgba(255,255,255,0.08)", color: (u.package === "Glam Prime" || u.package === "prime") ? GOLD : "rgba(255,255,255,0.5)" }}>
+                            {u.package || "Standard"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black"
+                            style={{ background: u.paymentStatus === "Paid" || u.payment_status === "Paid" ? "rgba(34,197,94,0.15)" : "rgba(255,255,255,0.08)", color: u.paymentStatus === "Paid" || u.payment_status === "Paid" ? "#22c55e" : "rgba(255,255,255,0.5)" }}>
+                            {(u.paymentStatus || u.payment_status || "Pending")}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-black" style={{ color: GOLD }}>
+                          {u.currency || "NGN"} {u.amount?.toLocaleString?.() || "—"}
+                        </td>
+                        <td className="px-4 py-3" style={{ color: "rgba(255,255,255,0.3)" }}>
+                          {u.createdAt ? fmt(typeof u.createdAt === "string" ? u.createdAt : u.createdAt.toISOString()) : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>
