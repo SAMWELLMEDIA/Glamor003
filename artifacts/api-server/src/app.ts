@@ -82,6 +82,10 @@ app.get("/robots.txt", (_req, res) => {
   res.end(ROBOTS_TXT);
 });
 
+app.get("/api", (_req, res) => {
+  res.json({ status: "ok", service: "Glamour API" });
+});
+
 app.use("/api", router);
 
 export default app;
