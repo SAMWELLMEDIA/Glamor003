@@ -4,7 +4,7 @@ import {
   Send, Trash2, ChevronDown, ChevronLeft, ChevronRight, BarChart3, Filter, AlertCircle, Eye, EyeOff,
   FileImage, ThumbsUp, ThumbsDown, Bell, Phone, Info,
   ClipboardList, Check, Wallet, TrendingUp, KeyRound, MessageCircle,
-  Rocket, ExternalLink, Save, Link, Ticket, Package, ShieldCheck, Monitor, Smartphone, MapPin,
+  Rocket, ExternalLink, Save, Link, Ticket, Package, ShieldCheck, Monitor, Smartphone, MapPin, Crown,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -1476,6 +1476,11 @@ export default function Admin() {
                                 <div>
                                   <p className="font-semibold text-white text-xs leading-none mb-0.5">{user.fullName}</p>
                                   <p className="text-white/30 text-[10px]">{user.country}</p>
+                                  {user.package === "Glam Prime" && (
+                                    <span className="inline-flex items-center gap-0.5 text-[8px] font-bold px-1 py-0.5 rounded mt-0.5" style={{ background: "rgba(201,162,39,0.15)", color: "#C9A227", border: "1px solid rgba(201,162,39,0.3)" }}>
+                                      <Crown size={7} /> PRIME
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                             </td>

@@ -19,6 +19,7 @@ interface GlamourUser {
   country: string;
   currency: string;
   amount: number;
+  package: string;
   paymentStatus: "Pending" | "Paid";
   verificationStatus: string | null;
   userKey: string | null;
@@ -519,7 +520,7 @@ export default function Dashboard() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "rgba(255,255,255,0.3)" }}>Welcome Bonus</p>
-                <p className="text-lg font-black truncate" style={{ color: GOLD }}>₦12,000 NGN</p>
+                <p className="text-lg font-black truncate" style={{ color: GOLD }}>{user.package === "Glam Prime" ? "₦18,000 NGN" : "₦12,000 NGN"}</p>
                 <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.35)" }}>Locked — available after platform launch</p>
               </div>
               <span className="text-[10px] font-bold px-2.5 py-1 rounded-full flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: "1px solid rgba(201,162,39,0.2)" }}>
@@ -542,7 +543,7 @@ export default function Dashboard() {
                   { label: "Email",     value: user.email    },
                   { label: "Phone",     value: user.phone    },
                   { label: "Country",   value: user.country  },
-                  { label: "Package",   value: "Standard — Lifetime Access" },
+                  { label: "Package",   value: `${user.package ?? "Standard"} — Lifetime Access` },
                 ].map((r) => (
                   <div key={r.label} className="flex items-center justify-between px-6 py-3.5" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
                     <span className="text-xs w-28 flex-shrink-0" style={{ color: "rgba(255,255,255,0.3)" }}>{r.label}</span>

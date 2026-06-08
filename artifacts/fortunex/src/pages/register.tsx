@@ -5,7 +5,7 @@ import {
   ArrowLeft, User, Mail, Phone, Eye, EyeOff,
   CheckCircle, Loader2, ArrowRight, Lock, Globe, Search, X,
   Upload, Image, Clock, Copy, Check, Gift, MessageCircle,
-  Tag, Sparkles, TrendingUp,
+  Tag, Sparkles, TrendingUp, Crown,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -77,8 +77,9 @@ const REGIONS = ["West Africa", "East Africa", "North Africa", "Southern Africa"
 
 const NIGERIA = COUNTRIES[0];
 
-/* Welcome bonus = ₦12,000 for Nigeria; proportional for others */
-function welcomeBonus(c: Country): number {
+/* Welcome bonus = ₦12,000 Standard / ₦18,000 Glam Prime for Nigeria; proportional for others */
+function welcomeBonus(c: Country, pkg?: string): number {
+  if (c.code === "NG") return pkg === "prime" ? 18000 : 12000;
   const ratio = c.amount / NIGERIA.amount;
   const raw = Math.round(ratio * 12000);
   if (raw < 100) return Math.round(raw / 5) * 5;       /* round to nearest 5 */
@@ -663,7 +664,9 @@ export default function Register() {
                       className="flex items-center gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg w-fit"
                       style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}
                     >
-                      <span className="text-xs">{country.code === "NG" && selectedPackage === "prime" ? "⭐" : "✦"}</span>
+                      {country.code === "NG" && selectedPackage === "prime"
+                        ? <Crown size={12} style={{ color: GOLD }} />
+                        : <span className="text-xs">✦</span>}
                       <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
                         {country.code === "NG"
                           ? selectedPackage === "prime" ? "Glam Prime Package" : "Standard Package"
@@ -758,7 +761,7 @@ export default function Register() {
                               </p>
                               {country.code === "NG" && (
                                 <span className="text-[9px] font-bold px-1 py-0.5 rounded" style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>
-                                  {selectedPackage === "prime" ? "Prime ⭐" : "Standard"}
+                                  {selectedPackage === "prime" ? <span className="flex items-center gap-1">Prime <Crown size={9} style={{ color: GOLD }} /></span> : "Standard"}
                                 </span>
                               )}
                             </div>
@@ -808,7 +811,7 @@ export default function Register() {
                         >
                           <Gift size={13} style={{ color: "#86efac" }} />
                           <span className="text-[11px] font-bold text-green-300">
-                            Welcome Bonus: {country.symbol}{welcomeBonus(country).toLocaleString()} {country.currency}
+                            Welcome Bonus: {country.symbol}{welcomeBonus(country, selectedPackage).toLocaleString()} {country.currency}
                           </span>
                         </div>
                       </div>
@@ -949,7 +952,7 @@ export default function Register() {
                                     <CheckCircle size={10} style={{ color: "#0C0900" }} />
                                   </div>
                                 )}
-                                <p className="text-xs font-bold text-white mb-0.5">Glam Prime ⭐</p>
+                                <p className="text-xs font-bold text-white mb-0.5 flex items-center gap-1">Glam Prime <Crown size={11} style={{ color: GOLD }} /></p>
                                 <p className="text-lg font-black" style={{ color: GOLD }}>₦20,000</p>
                                 <p className="text-[10px] text-white/40">3× gains + GlamAI</p>
                               </button>
@@ -1082,7 +1085,7 @@ export default function Register() {
                               : `Transfer ${country.symbol}${country.amount.toLocaleString()} ${country.currency} to the account below`}
                           </p>
                           <p className="text-[10px] text-white/30 mt-1">
-                            Welcome Bonus: {country.symbol}{welcomeBonus(country).toLocaleString()} {country.currency} credited on activation · No monthly fees ever
+                            Welcome Bonus: {country.symbol}{welcomeBonus(country, selectedPackage).toLocaleString()} {country.currency} credited on activation · No monthly fees ever
                           </p>
                         </div>
                       </div>
@@ -1171,7 +1174,7 @@ export default function Register() {
                             style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
                             <Gift size={13} style={{ color: "#86efac" }} />
                             <span className="text-[11px] font-bold text-green-300">
-                              Welcome Bonus: {country.symbol}{welcomeBonus(country).toLocaleString()} {country.currency} after activation
+                              Welcome Bonus: {country.symbol}{welcomeBonus(country, selectedPackage).toLocaleString()} {country.currency} after activation
                             </span>
                           </div>
                         </div>

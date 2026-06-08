@@ -796,7 +796,7 @@ export default function Home() {
                   className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest"
                   style={{ background: GOLD, color: "#0C0900" }}
                 >
-                  ⭐ Most Popular
+                  <Crown size={10} className="inline-block mr-1 -mt-0.5" /> Most Popular
                 </div>
 
                 <div className="p-8 pt-10 flex flex-col flex-1">
