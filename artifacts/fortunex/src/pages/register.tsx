@@ -383,7 +383,7 @@ export default function Register() {
 
     const emailParam = params.get("email");
 
-    function applyUser(u: { fullName?: string; email?: string; phone?: string; country?: string; currency?: string; amount?: number }) {
+    function applyUser(u: { fullName?: string; email?: string; phone?: string; country?: string; currency?: string; amount?: number; package?: string }) {
       setForm((prev) => ({
         ...prev,
         fullName: u.fullName || "",
@@ -393,6 +393,14 @@ export default function Register() {
       if (u.country) {
         const match = COUNTRIES.find((c) => c.name.toLowerCase() === u.country!.toLowerCase());
         if (match) setCountry(match);
+      }
+      // Restore package selection from stored data for Nigeria users
+      if (u.currency === "NGN" || u.country?.includes("Nigeria")) {
+        if (u.package === "Glam Prime" || u.amount === 20000) {
+          setSelectedPackage("prime");
+        } else {
+          setSelectedPackage("standard");
+        }
       }
       setStep("payment");
     }
@@ -907,6 +915,48 @@ export default function Register() {
                         </div>
 
                         {/* Terms */}
+                        {/* Package selector — Nigeria users, BEFORE form submit so DB gets correct amount */}
+                        {country.code === "NG" && (
+                          <div className="rounded-2xl p-4 border" style={{ borderColor: "rgba(201,162,39,0.25)", background: "rgba(201,162,39,0.04)" }}>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-3">Choose Your Package</p>
+                            <div className="grid grid-cols-2 gap-3">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedPackage("standard")}
+                                className="rounded-xl p-3 border text-left transition-all"
+                                style={{
+                                  borderColor: selectedPackage === "standard" ? GOLD : "rgba(255,255,255,0.08)",
+                                  background: selectedPackage === "standard" ? "rgba(201,162,39,0.15)" : "rgba(255,255,255,0.02)",
+                                  boxShadow: selectedPackage === "standard" ? `0 0 14px rgba(201,162,39,0.2)` : "none",
+                                }}
+                              >
+                                <p className="text-xs font-bold text-white mb-0.5">Standard</p>
+                                <p className="text-lg font-black" style={{ color: GOLD }}>₦14,000</p>
+                                <p className="text-[10px] text-white/40">All 6 streams</p>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedPackage("prime")}
+                                className="rounded-xl p-3 border text-left transition-all relative overflow-hidden"
+                                style={{
+                                  borderColor: selectedPackage === "prime" ? GOLD : "rgba(201,162,39,0.2)",
+                                  background: selectedPackage === "prime" ? "rgba(201,162,39,0.18)" : "rgba(201,162,39,0.05)",
+                                  boxShadow: selectedPackage === "prime" ? `0 0 18px rgba(201,162,39,0.25)` : "none",
+                                }}
+                              >
+                                {selectedPackage === "prime" && (
+                                  <div className="absolute top-2 right-2 w-4 h-4 rounded-full flex items-center justify-center" style={{ background: GOLD }}>
+                                    <CheckCircle size={10} style={{ color: "#0C0900" }} />
+                                  </div>
+                                )}
+                                <p className="text-xs font-bold text-white mb-0.5">Glam Prime ⭐</p>
+                                <p className="text-lg font-black" style={{ color: GOLD }}>₦20,000</p>
+                                <p className="text-[10px] text-white/40">3× gains + GlamAI</p>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
                         <label className="flex items-start gap-3 cursor-pointer">
                           <div
                             className="relative mt-0.5 flex-shrink-0 w-4 h-4 rounded border flex items-center justify-center transition-all"
@@ -946,6 +996,10 @@ export default function Register() {
                                 setForm((p) => ({ ...p, fullName: existingUser.fullName, email: existingUser.email, phone: existingUser.phone }));
                                 const match = COUNTRIES.find((c) => c.name.toLowerCase() === existingUser.country.toLowerCase());
                                 if (match) setCountry(match);
+                                // Restore package selection from stored account data
+                                if (existingUser.currency === "NGN") {
+                                  setSelectedPackage(existingUser.amount === 20000 ? "prime" : "standard");
+                                }
                                 setExistingUser(null);
                                 setErrors({});
                                 setStep("payment");
@@ -983,44 +1037,22 @@ export default function Register() {
                   {/* ── STEP 2: PAYMENT ── */}
                   {step === "payment" && (
                     <>
-                      {/* Package selector — Nigeria users only */}
+                      {/* Package confirmation display — Nigeria users (read-only; selection was made in Step 1) */}
                       {country.code === "NG" && (
-                        <div className="rounded-2xl p-5 mb-6 border" style={{ borderColor: "rgba(201,162,39,0.25)", background: "rgba(201,162,39,0.04)" }}>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-3">Choose Your Package</p>
-                          <div className="grid grid-cols-2 gap-3">
-                            <button
-                              onClick={() => setSelectedPackage("standard")}
-                              className="rounded-xl p-4 border text-left transition-all"
-                              style={{
-                                borderColor: selectedPackage === "standard" ? GOLD : "rgba(255,255,255,0.08)",
-                                background: selectedPackage === "standard" ? "rgba(201,162,39,0.15)" : "rgba(255,255,255,0.02)",
-                                boxShadow: selectedPackage === "standard" ? `0 0 16px rgba(201,162,39,0.2)` : "none",
-                              }}
-                            >
-                              <p className="text-xs font-bold text-white mb-0.5">Standard</p>
-                              <p className="text-xl font-black mb-0.5" style={{ color: GOLD }}>₦14,000</p>
-                              <p className="text-[10px] text-white/40">All 6 streams</p>
-                            </button>
-                            <button
-                              onClick={() => setSelectedPackage("prime")}
-                              className="rounded-xl p-4 border text-left transition-all relative overflow-hidden"
-                              style={{
-                                borderColor: selectedPackage === "prime" ? GOLD : "rgba(201,162,39,0.2)",
-                                background: selectedPackage === "prime" ? "rgba(201,162,39,0.18)" : "rgba(201,162,39,0.05)",
-                                boxShadow: selectedPackage === "prime" ? `0 0 20px rgba(201,162,39,0.25)` : "none",
-                              }}
-                            >
-                              {selectedPackage === "prime" && (
-                                <div className="absolute top-2 right-2 w-4 h-4 rounded-full flex items-center justify-center" style={{ background: GOLD }}>
-                                  <CheckCircle size={10} style={{ color: "#0C0900" }} />
-                                </div>
-                              )}
-                              <p className="text-xs font-bold text-white mb-0.5">Glam Prime ⭐</p>
-                              <p className="text-xl font-black mb-0.5" style={{ color: GOLD }}>₦20,000</p>
-                              <p className="text-[10px] text-white/40">3× gains + GlamAI</p>
-                            </button>
+                        <div className="rounded-2xl px-5 py-3 mb-6 flex items-center justify-between border"
+                          style={{ borderColor: "rgba(201,162,39,0.3)", background: "rgba(201,162,39,0.05)" }}>
+                          <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-0.5">Your Package</p>
+                            <p className="text-sm font-bold text-white">
+                              {selectedPackage === "prime" ? "Glam Prime ⭐" : "Standard"}
+                            </p>
                           </div>
-                          <p className="text-[10px] text-white/25 mt-3 text-center">You can change this at any time before paying</p>
+                          <div className="text-right">
+                            <p className="text-xl font-black" style={{ color: GOLD }}>
+                              {selectedPackage === "prime" ? "₦20,000" : "₦14,000"}
+                            </p>
+                            <p className="text-[10px] text-white/30">NGN · One-time</p>
+                          </div>
                         </div>
                       )}
 
@@ -1231,7 +1263,7 @@ export default function Register() {
                       {/* WhatsApp help button */}
                       <a
                         href={`https://wa.me/2349072468423?text=${encodeURIComponent(
-                          `Hi, I'm ${form.fullName} (${form.email}) from ${country.name} and I want to complete my Glamour registration payment of ${country.symbol}${country.amount.toLocaleString()} ${country.currency}.`
+                          `Hi, I'm ${form.fullName} (${form.email}) from ${country.name} and I want to complete my Glamour registration payment of ${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}${country.code === "NG" ? ` (${selectedPackage === "prime" ? "Glam Prime" : "Standard"} package)` : ""}.`
                         )}`}
                         target="_blank"
                         rel="noreferrer"
