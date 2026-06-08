@@ -8,9 +8,10 @@ import { mongoUpsertUser } from "../lib/mongo.js";
 
 const router = Router();
 
-const KORAPAY_SUPPORTED_CURRENCIES = new Set(["NGN", "USD"]);
+/* Korapay payment initiation is no longer used (all payments are manual bank transfer).
+   Routes kept for webhook/verify compatibility but initiate will log a deprecation warning. */
+const VALID_NGN_AMOUNTS = new Set([14000, 20000]); // Standard and Glam Prime
 const USD_FALLBACK_AMOUNT = 10;
-const CURRENT_NGN_AMOUNT = 14000; // Standard package base price
 
 function generateUserKey(): string {
   const timestamp = Date.now().toString(36).toUpperCase();
@@ -34,16 +35,19 @@ router.post("/initiate", async (req: Request, res: Response) => {
 
     const appUrl = process.env["APP_URL"] || "https://glamour-site.com.ng";
 
-    const chargeSupported = KORAPAY_SUPPORTED_CURRENCIES.has(user.currency);
-    const chargeCurrency = chargeSupported ? user.currency : "USD";
-    const chargeAmount   = chargeSupported
-      ? (user.currency === "NGN" ? CURRENT_NGN_AMOUNT : user.amount)
-      : USD_FALLBACK_AMOUNT;
+    // Korapay initiate is deprecated — all new registrations use manual bank transfer.
+    // Kept for any legacy Korapay flows (webhook/verify still active).
+    logger.warn({ email }, "Korapay initiate called — this route is deprecated, all payments now via bank transfer");
 
-    // Keep DB record in sync with the current price for NGN users
-    if (user.currency === "NGN" && user.amount !== CURRENT_NGN_AMOUNT) {
-      await db.update(usersTable).set({ amount: CURRENT_NGN_AMOUNT, updatedAt: new Date() }).where(eq(usersTable.id, user.id));
-    }
+    const chargeSupported = user.currency === "NGN" || user.currency === "USD";
+    const chargeCurrency = chargeSupported ? user.currency : "USD";
+    // For NGN: use the user's stored package amount (14000 or 20000), validated on registration
+    const chargeAmount = chargeSupported
+      ? (user.currency === "NGN"
+          ? (VALID_NGN_AMOUNTS.has(user.amount) ? user.amount : 14000)
+          : user.amount)
+      : USD_FALLBACK_AMOUNT;
+    // Do NOT overwrite the stored amount — it reflects the user's chosen package
 
     const payload: Record<string, unknown> = {
       reference,
