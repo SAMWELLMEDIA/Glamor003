@@ -47,8 +47,8 @@ const itemReveal = {
 
 /* ─── PRIME FEATURES ─── */
 const primeFeatures = [
-  { icon: Crown, label: "Glam Fee", value: "₦27,000", sub: "€10" },
-  { icon: Gift, label: "Glam Reward", value: "₦27,000", sub: "€10" },
+  { icon: Crown, label: "Glam Fee", value: "₦20,000", sub: "€10" },
+  { icon: Gift, label: "Glam Reward", value: "₦20,000", sub: "€10" },
   { icon: Diamond, label: "Glam Associates Bonus", value: "₦16,000", sub: "€8" },
   { icon: TrendingUp, label: "Daily Glam Gains", value: "3×", sub: "Triple your earnings" },
   { icon: ShieldCheck, label: "Upgrade Fee", value: "₦6,000", sub: "€3" },
@@ -162,7 +162,7 @@ export default function Packages() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/register?package=prime" className="btn-gold px-8 py-3.5 text-[15px] font-bold inline-flex items-center gap-2 justify-center">
-                <Crown size={16} /> Get Glam Prime — ₦27,000
+                <Crown size={16} /> Get Glam Prime — ₦20,000
               </Link>
               <Link href="/register" className="px-8 py-3.5 text-[15px] font-bold rounded-full inline-flex items-center gap-2 justify-center border border-white/15 hover:border-white/30 text-white/80 hover:text-white transition-all" style={{ background: "rgba(255,255,255,0.04)" }}>
                 <Star size={16} /> Get Standard — ₦14,000
@@ -242,7 +242,7 @@ export default function Packages() {
               <div className="absolute bottom-0 left-0 right-0 p-6">
                 <div className="flex items-end gap-3 mb-2">
                   <span className="text-3xl font-bold mb-0.5" style={{ color: GOLD }}>₦</span>
-                  <span className="text-5xl font-black">27,000</span>
+                  <span className="text-5xl font-black">20,000</span>
                 </div>
                 <p className="text-xs text-white/40 mb-1">NGN · One-time · No monthly fees · Lifetime</p>
                 <p className="text-sm text-white/60">
@@ -290,10 +290,10 @@ export default function Packages() {
             className="text-center mb-4"
           >
             <Link href="/register?package=prime" className="btn-gold px-10 py-4 text-base font-bold inline-flex items-center gap-2">
-              <Crown size={18} /> Claim Glam Prime Now — ₦27,000
+              <Crown size={18} /> Claim Glam Prime Now — ₦20,000
               <ArrowRight size={16} />
             </Link>
-            <p className="text-[11px] text-white/30 mt-3 uppercase tracking-widest font-bold">Only ₦27,000 one-time. Never pay again.</p>
+            <p className="text-[11px] text-white/30 mt-3 uppercase tracking-widest font-bold">Only ₦20,000 one-time. Never pay again.</p>
           </motion.div>
         </div>
       </section>
@@ -426,11 +426,11 @@ export default function Packages() {
                 </thead>
                 <tbody>
                   {[
-                    ["Registration Fee", "₦14,000", "₦27,000"],
+                    ["Registration Fee", "₦14,000", "₦20,000"],
                     ["Welcome Bonus", "₦12,000", "₦18,000"],
                     ["Daily Gains", "Standard rate", "3× rate"],
                     ["GlamAI Access", "Basic", "Full"],
-                    ["Glam Fee Bonus", "₦14,000", "₦27,000"],
+                    ["Glam Fee Bonus", "₦14,000", "₦20,000"],
                     ["Associates Bonus", "₦14,000", "₦16,000"],
                     ["Lifetime Access", "✅", "✅"],
                     ["Priority Support", "—", "✅"],
@@ -475,7 +475,7 @@ export default function Packages() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/register?package=prime" className="btn-gold px-10 py-4 text-base font-bold inline-flex items-center gap-2 justify-center">
-                <Crown size={18} /> Get Glam Prime — ₦27,000
+                <Crown size={18} /> Get Glam Prime — ₦20,000
                 <ArrowRight size={16} />
               </Link>
               <Link href="/register" className="px-10 py-4 text-base font-bold rounded-full inline-flex items-center gap-2 justify-center border border-white/15 hover:border-white/30 text-white/80 hover:text-white transition-all" style={{ background: "rgba(255,255,255,0.04)" }}>

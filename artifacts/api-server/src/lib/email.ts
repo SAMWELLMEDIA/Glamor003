@@ -529,7 +529,7 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
           <h2 style="margin:4px 0 2px;color:${GOLD};font-size:38px;font-weight:900;line-height:1;">₦14,000</h2>
           <p style="margin:0 0 4px;color:${T4};font-size:12px;">Standard Package · All 6 income streams</p>
           <p style="margin:0 0 2px;color:${GOLD};font-size:13px;font-weight:800;">— or —</p>
-          <h2 style="margin:2px 0 2px;color:${GOLD};font-size:28px;font-weight:900;line-height:1;">₦27,000</h2>
+          <h2 style="margin:2px 0 2px;color:${GOLD};font-size:28px;font-weight:900;line-height:1;">₦20,000</h2>
           <p style="margin:0 0 10px;color:${T4};font-size:12px;">Glam Prime ⭐ · 3× gains + GlamAI</p>
           <div style="height:1px;background:rgba(201,162,39,0.2);margin:10px 0;"></div>
           <p style="margin:6px 0 0;color:${T4};font-size:12px;letter-spacing:1px;text-transform:uppercase;">Plus Your Activation Bonus</p>
@@ -545,7 +545,7 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
         <div style="background:#431407;border:2px solid #f97316;border-radius:14px;padding:18px 22px;text-align:center;">
           <p style="margin:0 0 6px;font-size:17px;font-weight:800;color:#ffffff;">⏰ Don't Miss Your Spot — Join Today</p>
           <p style="margin:0;font-size:14px;color:#fdba74;line-height:1.6;">
-            Standard (₦14,000) or Glam Prime (₦27,000) — <strong style="color:#ffffff;">one-time fee, lifetime access.</strong><br/>
+            Standard (₦14,000) or Glam Prime (₦20,000) — <strong style="color:#ffffff;">one-time fee, lifetime access.</strong><br/>
             Transfer to <strong style="color:#fbbf24;">Sterling Bank · Glamour Fee FLW · 8810780504</strong> and upload your receipt.<br/>
             <span style="font-size:13px;color:#fed7aa;">Your account will be activated within 24 hours.</span>
           </p>

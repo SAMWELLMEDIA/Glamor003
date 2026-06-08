@@ -61,7 +61,7 @@ const steps = [
   {
     number: "02",
     title: "Pay the One-Time Fee",
-    desc: "Choose your package — Standard (₦14,000) or Glam Prime (₦27,000) — and transfer to our Sterling Bank account. No recurring charges ever.",
+    desc: "Choose your package — Standard (₦14,000) or Glam Prime (₦20,000) — and transfer to our Sterling Bank account. No recurring charges ever.",
   },
   {
     number: "03",
@@ -83,7 +83,7 @@ const steps = [
 const faqs = [
   {
     q: "Is Glamour platform legit in Nigeria?",
-    a: "Yes — Glamour is a legitimate, European-backed digital engagement platform operating across Africa. It partners with artists, brands, and European companies to connect African talent with real income opportunities. There is a one-time registration fee (Standard ₦14,000 or Glam Prime ₦27,000) for lifetime premium access — no monthly charges ever. Glamour does not promise guaranteed returns — earnings depend on the tasks you complete.",
+    a: "Yes — Glamour is a legitimate, European-backed digital engagement platform operating across Africa. It partners with artists, brands, and European companies to connect African talent with real income opportunities. There is a one-time registration fee (Standard ₦14,000 or Glam Prime ₦20,000) for lifetime premium access — no monthly charges ever. Glamour does not promise guaranteed returns — earnings depend on the tasks you complete.",
     tag: "Legitimacy",
   },
   {
@@ -123,12 +123,12 @@ const faqs = [
   },
   {
     q: "How do I register on Glamour?",
-    a: "Click 'Get Started', choose your package (Standard ₦14,000 or Glam Prime ₦27,000), fill in your details, then transfer to our Sterling Bank account (Glamour Fee FLW, 8810780504) and upload your payment receipt. Your account is reviewed and activated by the Glamour team, usually within 24 hours.",
+    a: "Click 'Get Started', choose your package (Standard ₦14,000 or Glam Prime ₦20,000), fill in your details, then transfer to our Sterling Bank account (Glamour Fee FLW, 8810780504) and upload your payment receipt. Your account is reviewed and activated by the Glamour team, usually within 24 hours.",
     tag: "Registration",
   },
   {
     q: "Is the Glamour registration fee a monthly charge?",
-    a: "No. The registration fee (Standard ₦14,000 or Glam Prime ₦27,000) is a one-time lifetime fee. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges of any kind.",
+    a: "No. The registration fee (Standard ₦14,000 or Glam Prime ₦20,000) is a one-time lifetime fee. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges of any kind.",
     tag: "Fees",
   },
   {
@@ -465,7 +465,7 @@ export default function Home() {
               transition={{ duration: 0.6, delay: 0.7 }}
               className="text-xs text-white/30 mt-7"
             >
-              🎉 Two Packages — Standard ₦14,000 · Glam Prime ₦27,000 · No monthly fees · Lifetime access
+              🎉 Two Packages — Standard ₦14,000 · Glam Prime ₦20,000 · No monthly fees · Lifetime access
             </motion.p>
 
             {/* Live signups tracker */}
@@ -832,7 +832,7 @@ export default function Home() {
                   <div className="mt-4 mb-6">
                     <div className="flex items-end gap-1">
                       <span className="text-xl font-bold mb-1.5" style={{ color: GOLD }}>₦</span>
-                      <span className="text-5xl font-black text-white leading-none">27,000</span>
+                      <span className="text-5xl font-black text-white leading-none">20,000</span>
                     </div>
                     <p className="text-xs text-white/30 mt-1.5">NGN · One-time · No monthly fees</p>
                   </div>
@@ -853,7 +853,7 @@ export default function Home() {
                     className="btn-gold block w-full text-center py-3.5 text-[15px] font-bold"
                     style={{ borderRadius: "12px" }}
                   >
-                    Get Glam Prime — ₦27,000
+                    Get Glam Prime — ₦20,000
                   </Link>
                   <p className="text-center text-white/25 text-[10px] mt-3">Bank transfer · Receipt upload · Lifetime access</p>
                 </div>
@@ -940,7 +940,7 @@ export default function Home() {
                 Register Now — Get Started Today
                 <ArrowRight size={16} />
               </Link>
-              <p className="text-white/25 text-xs mt-4">Standard ₦14,000 · Glam Prime ₦27,000 · No monthly fees · Instant activation</p>
+              <p className="text-white/25 text-xs mt-4">Standard ₦14,000 · Glam Prime ₦20,000 · No monthly fees · Instant activation</p>
             </Reveal>
           </div>
         </div>
@@ -1159,7 +1159,7 @@ export default function Home() {
             <div>
               <h6 className="text-xs font-semibold uppercase tracking-widest text-white/30 mb-5">Join</h6>
               <p className="text-sm text-white/40 mb-5 leading-relaxed">
-                Standard ₦14,000 · Glam Prime ₦27,000 · Lifetime access · Start today.
+                Standard ₦14,000 · Glam Prime ₦20,000 · Lifetime access · Start today.
               </p>
               <Link href="/register" className="btn-gold inline-block px-5 py-2.5 text-sm">
                 Register Now

@@ -10,7 +10,7 @@ const router = Router();
 
 /* Korapay payment initiation is no longer used (all payments are manual bank transfer).
    Routes kept for webhook/verify compatibility but initiate will log a deprecation warning. */
-const VALID_NGN_AMOUNTS = new Set([14000, 27000]); // Standard and Glam Prime
+const VALID_NGN_AMOUNTS = new Set([14000, 20000]); // Standard and Glam Prime
 const USD_FALLBACK_AMOUNT = 10;
 
 function generateUserKey(): string {
@@ -41,7 +41,7 @@ router.post("/initiate", async (req: Request, res: Response) => {
 
     const chargeSupported = user.currency === "NGN" || user.currency === "USD";
     const chargeCurrency = chargeSupported ? user.currency : "USD";
-    // For NGN: use the user's stored package amount (14000 or 27000), validated on registration
+    // For NGN: use the user's stored package amount (14000 or 20000), validated on registration
     const chargeAmount = chargeSupported
       ? (user.currency === "NGN"
           ? (VALID_NGN_AMOUNTS.has(user.amount) ? user.amount : 14000)

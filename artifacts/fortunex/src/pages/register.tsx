@@ -397,7 +397,7 @@ export default function Register() {
       }
       // Restore package selection from stored data for Nigeria users
       if (u.currency === "NGN" || u.country?.includes("Nigeria")) {
-        if (u.package === "Glam Prime" || u.amount === 27000) {
+        if (u.package === "Glam Prime" || u.amount === 20000) {
           setSelectedPackage("prime");
         } else {
           setSelectedPackage("standard");
@@ -442,7 +442,7 @@ export default function Register() {
 
   /* Effective amount for Nigeria depends on selected package; others use country.amount */
   const effectiveAmount = country.code === "NG"
-    ? (selectedPackage === "prime" ? 27000 : 14000)
+    ? (selectedPackage === "prime" ? 20000 : 14000)
     : country.amount;
 
   const set = (k: keyof FormData, v: string | boolean) =>
@@ -953,7 +953,7 @@ export default function Register() {
                                   </div>
                                 )}
                                 <p className="text-xs font-bold text-white mb-0.5 flex items-center gap-1">Glam Prime <Crown size={11} style={{ color: GOLD }} /></p>
-                                <p className="text-lg font-black" style={{ color: GOLD }}>₦27,000</p>
+                                <p className="text-lg font-black" style={{ color: GOLD }}>₦20,000</p>
                                 <p className="text-[10px] text-white/40">3× gains + GlamAI</p>
                               </button>
                             </div>
@@ -1001,7 +1001,7 @@ export default function Register() {
                                 if (match) setCountry(match);
                                 // Restore package selection from stored account data
                                 if (existingUser.currency === "NGN") {
-                                  setSelectedPackage(existingUser.amount === 27000 ? "prime" : "standard");
+                                  setSelectedPackage(existingUser.amount === 20000 ? "prime" : "standard");
                                 }
                                 setExistingUser(null);
                                 setErrors({});
@@ -1052,7 +1052,7 @@ export default function Register() {
                           </div>
                           <div className="text-right">
                             <p className="text-xl font-black" style={{ color: GOLD }}>
-                              {selectedPackage === "prime" ? "₦27,000" : "₦14,000"}
+                              {selectedPackage === "prime" ? "₦20,000" : "₦14,000"}
                             </p>
                             <p className="text-[10px] text-white/30">NGN · One-time</p>
                           </div>
@@ -1080,7 +1080,7 @@ export default function Register() {
                           <p className="text-xs text-white/50 mt-0.5">
                             {country.code === "NG"
                               ? selectedPackage === "prime"
-                                ? "3× daily gains, full GlamAI, ₦27,000 Glam Fee bonus + ₦16,000 Associates Bonus"
+                                ? "3× daily gains, full GlamAI, ₦20,000 Glam Fee bonus + ₦16,000 Associates Bonus"
                                 : "All 6 income streams, GlamWorks, Glam Fitness, GlamFaceTime, Glam Lingua + more"
                               : `Transfer ${country.symbol}${country.amount.toLocaleString()} ${country.currency} to the account below`}
                           </p>
