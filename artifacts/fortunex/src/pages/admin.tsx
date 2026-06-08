@@ -5,6 +5,7 @@ import {
   FileImage, ThumbsUp, ThumbsDown, Bell, Phone, Info,
   ClipboardList, Check, Wallet, TrendingUp, KeyRound, MessageCircle,
   Rocket, ExternalLink, Save, Link, Ticket, Package, ShieldCheck, Monitor, Smartphone, MapPin, Crown,
+  Import,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -835,6 +836,8 @@ export default function Admin() {
   const [mongoLoading,     setMongoLoading]     = useState(false);
   const [mongoError,       setMongoError]       = useState("");
   const [mongoSyncing,     setMongoSyncing]     = useState(false);
+  const [mongoImporting,   setMongoImporting]   = useState(false);
+  const [pgTotal,          setPgTotal]          = useState(0);
 
   const hdrs = { "x-admin-secret": secret || "" };
 
@@ -964,6 +967,25 @@ export default function Admin() {
       fetchMongoUsers();
     } catch { alert("Failed to sync to MongoDB"); }
     finally { setMongoSyncing(false); }
+  }
+
+  async function importFromMongo() {
+    if (!secret) return;
+    const ok = confirm(`Import ALL ${mongoStats?.total ?? 0} users from MongoDB into PostgreSQL? This will restore your database with imported data.\n\nAlready existing users will be skipped.\n\nContinue?`);
+    if (!ok) return;
+    setMongoImporting(true);
+    try {
+      const r = await fetch(`${API}/mongo/import`, {
+        method: "POST",
+        headers: hdrs,
+      });
+      if (!r.ok) throw new Error("Failed");
+      const d = await r.json();
+      setPgTotal(d.pgTotal ?? 0);
+      alert(`Import complete!\n• Imported: ${d.imported} users\n• Skipped (duplicates): ${d.skipped} users\n• PostgreSQL total now: ${d.pgTotal} users`);
+      fetchUsers();
+    } catch { alert("Failed to import from MongoDB"); }
+    finally { setMongoImporting(false); }
   }
 
   async function deliverCoupon(id: string, qty: number) {
@@ -2491,19 +2513,26 @@ export default function Admin() {
             </div>
 
             {/* Sync button */}
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex items-center gap-3 mb-6 flex-wrap">
               <button
                 onClick={syncToMongo}
-                disabled={mongoSyncing}
+                disabled={mongoSyncing || mongoImporting}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold text-white hover:opacity-90 transition-opacity disabled:opacity-40"
                 style={{ background: GOLD, color: "#020617" }}>
                 <RefreshCw size={14} className={mongoSyncing ? "animate-spin" : ""} />
                 {mongoSyncing ? "Syncing..." : "Sync All Users to MongoDB"}
               </button>
               <button
+                onClick={importFromMongo}
+                disabled={mongoSyncing || mongoImporting}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold border border-blue-400/40 hover:border-blue-400/80 text-blue-400 hover:bg-blue-400/10 transition-all disabled:opacity-40"
+                style={{ background: "rgba(59,130,246,0.06)" }}>
+                <Import size={14} />
+                {mongoImporting ? "Importing..." : "Import from MongoDB"}
+              </button>
+              <button
                 onClick={() => { fetchMongoStats(); fetchMongoUsers(); }}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold border border-white/10 hover:border-white/20 text-white/60 hover:text-white transition-all"
-                style={{ background: "rgba(255,255,255,0.04)" }}>
+                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold border border-white/10 hover:border-white/20 text-white/60 hover:text-white transition-all">
                 <RefreshCw size={14} /> Refresh
               </button>
               {mongoStats && !mongoStats.mongoConnected && (

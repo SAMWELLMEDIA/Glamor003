@@ -15,7 +15,11 @@ async function getCollection(): Promise<Collection<Document> | null> {
     await client.connect();
     const db = client.db("glamour");
     usersCol = db.collection("users");
-    await usersCol.createIndex({ email: 1 }, { unique: true });
+    try {
+      await usersCol.createIndex({ email: 1 }, { background: true });
+    } catch (idxErr: any) {
+      logger.warn({ idxErr }, "MongoDB email index creation failed, skipping");
+    }
     logger.info("MongoDB connected — glamour.users");
   } catch (err) {
     logger.error({ err }, "MongoDB connection failed");
@@ -110,5 +114,46 @@ export async function getMongoUsers(): Promise<any[]> {
   } catch (err) {
     logger.error({ err }, "MongoDB get users failed");
     return [];
+  }
+}
+
+/* ════════════════ Import MongoDB → PostgreSQL ════════════════ */
+export async function importMongoToPostgres(
+  insertFn: (users: any[]) => Promise<{ inserted: number; skipped: number }>
+): Promise<{ imported: number; skipped: number }> {
+  try {
+    const col = await getCollection();
+    if (!col) return { imported: 0, skipped: 0 };
+
+    const mongoUsers = await col.find().toArray();
+    if (mongoUsers.length === 0) return { imported: 0, skipped: 0 };
+
+    const mapped = mongoUsers.map((u) => ({
+      id: u.id || u._id,
+      fullName: u.fullName || u.full_name || "",
+      email: u.email || "",
+      phone: u.phone || "",
+      country: u.country || "",
+      countryCode: u.countryCode || u.country_code || "NG",
+      currency: u.currency || "NGN",
+      amount: u.amount || 14000,
+      package: u.package || "Standard",
+      paymentStatus: u.paymentStatus || u.payment_status || "Pending",
+      userKey: u.userKey || u.user_key || null,
+      receiptUrl: u.receiptUrl || u.receipt_url || null,
+      receiptNote: u.receiptNote || u.receipt_note || null,
+      senderName: u.senderName || u.sender_name || null,
+      receiptSubmittedAt: u.receiptSubmittedAt || u.receipt_submitted_at || null,
+      verificationStatus: u.verificationStatus || u.verification_status || null,
+      passwordHash: u.passwordHash || u.password_hash || null,
+      createdAt: u.createdAt || u.created_at || new Date().toISOString(),
+      updatedAt: u.updatedAt || u.updated_at || new Date().toISOString(),
+    }));
+
+    const result = await insertFn(mapped);
+    return { imported: result.inserted, skipped: result.skipped };
+  } catch (err) {
+    logger.error({ err }, "MongoDB → PostgreSQL import failed");
+    return { imported: 0, skipped: 0 };
   }
 }

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db, usersTable, messagesTable, settingsTable, couponOrdersTable, loginEventsTable } from "@workspace/db";
 import { eq, ilike, or, and, desc, count, gte, isNotNull, type SQL } from "drizzle-orm";
-import { mongoUpsertUser, mongoDeleteUser, getMongoStats, getMongoUsers, mongoSyncAll } from "../lib/mongo.js";
+import { mongoUpsertUser, mongoDeleteUser, getMongoStats, getMongoUsers, mongoSyncAll, importMongoToPostgres } from "../lib/mongo.js";
 import {
   sendBulkEmail,
   sendBatchEmails,
@@ -728,6 +728,55 @@ router.post("/mongo/sync", async (_req, res) => {
     });
   } catch (err) {
     logger.error({ err }, "MongoDB sync endpoint error");
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+/* ════════════════ Reverse sync: MongoDB → PostgreSQL ════════════════ */
+router.post("/mongo/import", async (_req, res) => {
+  try {
+    const result = await importMongoToPostgres(async (users) => {
+      const inserted: string[] = [];
+      const skipped: string[] = [];
+      for (const u of users) {
+        try {
+          await db.insert(usersTable).values({
+            id: u.id,
+            fullName: u.fullName,
+            email: u.email,
+            phone: u.phone,
+            country: u.country,
+            countryCode: u.countryCode || "NG",
+            currency: u.currency || "NGN",
+            amount: u.amount || 14000,
+            package: u.package || "Standard",
+            paymentStatus: u.paymentStatus || "Pending",
+            userKey: u.userKey || null,
+            receiptUrl: u.receiptUrl || null,
+            receiptNote: u.receiptNote || null,
+            senderName: u.senderName || null,
+            receiptSubmittedAt: u.receiptSubmittedAt || null,
+            verificationStatus: u.verificationStatus || null,
+            passwordHash: u.passwordHash || null,
+            createdAt: u.createdAt,
+            updatedAt: u.updatedAt,
+          });
+          inserted.push(u.email);
+        } catch {
+          skipped.push(u.email);
+        }
+      }
+      return { inserted: inserted.length, skipped: skipped.length };
+    });
+
+    const pgStats = await db.select({ n: count() }).from(usersTable);
+    return res.json({
+      imported: result.imported,
+      skipped: result.skipped,
+      pgTotal: pgStats[0]?.n ?? 0,
+    });
+  } catch (err) {
+    logger.error({ err }, "MongoDB import to PostgreSQL error");
     return res.status(500).json({ error: "Server error" });
   }
 });
