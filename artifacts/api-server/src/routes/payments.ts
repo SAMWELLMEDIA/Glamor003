@@ -10,7 +10,7 @@ const router = Router();
 
 const KORAPAY_SUPPORTED_CURRENCIES = new Set(["NGN", "USD"]);
 const USD_FALLBACK_AMOUNT = 10;
-const CURRENT_NGN_AMOUNT = 13000; // New Month Discount — overrides any stale DB value
+const CURRENT_NGN_AMOUNT = 14000; // Standard package base price
 
 function generateUserKey(): string {
   const timestamp = Date.now().toString(36).toUpperCase();

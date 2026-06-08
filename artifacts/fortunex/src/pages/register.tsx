@@ -23,7 +23,7 @@ interface Country {
 
 const COUNTRIES: Country[] = [
   /* West Africa */
-  { code: "NG", name: "Nigeria",       flag: "🇳🇬", currency: "NGN", symbol: "₦",    amount: 13000, region: "West Africa" },
+  { code: "NG", name: "Nigeria",       flag: "🇳🇬", currency: "NGN", symbol: "₦",    amount: 14000, region: "West Africa" },
   { code: "GH", name: "Ghana",         flag: "🇬🇭", currency: "GHS", symbol: "GH₵",  amount: 232,   region: "West Africa" },
   { code: "SN", name: "Senegal",       flag: "🇸🇳", currency: "XOF", symbol: "CFA",  amount: 13000, region: "West Africa" },
   { code: "CI", name: "Ivory Coast",   flag: "🇨🇮", currency: "XOF", symbol: "CFA",  amount: 13000, region: "West Africa" },
@@ -87,7 +87,7 @@ function welcomeBonus(c: Country): number {
   return Math.round(raw / 100) * 100;                 /* round to nearest 100 */
 }
 
-const KORAPAY_SUPPORTED = new Set(["NGN", "USD"]);
+/* All payments now use manual bank transfer + receipt upload */
 
 /* ─── Country-specific payment / bank-transfer details ─── */
 interface PaymentOption {
@@ -372,10 +372,13 @@ export default function Register() {
   const [senderName, setSenderName] = useState("");
   const [receiptError, setReceiptError] = useState("");
   const [existingUser, setExistingUser] = useState<{ fullName: string; email: string; phone: string; country: string; countryCode: string; currency: string; amount: number } | null>(null);
+  const [selectedPackage, setSelectedPackage] = useState<"standard" | "prime">("standard");
 
-  /* ── If user is resuming (from email link or coming-soon page), jump to payment step ── */
+  /* ── Read package & resume params from URL ── */
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const pkg = params.get("package");
+    if (pkg === "prime") setSelectedPackage("prime");
     if (params.get("resume") !== "1") return;
 
     const emailParam = params.get("email");
@@ -428,6 +431,11 @@ export default function Register() {
     }
   }, []);
 
+  /* Effective amount for Nigeria depends on selected package; others use country.amount */
+  const effectiveAmount = country.code === "NG"
+    ? (selectedPackage === "prime" ? 20000 : 14000)
+    : country.amount;
+
   const set = (k: keyof FormData, v: string | boolean) =>
     setForm((p) => ({ ...p, [k]: v }));
 
@@ -458,8 +466,8 @@ export default function Register() {
           country: country.name,
           countryCode: country.code,
           currency: country.currency,
-          amount: country.amount,
-          package: "Standard",
+          amount: effectiveAmount,
+          package: country.code === "NG" ? (selectedPackage === "prime" ? "Glam Prime" : "Standard") : "Standard",
         }),
       });
       const data = await res.json();
@@ -482,26 +490,7 @@ export default function Register() {
     }
   };
 
-  const [payLoading, setPayLoading] = useState(false);
-  const [payError, setPayError] = useState("");
-
-  const handleKoraPay = async () => {
-    setPayLoading(true);
-    setPayError("");
-    try {
-      const res = await fetch(`${import.meta.env.BASE_URL}api/payments/initiate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.email }),
-      });
-      const data = await res.json();
-      if (!res.ok) { setPayError(data.error || "Could not start payment. Please try again."); setPayLoading(false); return; }
-      window.location.href = data.checkoutUrl;
-    } catch {
-      setPayError("Network error. Please check your connection and try again.");
-      setPayLoading(false);
-    }
-  };
+  /* Korapay removed — all payments via bank transfer + receipt upload */
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -541,7 +530,7 @@ export default function Register() {
     `w-full bg-white/[0.04] border rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none transition-all
      focus:bg-white/[0.07] ${errors[k] ? "border-red-500/50 focus:border-red-500/70" : "border-white/[0.08] focus:border-yellow-500/50"}`;
 
-  const feeLabel = `${country.symbol}${country.amount.toLocaleString()} ${country.currency}`;
+  const feeLabel = `${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}`;
 
   return (
     <>
@@ -661,13 +650,17 @@ export default function Register() {
                       Registration Fee
                     </p>
 
-                    {/* New Month Discount badge */}
+                    {/* Package badge */}
                     <div
                       className="flex items-center gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg w-fit"
                       style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}
                     >
-                      <span className="text-xs">🎉</span>
-                      <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>New Month Deal — ~7% Off</span>
+                      <span className="text-xs">{country.code === "NG" && selectedPackage === "prime" ? "⭐" : "✦"}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
+                        {country.code === "NG"
+                          ? selectedPackage === "prime" ? "Glam Prime Package" : "Standard Package"
+                          : "One-Time Registration Fee"}
+                      </span>
                     </div>
 
                     {/* Current country */}
@@ -680,11 +673,8 @@ export default function Register() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-[11px] text-white/30 line-through">
-                          {`${country.symbol}${Math.round(country.amount * 14 / 13).toLocaleString()}`}
-                        </p>
                         <p className="text-2xl font-black" style={{ color: GOLD }}>
-                          {`${country.symbol}${country.amount.toLocaleString()}`}
+                          {`${country.symbol}${effectiveAmount.toLocaleString()}`}
                         </p>
                         <p className="text-[10px] text-white/30">{country.currency} · One-time</p>
                       </div>
@@ -755,13 +745,14 @@ export default function Register() {
                           <div>
                             <p className="font-semibold text-white text-sm">{country.name}</p>
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <p className="text-[10px] text-white/30 line-through">
-                                {`${country.symbol}${Math.round(country.amount * 14 / 13).toLocaleString()}`}
-                              </p>
                               <p className="text-xs font-bold" style={{ color: GOLD }}>
-                                {`${country.symbol}${country.amount.toLocaleString()} ${country.currency}`}
+                                {`${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}`}
                               </p>
-                              <span className="text-[9px] font-bold px-1 py-0.5 rounded" style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>🎉 -7%</span>
+                              {country.code === "NG" && (
+                                <span className="text-[9px] font-bold px-1 py-0.5 rounded" style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>
+                                  {selectedPackage === "prime" ? "Prime ⭐" : "Standard"}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -992,7 +983,48 @@ export default function Register() {
                   {/* ── STEP 2: PAYMENT ── */}
                   {step === "payment" && (
                     <>
-                      {/* New Month Discount Banner */}
+                      {/* Package selector — Nigeria users only */}
+                      {country.code === "NG" && (
+                        <div className="rounded-2xl p-5 mb-6 border" style={{ borderColor: "rgba(201,162,39,0.25)", background: "rgba(201,162,39,0.04)" }}>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-3">Choose Your Package</p>
+                          <div className="grid grid-cols-2 gap-3">
+                            <button
+                              onClick={() => setSelectedPackage("standard")}
+                              className="rounded-xl p-4 border text-left transition-all"
+                              style={{
+                                borderColor: selectedPackage === "standard" ? GOLD : "rgba(255,255,255,0.08)",
+                                background: selectedPackage === "standard" ? "rgba(201,162,39,0.15)" : "rgba(255,255,255,0.02)",
+                                boxShadow: selectedPackage === "standard" ? `0 0 16px rgba(201,162,39,0.2)` : "none",
+                              }}
+                            >
+                              <p className="text-xs font-bold text-white mb-0.5">Standard</p>
+                              <p className="text-xl font-black mb-0.5" style={{ color: GOLD }}>₦14,000</p>
+                              <p className="text-[10px] text-white/40">All 6 streams</p>
+                            </button>
+                            <button
+                              onClick={() => setSelectedPackage("prime")}
+                              className="rounded-xl p-4 border text-left transition-all relative overflow-hidden"
+                              style={{
+                                borderColor: selectedPackage === "prime" ? GOLD : "rgba(201,162,39,0.2)",
+                                background: selectedPackage === "prime" ? "rgba(201,162,39,0.18)" : "rgba(201,162,39,0.05)",
+                                boxShadow: selectedPackage === "prime" ? `0 0 20px rgba(201,162,39,0.25)` : "none",
+                              }}
+                            >
+                              {selectedPackage === "prime" && (
+                                <div className="absolute top-2 right-2 w-4 h-4 rounded-full flex items-center justify-center" style={{ background: GOLD }}>
+                                  <CheckCircle size={10} style={{ color: "#0C0900" }} />
+                                </div>
+                              )}
+                              <p className="text-xs font-bold text-white mb-0.5">Glam Prime ⭐</p>
+                              <p className="text-xl font-black mb-0.5" style={{ color: GOLD }}>₦20,000</p>
+                              <p className="text-[10px] text-white/40">3× gains + GlamAI</p>
+                            </button>
+                          </div>
+                          <p className="text-[10px] text-white/25 mt-3 text-center">You can change this at any time before paying</p>
+                        </div>
+                      )}
+
+                      {/* Welcome bonus banner */}
                       <div
                         className="rounded-2xl p-4 mb-6 flex items-center gap-3"
                         style={{
@@ -1005,20 +1037,21 @@ export default function Register() {
                           <Sparkles size={16} style={{ color: GOLD }} />
                         </div>
                         <div>
-                          <p className="text-xs font-black uppercase tracking-wider" style={{ color: GOLD }}>New Month Special Deal</p>
-                          <p className="text-xs text-white/50 mt-0.5">
-                            You're saving{" "}
-                            <span className="font-bold" style={{ color: GOLD }}>
-                              {country.symbol}{(country.code === "NG" ? 14000 : Math.round(country.amount * 14 / 13) - country.amount).toLocaleString()}
-                            </span>
-                            {" "}this month —{" "}
-                            <span className="line-through text-white/30">
-                              {country.symbol}{(country.code === "NG" ? 14000 : Math.round(country.amount * 14 / 13)).toLocaleString()}
-                            </span>
-                            {" "}→{" "}
-                            <span className="font-bold text-white">{country.symbol}{country.amount.toLocaleString()}</span>
+                          <p className="text-xs font-black uppercase tracking-wider" style={{ color: GOLD }}>
+                            {country.code === "NG"
+                              ? selectedPackage === "prime" ? "Glam Prime — Best Value Package" : "Standard Package Selected"
+                              : "One-Time Payment · Lifetime Access"}
                           </p>
-                          <p className="text-[10px] text-white/30 mt-1">Plus {country.symbol}{welcomeBonus(country).toLocaleString()} welcome bonus credited on activation · No monthly fees ever</p>
+                          <p className="text-xs text-white/50 mt-0.5">
+                            {country.code === "NG"
+                              ? selectedPackage === "prime"
+                                ? "3× daily gains, full GlamAI, ₦20,000 Glam Fee bonus + ₦16,000 Associates Bonus"
+                                : "All 6 income streams, GlamWorks, Glam Fitness, GlamFaceTime, Glam Lingua + more"
+                              : `Transfer ${country.symbol}${country.amount.toLocaleString()} ${country.currency} to the account below`}
+                          </p>
+                          <p className="text-[10px] text-white/30 mt-1">
+                            Welcome Bonus: {country.symbol}{welcomeBonus(country).toLocaleString()} {country.currency} credited on activation · No monthly fees ever
+                          </p>
                         </div>
                       </div>
 
@@ -1070,38 +1103,31 @@ export default function Register() {
                           background: "linear-gradient(135deg, rgba(201,162,39,0.09), rgba(255,255,255,0.02))",
                         }}
                       >
-                        {/* New Month Discount badge */}
+                        {/* Package badge */}
                         <div className="flex items-center justify-center gap-2 mb-4">
                           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full"
                             style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.45)" }}>
                             <Tag size={11} style={{ color: GOLD }} />
                             <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: GOLD }}>
-                              New Month Discount
+                              {country.code === "NG"
+                                ? selectedPackage === "prime" ? "Glam Prime Package ⭐" : "Standard Package"
+                                : "Registration Fee"}
                             </span>
                           </div>
                           <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full"
                             style={{ background: "rgba(251,191,36,0.08)", border: "1px solid rgba(251,191,36,0.25)" }}>
                             <Clock size={10} className="text-amber-400 animate-pulse" />
-                            <span className="text-[10px] font-bold text-amber-400">Expires in 24hrs</span>
+                            <span className="text-[10px] font-bold text-amber-400">One-time only</span>
                           </div>
                         </div>
 
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-2 text-center">Amount Due</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-2 text-center">Amount to Transfer</p>
 
-                        {/* Pricing: original struck-through → discounted big */}
+                        {/* Clean price display */}
                         <div className="flex flex-col items-center mb-1">
-                          <div className="flex items-center gap-1.5 mb-1">
-                            <span className="text-lg font-semibold text-white/30 line-through">
-                              {country.symbol}{(country.code === "NG" ? 14000 : Math.round(country.amount * 14 / 13)).toLocaleString()}
-                            </span>
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded text-red-300"
-                              style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.25)" }}>
-                              SAVE {country.symbol}{(country.code === "NG" ? 1000 : Math.round(country.amount * 14 / 13) - country.amount).toLocaleString()}
-                            </span>
-                          </div>
                           <div className="flex items-end gap-1">
                             <span className="text-2xl font-bold mb-1.5" style={{ color: GOLD }}>{country.symbol}</span>
-                            <span className="text-7xl font-black text-white leading-none tracking-tight">{country.amount.toLocaleString()}</span>
+                            <span className="text-7xl font-black text-white leading-none tracking-tight">{effectiveAmount.toLocaleString()}</span>
                           </div>
                         </div>
 
@@ -1138,9 +1164,11 @@ export default function Register() {
                         </button>
                       </div>
 
-                      {/* ── Bank Transfer Details (non-Nigeria only) ── */}
-                      {country.code !== "NG" && (() => {
-                        const options = PAYMENT_DETAILS[country.code];
+                      {/* ── Bank Transfer Details (ALL users) ── */}
+                      {(() => {
+                        const options = country.code === "NG"
+                          ? PAYMENT_DETAILS["NG"]
+                          : PAYMENT_DETAILS[country.code];
                         if (!options) return (
                           <div className="rounded-2xl p-5 mb-5 border border-white/[0.07] text-center"
                             style={{ background: "rgba(255,255,255,0.02)" }}>
@@ -1155,7 +1183,7 @@ export default function Register() {
                             <div className="px-5 py-3 border-b flex items-center justify-between"
                               style={{ borderColor: "rgba(201,162,39,0.15)", background: "rgba(201,162,39,0.07)" }}>
                               <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-                                Transfer Payment Details
+                                Bank Transfer Details
                               </span>
                               <span className="text-[10px] text-white/35">{country.flag} {country.name}</span>
                             </div>
@@ -1169,7 +1197,7 @@ export default function Register() {
                             <div className="px-5 py-3 border-t text-center"
                               style={{ borderColor: "rgba(201,162,39,0.15)", background: "rgba(201,162,39,0.04)" }}>
                               <p className="text-[11px] text-white/40 leading-relaxed">
-                                After transferring, tap <strong className="text-white/60">"Upload Payment Receipt"</strong> below and send your screenshot.
+                                Transfer exactly <strong style={{ color: GOLD }}>{feeLabel}</strong> to the account above, then tap <strong className="text-white/60">"Upload Payment Receipt"</strong> and send your screenshot.
                               </p>
                             </div>
                           </div>
@@ -1187,42 +1215,18 @@ export default function Register() {
                       </div>
 
 
-                      {country.code === "NG" ? (
-                        <>
-                          {/* Nigeria — Korapay online payment */}
-                          <button
-                            onClick={handleKoraPay}
-                            disabled={payLoading}
-                            className="btn-gold w-full py-4 text-[15px] font-bold flex items-center justify-center gap-2 mb-3 disabled:opacity-60 disabled:cursor-not-allowed"
-                            style={{ borderRadius: "12px" }}
-                          >
-                            {payLoading
-                              ? <Loader2 size={18} className="animate-spin" />
-                              : <>Pay Instantly Online — {feeLabel} <ArrowRight size={14} /></>}
-                          </button>
-                          {payError && (
-                            <p className="text-red-400 text-xs text-center mb-3">{payError}</p>
-                          )}
-                          <p className="text-center text-xs text-white/25 mb-3">
-                            Secured by Korapay · Card, Bank Transfer & USSD accepted
-                          </p>
-                        </>
-                      ) : (
-                        <>
-                          {/* Non-Nigeria — bank transfer + receipt upload */}
-                          <button
-                            onClick={() => setStep("receipt")}
-                            className="btn-gold w-full py-4 text-[15px] font-bold flex items-center justify-center gap-2 mb-3"
-                            style={{ borderRadius: "12px" }}
-                          >
-                            <Upload size={16} />
-                            I've Made the Transfer — Upload Receipt
-                          </button>
-                          <p className="text-center text-[11px] text-white/30 mb-3 leading-relaxed">
-                            Transfer to the account above, then tap the button to upload your payment screenshot for confirmation.
-                          </p>
-                        </>
-                      )}
+                      {/* All users — unified receipt upload CTA */}
+                      <button
+                        onClick={() => setStep("receipt")}
+                        className="btn-gold w-full py-4 text-[15px] font-bold flex items-center justify-center gap-2 mb-3"
+                        style={{ borderRadius: "12px" }}
+                      >
+                        <Upload size={16} />
+                        I've Paid — Upload My Receipt
+                      </button>
+                      <p className="text-center text-[11px] text-white/30 mb-3 leading-relaxed">
+                        Transfer <strong style={{ color: GOLD }}>{feeLabel}</strong> to the account above, upload your payment screenshot, and your account will be activated within 24 hours.
+                      </p>
 
 
                       {/* WhatsApp help button */}

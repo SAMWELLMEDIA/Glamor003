@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import {
   Briefcase, Eye, Activity, Video, Languages, Globe,
   CheckCircle, Menu, X, ArrowRight, ChevronDown, ChevronUp,
-  DollarSign,
+  DollarSign, Star, Zap, Crown,
 } from "lucide-react";
 
 const GOLD = "#C9A227";
@@ -61,7 +61,7 @@ const steps = [
   {
     number: "02",
     title: "Pay the One-Time Fee",
-    desc: "Complete the ₦13,000 one-time registration fee via Flutterwave — bank transfer, card, or mobile money all accepted. No recurring charges ever.",
+    desc: "Choose your package — Standard (₦14,000) or Glam Prime (₦20,000) — and transfer to our Sterling Bank account. No recurring charges ever.",
   },
   {
     number: "03",
@@ -83,7 +83,7 @@ const steps = [
 const faqs = [
   {
     q: "Is Glamour platform legit in Nigeria?",
-    a: "Yes — Glamour is a legitimate, European-backed digital engagement platform operating across Africa. It partners with artists, brands, and European companies to connect African talent with real income opportunities. There is a one-time ₦13,000 registration fee for lifetime premium access (currently discounted from ₦14,000 for the new month). Glamour does not promise guaranteed returns — earnings depend on the tasks you complete.",
+    a: "Yes — Glamour is a legitimate, European-backed digital engagement platform operating across Africa. It partners with artists, brands, and European companies to connect African talent with real income opportunities. There is a one-time registration fee (Standard ₦14,000 or Glam Prime ₦20,000) for lifetime premium access — no monthly charges ever. Glamour does not promise guaranteed returns — earnings depend on the tasks you complete.",
     tag: "Legitimacy",
   },
   {
@@ -123,12 +123,12 @@ const faqs = [
   },
   {
     q: "How do I register on Glamour?",
-    a: "Click the 'Get Started' button on this page, fill in your details (full name, email, phone, password), then complete the one-time ₦13,000 payment (new month special — was ₦14,000) by transferring to the provided bank account and uploading your receipt. Your account is reviewed and activated by the Glamour team, usually within 24 hours.",
+    a: "Click 'Get Started', choose your package (Standard ₦14,000 or Glam Prime ₦20,000), fill in your details, then transfer to our Sterling Bank account (Glamour Fee FLW, 8810780504) and upload your payment receipt. Your account is reviewed and activated by the Glamour team, usually within 24 hours.",
     tag: "Registration",
   },
   {
     q: "Is the Glamour registration fee a monthly charge?",
-    a: "No. The registration fee (currently ₦13,000 — discounted from ₦14,000 for the new month) is a one-time lifetime fee. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges of any kind.",
+    a: "No. The registration fee (Standard ₦14,000 or Glam Prime ₦20,000) is a one-time lifetime fee. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges of any kind.",
     tag: "Fees",
   },
   {
@@ -138,14 +138,29 @@ const faqs = [
   },
 ];
 
-const includedItems = [
-  "Full access to all 6 income streams",
-  "GlamWorks remote job matching",
-  "Daily Glam Status reward tasks",
+const standardFeatures = [
+  "All 6 income streams unlocked",
+  "GlamWorks: €2 per hour remote work",
+  "Glam Status content rewards",
   "Glam Fitness activity tracker",
-  "SkillUp mentorship & training",
-  "24/7 dedicated member support",
-  "Lifetime platform access — no renewals",
+  "GlamFaceTime: €2 per hour",
+  "Glam Lingua: €2 per hour",
+  "Glam Link Bonus: ₦12,000 (€6)",
+  "Glam Reward: ₦10,000 (€5)",
+  "24/7 member support",
+  "Lifetime access — no renewals",
+];
+
+const primeFeatures = [
+  "Everything in Standard",
+  "Glam Fee Bonus: €10 (₦20,000)",
+  "Glam Reward: €10 (₦20,000) — doubled",
+  "Glam Associates Bonus: €8 (₦16,000)",
+  "Daily GlamGains multiplier: ×3",
+  "Full Access to GlamAI",
+  "Priority withdrawal processing",
+  "Exclusive Prime member badge",
+  "Lifetime access — no renewals",
 ];
 
 /* ─── Helpers ─── */
@@ -437,7 +452,7 @@ export default function Home() {
               transition={{ duration: 0.6, delay: 0.7 }}
               className="text-xs text-white/30 mt-7"
             >
-              🎉 New Month Deal — ₦13,000 (was ₦14,000) · No monthly fees · Lifetime access
+              🎉 Two Packages — Standard ₦14,000 · Glam Prime ₦20,000 · No monthly fees · Lifetime access
             </motion.p>
 
             {/* Live signups tracker */}
@@ -692,91 +707,162 @@ export default function Home() {
       {/* ───────────── PRICING ───────────── */}
       <section id="pricing" className="py-28 border-t border-white/[0.06]">
         <div className="max-w-6xl mx-auto px-6">
-          <Reveal className="text-center mb-16">
-            <span className="section-chip mb-6">Membership</span>
+          <Reveal className="text-center mb-5">
+            <span className="section-chip mb-6">Choose Your Package</span>
             <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-4">
               One Fee. Lifetime{" "}
               <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Access.</span>
             </h2>
-            <p className="text-white/45 text-[15px] max-w-md mx-auto leading-relaxed">
-              Pay once and unlock every feature Glamour offers — forever. No subscriptions, no hidden charges.
+            <p className="text-white/45 text-[15px] max-w-lg mx-auto leading-relaxed">
+              Pay once and unlock your income streams — forever. No subscriptions, no monthly charges ever. Pick the package that matches your goals.
             </p>
           </Reveal>
 
-          <Reveal delay={0.1}>
-            <div className="max-w-lg mx-auto">
+          {/* Live social proof */}
+          <Reveal delay={0.05} className="flex items-center justify-center gap-3 mb-12">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" style={{ animation: "ping 1.2s cubic-bezier(0,0,0.2,1) infinite" }} />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400" />
+            </span>
+            <p className="text-sm text-white/50"><span className="font-bold text-white">2,400+</span> members joined this month · <span className="font-bold text-white">€2M+</span> paid out to members</p>
+          </Reveal>
+
+          {/* Two package cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+
+            {/* Standard Card */}
+            <Reveal delay={0.1}>
               <div
-                className="relative rounded-3xl overflow-hidden border"
+                className="relative rounded-3xl overflow-hidden border h-full flex flex-col"
                 style={{
-                  borderColor: "rgba(201,162,39,0.35)",
-                  background: "linear-gradient(145deg, rgba(201,162,39,0.06) 0%, rgba(255,255,255,0.02) 100%)",
-                  boxShadow: "0 0 80px rgba(201,162,39,0.08), 0 30px 60px rgba(0,0,0,0.5)",
+                  borderColor: "rgba(255,255,255,0.1)",
+                  background: "rgba(255,255,255,0.03)",
                 }}
               >
-                {/* Top badge */}
-                <div
-                  className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest"
-                  style={{ background: GOLD, color: "#0C0900" }}
-                >
-                  Recommended
-                </div>
-
-                <div className="p-10 pt-12">
-                  <h3 className="text-xl font-bold text-white mb-1 text-center">Premium Access</h3>
-                  <p className="text-center text-white/35 text-xs mb-8">One-time payment · Lifetime access · Everything included</p>
-
-                  {/* New Month Discount badge */}
-                  <div className="flex justify-center mb-4">
-                    <span
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-                      style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.35)", color: GOLD }}
-                    >
-                      🎉 New Month Special — ~7% Off
-                    </span>
-                  </div>
-
-                  {/* Price */}
-                  <div className="text-center mb-10">
-                    <p className="text-white/30 text-sm line-through mb-1">₦14,000</p>
-                    <div className="flex items-start justify-center gap-1">
-                      <span className="text-2xl font-bold mt-2" style={{ color: GOLD }}>₦</span>
-                      <span className="text-7xl font-black text-white leading-none">13,000</span>
+                <div className="p-8 flex flex-col flex-1">
+                  <div className="flex items-center gap-2.5 mb-2">
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.2)" }}>
+                      <Zap size={16} style={{ color: GOLD }} />
                     </div>
-                    <p className="text-white/30 text-xs mt-2">No recurring charges. Ever. · Save ₦1,000 this month</p>
+                    <div>
+                      <h3 className="text-base font-bold text-white leading-none">Standard</h3>
+                      <p className="text-[10px] text-white/30 mt-0.5">Entry package · All 6 streams</p>
+                    </div>
                   </div>
 
-                  {/* Divider */}
-                  <div className="divider mb-8" />
+                  <div className="mt-6 mb-6">
+                    <div className="flex items-end gap-1">
+                      <span className="text-xl font-bold mb-1.5" style={{ color: GOLD }}>₦</span>
+                      <span className="text-5xl font-black text-white leading-none">14,000</span>
+                    </div>
+                    <p className="text-xs text-white/30 mt-1.5">NGN · One-time · No monthly fees</p>
+                  </div>
 
-                  {/* Included items */}
-                  <ul className="space-y-4 mb-10">
-                    {includedItems.map((item, i) => (
-                      <li key={i} className="flex items-center gap-3 text-sm">
-                        <span
-                          className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
-                          style={{ background: "rgba(201,162,39,0.15)" }}
-                        >
-                          <CheckCircle size={12} style={{ color: GOLD }} />
-                        </span>
-                        <span className="text-white/75">{item}</span>
+                  <div className="divider mb-6" />
+
+                  <ul className="space-y-3 mb-8 flex-1">
+                    {standardFeatures.map((item, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-sm">
+                        <CheckCircle size={13} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
+                        <span className="text-white/65">{item}</span>
                       </li>
                     ))}
                   </ul>
 
                   <Link
-                    href="/register"
-                    className="btn-gold block w-full text-center py-4 text-[15px] font-bold"
-                    style={{ borderRadius: "14px" }}
+                    href="/register?package=standard"
+                    className="btn-outline-gold block w-full text-center py-3.5 text-[14px] font-bold"
+                    style={{ borderRadius: "12px" }}
                   >
-                    Get Premium Access
+                    Start with Standard
                   </Link>
-
-                  <p className="text-center text-white/25 text-[11px] mt-5">
-                    Secure payment via Flutterwave · Instant activation
-                  </p>
+                  <p className="text-center text-white/20 text-[10px] mt-3">Bank transfer · Receipt upload · Lifetime access</p>
                 </div>
               </div>
+            </Reveal>
+
+            {/* Glam Prime Card — highlighted */}
+            <Reveal delay={0.15}>
+              <div
+                className="relative rounded-3xl overflow-hidden border h-full flex flex-col"
+                style={{
+                  borderColor: "rgba(201,162,39,0.5)",
+                  background: "linear-gradient(145deg, rgba(201,162,39,0.09) 0%, rgba(255,255,255,0.02) 100%)",
+                  boxShadow: "0 0 60px rgba(201,162,39,0.1), 0 30px 60px rgba(0,0,0,0.5)",
+                }}
+              >
+                {/* Most Popular badge */}
+                <div
+                  className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest"
+                  style={{ background: GOLD, color: "#0C0900" }}
+                >
+                  ⭐ Most Popular
+                </div>
+
+                <div className="p-8 pt-10 flex flex-col flex-1">
+                  <div className="flex items-center gap-2.5 mb-2">
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.2)", border: `1px solid ${GOLD}50` }}>
+                      <Crown size={16} style={{ color: GOLD }} />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold text-white leading-none">Glam Prime</h3>
+                      <p className="text-[10px] text-white/40 mt-0.5">NEW RELEASE · Best value</p>
+                    </div>
+                  </div>
+
+                  {/* NEW RELEASE banner */}
+                  <div className="mt-3 mb-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full w-fit" style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.4)" }}>
+                    <Star size={11} style={{ color: GOLD }} />
+                    <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: GOLD }}>3× Daily Glam Gains · Full GlamAI Access</span>
+                  </div>
+
+                  <div className="mt-4 mb-6">
+                    <div className="flex items-end gap-1">
+                      <span className="text-xl font-bold mb-1.5" style={{ color: GOLD }}>₦</span>
+                      <span className="text-5xl font-black text-white leading-none">20,000</span>
+                    </div>
+                    <p className="text-xs text-white/30 mt-1.5">NGN · One-time · No monthly fees</p>
+                  </div>
+
+                  <div className="divider mb-6" />
+
+                  <ul className="space-y-3 mb-8 flex-1">
+                    {primeFeatures.map((item, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-sm">
+                        <CheckCircle size={13} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
+                        <span className={i === 0 ? "text-white font-semibold" : "text-white/75"}>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <Link
+                    href="/register?package=prime"
+                    className="btn-gold block w-full text-center py-3.5 text-[15px] font-bold"
+                    style={{ borderRadius: "12px" }}
+                  >
+                    Get Glam Prime — ₦20,000
+                  </Link>
+                  <p className="text-center text-white/25 text-[10px] mt-3">Bank transfer · Receipt upload · Lifetime access</p>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* Flyer images for social proof */}
+          <Reveal delay={0.2} className="mt-14 max-w-4xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="rounded-2xl overflow-hidden border border-white/[0.08] shadow-lg">
+                <img src="/glam-prime-flyer.jpg" alt="Glam Prime Package Details" className="w-full h-auto object-cover" />
+              </div>
+              <div className="rounded-2xl overflow-hidden border border-white/[0.08] shadow-lg">
+                <img src="/glam-earning-structure.jpg" alt="Glam Earning Structure" className="w-full h-auto object-cover" />
+              </div>
             </div>
+          </Reveal>
+
+          {/* Bottom assurance row */}
+          <Reveal delay={0.25} className="text-center mt-10">
+            <p className="text-white/30 text-xs">🔒 Secure bank transfer · Manual receipt verification · 100% lifetime access guaranteed</p>
           </Reveal>
         </div>
       </section>
@@ -841,7 +927,7 @@ export default function Home() {
                 Register Now — Get Started Today
                 <ArrowRight size={16} />
               </Link>
-              <p className="text-white/25 text-xs mt-4">🎉 New Month Deal: ₦13,000 (was ₦14,000) · No monthly fees · Instant activation</p>
+              <p className="text-white/25 text-xs mt-4">Standard ₦14,000 · Glam Prime ₦20,000 · No monthly fees · Instant activation</p>
             </Reveal>
           </div>
         </div>
@@ -997,7 +1083,7 @@ export default function Home() {
                   href="/register"
                   className="btn-gold inline-flex items-center gap-2 px-9 py-4 text-base"
                 >
-                  Get Started — ₦13,000 🎉
+                  Choose Your Package — Join Today
                   <ArrowRight size={16} />
                 </Link>
                 <p className="text-white/25 text-xs mt-5">Secure · One-time fee · Instant access</p>
@@ -1053,7 +1139,7 @@ export default function Home() {
             <div>
               <h6 className="text-xs font-semibold uppercase tracking-widest text-white/30 mb-5">Join</h6>
               <p className="text-sm text-white/40 mb-5 leading-relaxed">
-                🎉 New Month Deal: ₦13,000 · Lifetime access · Start today.
+                Standard ₦14,000 · Glam Prime ₦20,000 · Lifetime access · Start today.
               </p>
               <Link href="/register" className="btn-gold inline-block px-5 py-2.5 text-sm">
                 Register Now
@@ -1089,7 +1175,7 @@ export default function Home() {
             boxShadow: "0 8px 40px rgba(201,162,39,0.45), 0 2px 8px rgba(0,0,0,0.6)",
           }}
         >
-          Register Now — ₦13,000 🎉
+          Get Started — Join Glamour Today
           <ArrowRight size={15} />
         </Link>
       </motion.div>

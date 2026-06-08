@@ -51,7 +51,7 @@ router.post("/users/import", async (req, res) => {
           country: u.country,
           countryCode: u.countryCode || "NG",
           currency: u.currency || "NGN",
-          amount: u.amount || 13000,
+          amount: u.amount || 14000,
           package: "Standard",
           paymentStatus: "Pending",
         });

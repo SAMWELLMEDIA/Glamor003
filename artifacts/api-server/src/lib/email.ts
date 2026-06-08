@@ -515,10 +515,12 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
     <tr>
       <td style="padding:10px 25px;">
         <div style="text-align:center;padding:20px;border-radius:14px;background:linear-gradient(135deg,rgba(201,162,39,0.12),rgba(201,162,39,0.04));border:1px solid rgba(201,162,39,0.3);">
-          <p style="margin:0 0 4px;color:${T4};font-size:11px;letter-spacing:1px;text-transform:uppercase;">🎉 New Month Special Price</p>
-          <p style="margin:0 0 4px;color:${T4};font-size:13px;text-decoration:line-through;">Was ₦14,000</p>
-          <h2 style="margin:4px 0 2px;color:${GOLD};font-size:38px;font-weight:900;line-height:1;">₦13,000</h2>
-          <p style="margin:0 0 10px;color:#86efac;font-size:12px;font-weight:700;">Save ₦1,000 — This Month Only</p>
+          <p style="margin:0 0 4px;color:${T4};font-size:11px;letter-spacing:1px;text-transform:uppercase;">✦ Registration Fee — One-Time Only</p>
+          <h2 style="margin:4px 0 2px;color:${GOLD};font-size:38px;font-weight:900;line-height:1;">₦14,000</h2>
+          <p style="margin:0 0 4px;color:${T4};font-size:12px;">Standard Package · All 6 income streams</p>
+          <p style="margin:0 0 2px;color:${GOLD};font-size:13px;font-weight:800;">— or —</p>
+          <h2 style="margin:2px 0 2px;color:${GOLD};font-size:28px;font-weight:900;line-height:1;">₦20,000</h2>
+          <p style="margin:0 0 10px;color:${T4};font-size:12px;">Glam Prime ⭐ · 3× gains + GlamAI</p>
           <div style="height:1px;background:rgba(201,162,39,0.2);margin:10px 0;"></div>
           <p style="margin:6px 0 0;color:${T4};font-size:12px;letter-spacing:1px;text-transform:uppercase;">Plus Your Activation Bonus</p>
           <h3 style="margin:4px 0;color:${GOLD};font-size:22px;font-weight:900;">₦12,000 Welcome Bonus</h3>
@@ -531,11 +533,11 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
     <tr>
       <td style="padding:10px 25px;">
         <div style="background:#431407;border:2px solid #f97316;border-radius:14px;padding:18px 22px;text-align:center;">
-          <p style="margin:0 0 6px;font-size:17px;font-weight:800;color:#ffffff;">⏰ ${month} Only — Don't Miss This</p>
+          <p style="margin:0 0 6px;font-size:17px;font-weight:800;color:#ffffff;">⏰ Don't Miss Your Spot — Join Today</p>
           <p style="margin:0;font-size:14px;color:#fdba74;line-height:1.6;">
-            This <strong style="color:#ffffff;">₦13,000 discounted price</strong> is only available this month.<br/>
-            It goes back to <strong style="color:#fbbf24;font-size:16px;">₦14,000</strong> next month and eventually rises to <strong style="color:#fbbf24;">₦21,000</strong>.<br/>
-            <span style="font-size:13px;color:#fed7aa;">Activate now and lock in lifetime access at the lowest price.</span>
+            Standard (₦14,000) or Glam Prime (₦20,000) — <strong style="color:#ffffff;">one-time fee, lifetime access.</strong><br/>
+            Transfer to <strong style="color:#fbbf24;">Sterling Bank · Glamour Fee FLW · 8810780504</strong> and upload your receipt.<br/>
+            <span style="font-size:13px;color:#fed7aa;">Your account will be activated within 24 hours.</span>
           </p>
         </div>
       </td>
@@ -550,7 +552,7 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
 
     <!-- CTA -->
     ${ctaRow(
-      "✨ Activate at ₦13,000 — This Month Only →",
+      "✨ Complete Your Registration — Upload Your Receipt →",
       resumeLink,
       "Tap the button to complete your registration — your details are already saved."
     )}
