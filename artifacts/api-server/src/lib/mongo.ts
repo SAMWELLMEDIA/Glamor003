@@ -128,27 +128,33 @@ export async function importMongoToPostgres(
     const mongoUsers = await col.find().toArray();
     if (mongoUsers.length === 0) return { imported: 0, skipped: 0 };
 
-    const mapped = mongoUsers.map((u) => ({
-      id: u.id || u._id,
-      fullName: u.fullName || u.full_name || "",
-      email: u.email || "",
-      phone: u.phone || "",
-      country: u.country || "",
-      countryCode: u.countryCode || u.country_code || "NG",
-      currency: u.currency || "NGN",
-      amount: u.amount || 14000,
-      package: u.package || "Standard",
-      paymentStatus: u.paymentStatus || u.payment_status || "Pending",
-      userKey: u.userKey || u.user_key || null,
-      receiptUrl: u.receiptUrl || u.receipt_url || null,
-      receiptNote: u.receiptNote || u.receipt_note || null,
-      senderName: u.senderName || u.sender_name || null,
-      receiptSubmittedAt: u.receiptSubmittedAt || u.receipt_submitted_at || null,
-      verificationStatus: u.verificationStatus || u.verification_status || null,
-      passwordHash: u.passwordHash || u.password_hash || null,
-      createdAt: u.createdAt || u.created_at || new Date().toISOString(),
-      updatedAt: u.updatedAt || u.updated_at || new Date().toISOString(),
-    }));
+    const mapped = mongoUsers.map((u) => {
+      const amountVal = u.amount || u.amount === 0 ? u.amount : 14000;
+      const parsedAmount = typeof amountVal === "string" ? parseInt(amountVal, 10) || 14000 : (typeof amountVal === "number" ? amountVal : 14000);
+      const created = u.createdAt || u.created_at || new Date().toISOString();
+      const updated = u.updatedAt || u.updated_at || new Date().toISOString();
+      return {
+        id: u.id || u._id,
+        fullName: u.fullName || u.full_name || "",
+        email: u.email || "",
+        phone: u.phone || "",
+        country: u.country || "",
+        countryCode: u.countryCode || u.country_code || "NG",
+        currency: u.currency || "NGN",
+        amount: parsedAmount,
+        package: u.package || "Standard",
+        paymentStatus: u.paymentStatus || u.payment_status || "Pending",
+        userKey: u.userKey || u.user_key || null,
+        receiptUrl: u.receiptUrl || u.receipt_url || null,
+        receiptNote: u.receiptNote || u.receipt_note || null,
+        senderName: u.senderName || u.sender_name || null,
+        receiptSubmittedAt: u.receiptSubmittedAt || u.receipt_submitted_at || null,
+        verificationStatus: u.verificationStatus || u.verification_status || null,
+        passwordHash: u.passwordHash || u.password_hash || null,
+        createdAt: typeof created === "string" ? new Date(created) : (created instanceof Date ? created : new Date()),
+        updatedAt: typeof updated === "string" ? new Date(updated) : (updated instanceof Date ? updated : new Date()),
+      };
+    });
 
     // Deduplicate by email (keep first valid), assign new IDs where missing
     const seen = new Set<string>();

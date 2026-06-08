@@ -1,0 +1,2 @@
+- [MongoDB → PostgreSQL import](mongodb-postgres-import.md) — Date field type mismatch was the root cause of all 2,813 inserts failing silently
+- [MongoDB data structure](mongodb-schema.md) — Uses camelCase fields (createdAt, updatedAt) not snake_case; _id is always UUID string, id field is always present

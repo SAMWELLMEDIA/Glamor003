@@ -738,6 +738,7 @@ router.post("/mongo/import", async (_req, res) => {
     const result = await importMongoToPostgres(async (users) => {
       const inserted: string[] = [];
       const skipped: string[] = [];
+      const firstErrors: string[] = [];
       for (const u of users) {
         try {
           await db.insert(usersTable).values({
@@ -762,9 +763,15 @@ router.post("/mongo/import", async (_req, res) => {
             updatedAt: u.updatedAt,
           });
           inserted.push(u.email);
-        } catch {
+        } catch (e: any) {
+          if (firstErrors.length < 5) {
+            firstErrors.push(`${u.email}: ${e?.message || String(e)}`);
+          }
           skipped.push(u.email);
         }
+      }
+      if (firstErrors.length > 0) {
+        logger.warn({ firstErrors }, "First import errors");
       }
       return { inserted: inserted.length, skipped: skipped.length };
     });
