@@ -338,7 +338,8 @@ export function welcomeEmailHtml(fullName: string, email: string): string {
   `);
 }
 
-export function paymentConfirmationEmailHtml(fullName: string, userKey: string): string {
+export function paymentConfirmationEmailHtml(fullName: string, userKey: string, packageName?: string): string {
+  const isGlamPrime = packageName === "Glam Prime";
   return shell(`
     ${header()}
     ${titleRow("Payment Confirmed ✓", "Your Glamour account is now fully active")}
@@ -346,6 +347,15 @@ export function paymentConfirmationEmailHtml(fullName: string, userKey: string):
       <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
       <p>Your payment has been verified and your account is now <strong style="color:${GOLD};">live and active</strong>. Welcome to the Glamour family — your earning journey starts today.</p>
     `)}
+    <tr>
+      <td style="padding:6px 25px 4px;">
+        <div style="text-align:center;padding:10px 18px;border-radius:10px;${isGlamPrime ? `background:linear-gradient(90deg,rgba(201,162,39,0.18),rgba(201,162,39,0.08));border:1px solid rgba(201,162,39,0.4);` : `background:rgba(148,163,184,0.08);border:1px solid rgba(148,163,184,0.2);`}">
+          <p style="margin:0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:${isGlamPrime ? GOLD : T4};">
+            ${isGlamPrime ? "✦ Glam Prime Member" : "Standard Member"}
+          </p>
+        </div>
+      </td>
+    </tr>
     ${keyCard(userKey)}
     ${stepsCard("Get started in 4 easy steps:", [
       "Download the Glamour app on your phone",
@@ -686,7 +696,7 @@ function adminNewUserHtml(user: { fullName: string; email: string; phone: string
   `);
 }
 
-function adminPaymentHtml(user: { fullName: string; email: string; country: string; amount: number; currency: string; userKey: string }): string {
+function adminPaymentHtml(user: { fullName: string; email: string; country: string; amount: number; currency: string; userKey: string; package?: string }): string {
   return adminShell(`
     <tr><td style="padding:24px 25px 10px;background-color:#0a2e18;border-bottom:1px solid #1a4d2e;">
       <p style="margin:0 0 2px;font-size:10px;font-weight:700;letter-spacing:2px;color:#4ade80;text-transform:uppercase;">Admin Alert</p>
@@ -697,6 +707,7 @@ function adminPaymentHtml(user: { fullName: string; email: string; country: stri
       { label: "Full Name",   value: user.fullName,  gold: true },
       { label: "Email",       value: user.email },
       { label: "Country",     value: user.country },
+      { label: "Package",     value: user.package || "Standard", gold: user.package === "Glam Prime" },
       { label: "Amount Paid", value: `${user.currency} ${user.amount.toLocaleString()}`, gold: true },
       { label: "User Key",    value: user.userKey,   gold: true },
       { label: "Status",      value: "✅ Paid & Active" },
@@ -718,12 +729,12 @@ export async function sendWelcomeEmail(user: { fullName: string; email: string }
 }
 
 export async function sendPaymentConfirmationEmail(user: {
-  fullName: string; email: string; country: string; amount: number; currency: string; userKey: string;
+  fullName: string; email: string; country: string; amount: number; currency: string; userKey: string; package?: string;
 }) {
   await send(
     user.email,
     `🎉 Payment Confirmed — Your Glamour Account is Now Active!`,
-    paymentConfirmationEmailHtml(user.fullName, user.userKey)
+    paymentConfirmationEmailHtml(user.fullName, user.userKey, user.package)
   );
   if (ADMIN_EMAIL) {
     await send(ADMIN_EMAIL, `Payment Received: ${user.fullName}`, adminPaymentHtml(user));

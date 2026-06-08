@@ -768,6 +768,7 @@ export default function Admin() {
   const [search,        setSearch]        = useState("");
   const [statusFilter,  setStatusFilter]  = useState<""|"Pending"|"Paid">("");
   const [countryFilter, setCountryFilter] = useState("");
+  const [packageFilter, setPackageFilter] = useState<""|"Standard"|"Glam Prime">();
   const [countries,     setCountries]     = useState<string[]>([]);
   const [showEmailer,   setShowEmailer]   = useState(false);
   const [deletingId,    setDeletingId]    = useState<string|null>(null);
@@ -837,6 +838,7 @@ export default function Admin() {
       const p = new URLSearchParams();
       if (statusFilter)  p.set("status",  statusFilter);
       if (countryFilter) p.set("country", countryFilter);
+      if (packageFilter) p.set("pkg",     packageFilter);
       if (search)        p.set("search",  search);
       p.set("page", String(page));
       p.set("limit", String(pageSize));
@@ -853,7 +855,7 @@ export default function Admin() {
       setLastUpdated(new Date());
     } catch { setError("Failed to load users."); }
     finally { setLoading(false); }
-  }, [secret, statusFilter, countryFilter, search, page, pageSize]);
+  }, [secret, statusFilter, countryFilter, packageFilter, search, page, pageSize]);
 
   const fetchCountries = useCallback(async () => {
     if (!secret) return;
@@ -1415,6 +1417,17 @@ export default function Admin() {
                   <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
                 </div>
               )}
+              <div className="relative">
+                <Package size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
+                <select value={packageFilter ?? ""} onChange={(e) => setPackageFilter(e.target.value as any)}
+                  className="border rounded-xl pl-9 pr-8 py-2.5 text-sm text-white outline-none appearance-none"
+                  style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.07)" }}>
+                  <option value="" style={{ background: "#0f172a" }}>All Packages</option>
+                  <option value="Standard"   style={{ background: "#0f172a" }}>Standard</option>
+                  <option value="Glam Prime" style={{ background: "#0f172a" }}>Glam Prime</option>
+                </select>
+                <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
+              </div>
               <button onClick={() => setShowEmailer(true)}
                 className="sm:hidden flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold"
                 style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: `1px solid rgba(201,162,39,0.2)` }}>
@@ -1441,17 +1454,17 @@ export default function Admin() {
                 <div className="text-center py-20 text-white/30">
                   <Users size={36} className="mx-auto mb-3 opacity-30" />
                   <p className="text-sm">No users found</p>
-                  {(statusFilter || countryFilter || search) && (
-                    <button onClick={() => { setStatusFilter(""); setCountryFilter(""); setSearch(""); }}
+                  {(statusFilter || countryFilter || packageFilter || search) && (
+                    <button onClick={() => { setStatusFilter(""); setCountryFilter(""); setPackageFilter(""); setSearch(""); }}
                       className="mt-2 text-xs" style={{ color: GOLD }}>Clear filters</button>
                   )}
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm min-w-[960px]">
+                  <table className="w-full text-sm min-w-[1060px]">
                     <thead>
                       <tr className="border-b border-white/[0.06]" style={{ background: "rgba(255,255,255,0.02)" }}>
-                        {["Full Name","Username","Email","Phone Number","Payment Status","Date Registered","Actions"].map((h) => (
+                        {["Full Name","Username","Email","Phone Number","Package","Payment Status","Date Registered","Actions"].map((h) => (
                           <th key={h} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-widest text-white/25 whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
@@ -1510,6 +1523,19 @@ export default function Admin() {
                                   {cellCopied===`p-${rk}` ? <Check size={11} className="text-green-400" /> : <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>}
                                 </button>
                               </div>
+                            </td>
+
+                            {/* package */}
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <span
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"
+                                style={user.package === "Glam Prime"
+                                  ? { background: "rgba(201,162,39,0.14)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }
+                                  : { background: "rgba(148,163,184,0.1)", color: "#94a3b8", border: "1px solid rgba(148,163,184,0.2)" }
+                                }>
+                                <Package size={8} />
+                                {user.package || "Standard"}
+                              </span>
                             </td>
 
                             {/* status */}

@@ -69,7 +69,7 @@ router.post("/users/import", async (req, res) => {
 
 router.get("/users", async (req, res) => {
   try {
-    const { status, country, search, page, limit } = req.query;
+    const { status, country, search, page, limit, pkg } = req.query;
     const pageNum  = Math.max(1, parseInt(page as string, 10) || 1);
     const pageSize = Math.min(200, Math.max(1, parseInt(limit as string, 10) || 50));
 
@@ -79,6 +79,9 @@ router.get("/users", async (req, res) => {
     }
     if (country) {
       conditions.push(ilike(usersTable.country, `%${country}%`));
+    }
+    if (pkg === "Standard" || pkg === "Glam Prime") {
+      conditions.push(eq(usersTable.package, pkg));
     }
     if (search) {
       conditions.push(
@@ -274,6 +277,7 @@ router.patch("/users/:id/status", async (req, res) => {
         amount: user.amount,
         currency: user.currency,
         userKey: newUserKey,
+        package: user.package ?? undefined,
       }).catch((err) => logger.error({ err }, "Confirmation email error"));
     }
     mongoUpsertUser({ ...user }).catch(() => {});
@@ -318,6 +322,7 @@ router.patch("/users/:id/review", async (req, res) => {
         amount: user.amount,
         currency: user.currency,
         userKey: newUserKey!,
+        package: user.package ?? undefined,
       }).catch((err) => logger.error({ err }, "Confirmation email error"));
       mongoUpsertUser({ ...user }).catch(() => {});
 
