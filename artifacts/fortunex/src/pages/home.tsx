@@ -265,10 +265,11 @@ export default function Home() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const navLinks = [
+  const navLinks: Array<{ label: string; id?: string; href?: string }> = [
     { label: "About", id: "about" },
     { label: "Features", id: "features" },
     { label: "Pricing", id: "pricing" },
+    { label: "Packages", href: "/packages" },
     { label: "How to Register", id: "how-to-register" },
     { label: "FAQ", id: "faq" },
   ];
@@ -302,15 +303,21 @@ export default function Home() {
 
           {/* Desktop links */}
           <div className="hidden lg:flex items-center gap-8">
-            {navLinks.map((l) => (
-              <button
-                key={l.id}
-                onClick={() => scrollTo(l.id)}
-                className="text-[13px] text-white/60 hover:text-white font-medium transition-colors"
-              >
-                {l.label}
-              </button>
-            ))}
+            {navLinks.map((l) =>
+              l.href ? (
+                <Link key={l.href} href={l.href} className="text-[13px] text-white/60 hover:text-white font-medium transition-colors">
+                  {l.label}
+                </Link>
+              ) : (
+                <button
+                  key={l.id}
+                  onClick={() => scrollTo(l.id!)}
+                  className="text-[13px] text-white/60 hover:text-white font-medium transition-colors"
+                >
+                  {l.label}
+                </button>
+              )
+            )}
           </div>
 
           <div className="hidden lg:flex items-center gap-3">
@@ -344,15 +351,21 @@ export default function Home() {
             exit={{ opacity: 0, height: 0 }}
             className="lg:hidden bg-[#0C0900]/98 backdrop-blur-xl border-t border-white/[0.06] px-6 py-5 flex flex-col gap-5"
           >
-            {navLinks.map((l) => (
-              <button
-                key={l.id}
-                onClick={() => scrollTo(l.id)}
-                className="text-left text-sm font-medium text-white/70 hover:text-white transition-colors"
-              >
-                {l.label}
-              </button>
-            ))}
+            {navLinks.map((l) =>
+              l.href ? (
+                <Link key={l.href} href={l.href} className="text-left text-sm font-medium text-white/70 hover:text-white transition-colors">
+                  {l.label}
+                </Link>
+              ) : (
+                <button
+                  key={l.id}
+                  onClick={() => scrollTo(l.id!)}
+                  className="text-left text-sm font-medium text-white/70 hover:text-white transition-colors"
+                >
+                  {l.label}
+                </button>
+              )
+            )}
           </motion.div>
         )}
       </nav>
@@ -1121,15 +1134,22 @@ export default function Home() {
                   { label: "About", id: "about" },
                   { label: "Features", id: "features" },
                   { label: "Pricing", id: "pricing" },
+                  { label: "Packages", href: "/packages" },
                   { label: "FAQ", id: "faq" },
                 ].map((l) => (
-                  <li key={l.id}>
-                    <button
-                      onClick={() => scrollTo(l.id)}
-                      className="text-sm text-white/40 hover:text-white transition-colors"
-                    >
-                      {l.label}
-                    </button>
+                  <li key={l.id || l.href}>
+                    {l.href ? (
+                      <Link href={l.href} className="text-sm text-white/40 hover:text-white transition-colors">
+                        {l.label}
+                      </Link>
+                    ) : (
+                      <button
+                        onClick={() => scrollTo(l.id!)}
+                        className="text-sm text-white/40 hover:text-white transition-colors"
+                      >
+                        {l.label}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
