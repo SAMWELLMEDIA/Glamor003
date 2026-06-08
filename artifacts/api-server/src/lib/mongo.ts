@@ -150,8 +150,34 @@ export async function importMongoToPostgres(
       updatedAt: u.updatedAt || u.updated_at || new Date().toISOString(),
     }));
 
-    const result = await insertFn(mapped);
-    return { imported: result.inserted, skipped: result.skipped };
+    // Deduplicate by email (keep first valid), assign new IDs where missing
+    const seen = new Set<string>();
+    const deduped: any[] = [];
+    let dupCount = 0;
+    let nullIdCount = 0;
+    for (const u of mapped) {
+      if (!u.email || !u.phone || !u.country) {
+        dupCount++;
+        continue;
+      }
+      const email = u.email.toLowerCase().trim();
+      if (seen.has(email)) {
+        dupCount++;
+        continue;
+      }
+      seen.add(email);
+      if (!u.id || u.id === null || u.id === "") {
+        u.id = crypto.randomUUID();
+        nullIdCount++;
+      }
+      deduped.push(u);
+    }
+    if (nullIdCount > 0) {
+      logger.info({ nullIdCount }, "Generated new IDs for MongoDB users without id");
+    }
+
+    const result = await insertFn(deduped);
+    return { imported: result.inserted, skipped: result.skipped + dupCount };
   } catch (err) {
     logger.error({ err }, "MongoDB → PostgreSQL import failed");
     return { imported: 0, skipped: 0 };
