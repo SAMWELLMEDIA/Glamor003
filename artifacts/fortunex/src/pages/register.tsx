@@ -1265,7 +1265,7 @@ export default function Register() {
 
                       {/* WhatsApp help button */}
                       <a
-                        href={`https://wa.me/2341834513137?text=${encodeURIComponent(
+                        href={`https://wa.me/2348134513137?text=${encodeURIComponent(
                           `Hi, I'm ${form.fullName} (${form.email}) from ${country.name} and I want to complete my Glamour registration payment of ${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}${country.code === "NG" ? ` (${selectedPackage === "prime" ? "Glam Prime" : "Standard"} package)` : ""}.`
                         )}`}
                         target="_blank"
