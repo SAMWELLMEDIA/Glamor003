@@ -17,14 +17,15 @@ interface Country {
   currency: string;
   symbol: string;
   amount: number;
+  primeAmount?: number;
   region: string;
   code: string;
 }
 
 const COUNTRIES: Country[] = [
   /* West Africa */
-  { code: "NG", name: "Nigeria",       flag: "🇳🇬", currency: "NGN", symbol: "₦",    amount: 14000, region: "West Africa" },
-  { code: "GH", name: "Ghana",         flag: "🇬🇭", currency: "GHS", symbol: "GH₵",  amount: 250,   region: "West Africa" },
+  { code: "NG", name: "Nigeria",       flag: "🇳🇬", currency: "NGN", symbol: "₦",    amount: 14000, primeAmount: 20000, region: "West Africa" },
+  { code: "GH", name: "Ghana",         flag: "🇬🇭", currency: "GHS", symbol: "GH₵",  amount: 250,   primeAmount: 400,   region: "West Africa" },
   { code: "SN", name: "Senegal",       flag: "🇸🇳", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
   { code: "CI", name: "Ivory Coast",   flag: "🇨🇮", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
   { code: "ML", name: "Mali",          flag: "🇲🇱", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
@@ -77,16 +78,18 @@ const REGIONS = ["West Africa", "East Africa", "North Africa", "Southern Africa"
 
 const NIGERIA = COUNTRIES[0];
 
-/* Welcome bonus = ₦12,000 Standard / ₦18,000 Glam Prime for Nigeria; proportional for others */
+/* Welcome bonus: proportional to country base amount */
 function welcomeBonus(c: Country, pkg?: string): number {
-  if (c.code === "NG") return pkg === "prime" ? 18000 : 12000;
-  const ratio = c.amount / NIGERIA.amount;
+  const base = c.primeAmount ? (pkg === "prime" ? c.primeAmount : c.amount) : c.amount;
+  const ratio = base / NIGERIA.amount;
   const raw = Math.round(ratio * 12000);
-  if (raw < 100) return Math.round(raw / 5) * 5;       /* round to nearest 5 */
-  if (raw < 1000) return Math.round(raw / 10) * 10;   /* round to nearest 10 */
-  if (raw < 10000) return Math.round(raw / 50) * 50;  /* round to nearest 50 */
-  return Math.round(raw / 100) * 100;                 /* round to nearest 100 */
+  if (raw < 100) return Math.round(raw / 5) * 5;
+  if (raw < 1000) return Math.round(raw / 10) * 10;
+  if (raw < 10000) return Math.round(raw / 50) * 50;
+  return Math.round(raw / 100) * 100;
 }
+
+const isDualPackage = (code: string) => !!COUNTRIES.find(c => c.code === code)?.primeAmount;
 
 /* All payments now use manual bank transfer + receipt upload */
 
@@ -395,9 +398,9 @@ export default function Register() {
         const match = COUNTRIES.find((c) => c.name.toLowerCase() === u.country!.toLowerCase());
         if (match) setCountry(match);
       }
-      // Restore package selection from stored data for Nigeria users
-      if (u.currency === "NGN" || u.country?.includes("Nigeria")) {
-        if (u.package === "Glam Prime" || u.amount === 20000) {
+      // Restore package selection from stored data for dual-package countries
+      if (match && isDualPackage(match.code)) {
+        if (u.package === "Glam Prime" || u.amount === match.primeAmount) {
           setSelectedPackage("prime");
         } else {
           setSelectedPackage("standard");
@@ -440,9 +443,9 @@ export default function Register() {
     }
   }, []);
 
-  /* Effective amount for Nigeria depends on selected package; others use country.amount */
-  const effectiveAmount = country.code === "NG"
-    ? (selectedPackage === "prime" ? 20000 : 14000)
+  /* Effective amount: dual-package countries use primeAmount; others use country.amount */
+  const effectiveAmount = isDualPackage(country.code)
+    ? (selectedPackage === "prime" ? (country.primeAmount ?? country.amount) : country.amount)
     : country.amount;
 
   const set = (k: keyof FormData, v: string | boolean) =>
@@ -476,7 +479,7 @@ export default function Register() {
           countryCode: country.code,
           currency: country.currency,
           amount: effectiveAmount,
-          package: country.code === "NG" ? (selectedPackage === "prime" ? "Glam Prime" : "Standard") : "Standard",
+          package: isDualPackage(country.code) ? (selectedPackage === "prime" ? "Glam Prime" : "Standard") : "Standard",
         }),
       });
       const data = await res.json();
@@ -664,11 +667,11 @@ export default function Register() {
                       className="flex items-center gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg w-fit"
                       style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}
                     >
-                      {country.code === "NG" && selectedPackage === "prime"
+                      {isDualPackage(country.code) && selectedPackage === "prime"
                         ? <Crown size={12} style={{ color: GOLD }} />
                         : <span className="text-xs">✦</span>}
                       <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-                        {country.code === "NG"
+                        {isDualPackage(country.code)
                           ? selectedPackage === "prime" ? "Glam Prime Package" : "Standard Package"
                           : "One-Time Registration Fee"}
                       </span>
@@ -759,7 +762,7 @@ export default function Register() {
                               <p className="text-xs font-bold" style={{ color: GOLD }}>
                                 {`${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}`}
                               </p>
-                              {country.code === "NG" && (
+                              {isDualPackage(country.code) && (
                                 <span className="text-[9px] font-bold px-1 py-0.5 rounded" style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>
                                   {selectedPackage === "prime" ? <span className="flex items-center gap-1">Prime <Crown size={9} style={{ color: GOLD }} /></span> : "Standard"}
                                 </span>
@@ -919,7 +922,7 @@ export default function Register() {
 
                         {/* Terms */}
                         {/* Package selector — Nigeria users, BEFORE form submit so DB gets correct amount */}
-                        {country.code === "NG" && (
+                        {isDualPackage(country.code) && (
                           <div className="rounded-2xl p-4 border" style={{ borderColor: "rgba(201,162,39,0.25)", background: "rgba(201,162,39,0.04)" }}>
                             <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-3">Choose Your Package</p>
                             <div className="grid grid-cols-2 gap-3">
@@ -934,7 +937,7 @@ export default function Register() {
                                 }}
                               >
                                 <p className="text-xs font-bold text-white mb-0.5">Standard</p>
-                                <p className="text-lg font-black" style={{ color: GOLD }}>₦14,000</p>
+                                <p className="text-lg font-black" style={{ color: GOLD }}>{country.symbol}{country.amount.toLocaleString()}</p>
                                 <p className="text-[10px] text-white/40">All 6 streams</p>
                               </button>
                               <button
@@ -953,7 +956,7 @@ export default function Register() {
                                   </div>
                                 )}
                                 <p className="text-xs font-bold text-white mb-0.5 flex items-center gap-1">Glam Prime <Crown size={11} style={{ color: GOLD }} /></p>
-                                <p className="text-lg font-black" style={{ color: GOLD }}>₦20,000</p>
+                                <p className="text-lg font-black" style={{ color: GOLD }}>{country.symbol}{(country.primeAmount ?? country.amount).toLocaleString()}</p>
                                 <p className="text-[10px] text-white/40">3× gains + GlamAI</p>
                               </button>
                             </div>
@@ -1000,8 +1003,8 @@ export default function Register() {
                                 const match = COUNTRIES.find((c) => c.name.toLowerCase() === existingUser.country.toLowerCase());
                                 if (match) setCountry(match);
                                 // Restore package selection from stored account data
-                                if (existingUser.currency === "NGN") {
-                                  setSelectedPackage(existingUser.amount === 20000 ? "prime" : "standard");
+                                if (isDualPackage(match?.code ?? "")) {
+                                  setSelectedPackage(existingUser.amount === match?.primeAmount ? "prime" : "standard");
                                 }
                                 setExistingUser(null);
                                 setErrors({});
@@ -1041,7 +1044,7 @@ export default function Register() {
                   {step === "payment" && (
                     <>
                       {/* Package confirmation display — Nigeria users (read-only; selection was made in Step 1) */}
-                      {country.code === "NG" && (
+                      {isDualPackage(country.code) && (
                         <div className="rounded-2xl px-5 py-3 mb-6 flex items-center justify-between border"
                           style={{ borderColor: "rgba(201,162,39,0.3)", background: "rgba(201,162,39,0.05)" }}>
                           <div>
@@ -1052,9 +1055,9 @@ export default function Register() {
                           </div>
                           <div className="text-right">
                             <p className="text-xl font-black" style={{ color: GOLD }}>
-                              {selectedPackage === "prime" ? "₦20,000" : "₦14,000"}
+                              {country.symbol}{effectiveAmount.toLocaleString()}
                             </p>
-                            <p className="text-[10px] text-white/30">NGN · One-time</p>
+                            <p className="text-[10px] text-white/30">{country.currency} · One-time</p>
                           </div>
                         </div>
                       )}
@@ -1073,14 +1076,14 @@ export default function Register() {
                         </div>
                         <div>
                           <p className="text-xs font-black uppercase tracking-wider" style={{ color: GOLD }}>
-                            {country.code === "NG"
+                            {isDualPackage(country.code)
                               ? selectedPackage === "prime" ? "Glam Prime — Best Value Package" : "Standard Package Selected"
                               : "One-Time Payment · Lifetime Access"}
                           </p>
                           <p className="text-xs text-white/50 mt-0.5">
-                            {country.code === "NG"
+                            {isDualPackage(country.code)
                               ? selectedPackage === "prime"
-                                ? "3× daily gains, full GlamAI, ₦20,000 Glam Fee bonus + ₦16,000 Associates Bonus"
+                                ? "3× daily gains, full GlamAI, priority support + exclusive bonuses"
                                 : "All 6 income streams, GlamWorks, Glam Fitness, GlamFaceTime, Glam Lingua + more"
                               : `Transfer ${country.symbol}${country.amount.toLocaleString()} ${country.currency} to the account below`}
                           </p>
@@ -1144,7 +1147,7 @@ export default function Register() {
                             style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.45)" }}>
                             <Tag size={11} style={{ color: GOLD }} />
                             <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: GOLD }}>
-                              {country.code === "NG"
+                              {isDualPackage(country.code)
                                 ? selectedPackage === "prime" ? "Glam Prime Package ⭐" : "Standard Package"
                                 : "Registration Fee"}
                             </span>
@@ -1185,7 +1188,7 @@ export default function Register() {
                             style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)" }}>
                             <TrendingUp size={13} className="text-red-400 flex-shrink-0" />
                             <span className="text-[11px] font-bold uppercase tracking-wide text-red-300">
-                              Glam fee increases to {country.symbol}{(country.code === "NG" ? 21000 : Math.round(country.amount * 1.5)).toLocaleString()} {country.currency} soon
+                              Glam fee increases to {country.symbol}{(country.primeAmount ? Math.round(country.primeAmount * 1.05) : Math.round(country.amount * 1.5)).toLocaleString()} {country.currency} soon
                             </span>
                           </div>
                         </div>
@@ -1266,7 +1269,7 @@ export default function Register() {
                       {/* WhatsApp help button */}
                       <a
                         href={`https://wa.me/2348134513137?text=${encodeURIComponent(
-                          `Hi, I'm ${form.fullName} (${form.email}) from ${country.name} and I want to complete my Glamour registration payment of ${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}${country.code === "NG" ? ` (${selectedPackage === "prime" ? "Glam Prime" : "Standard"} package)` : ""}.`
+                          `Hi, I'm ${form.fullName} (${form.email}) from ${country.name} and I want to complete my Glamour registration payment of ${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}${isDualPackage(country.code) ? ` (${selectedPackage === "prime" ? "Glam Prime" : "Standard"} package)` : ""}.`
                         )}`}
                         target="_blank"
                         rel="noreferrer"
