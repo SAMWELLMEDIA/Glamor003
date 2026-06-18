@@ -1,9 +1,13 @@
 User-agent: *
 Allow: /
+Allow: /register
+Allow: /login
+Allow: /packages
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /payment-callback
 Disallow: /payment-pending
 Disallow: /thank-you
+Disallow: /my-keys
 
 Sitemap: https://glamour-site.com.ng/sitemap.xml

@@ -83,57 +83,72 @@ const steps = [
 const faqs = [
   {
     q: "Is Glamour platform legit in Nigeria?",
-    a: "Yes — Glamour is a legitimate, European-backed digital engagement platform operating across Africa. It partners with artists, brands, and European companies to connect African talent with real income opportunities. There is a one-time registration fee (Standard ₦14,000 or Glam Prime ₦20,000) for lifetime premium access — no monthly charges ever. Glamour does not promise guaranteed returns — earnings depend on the tasks you complete.",
+    a: "Yes — Glamour Platform is a legitimate, European-backed digital income platform with over 2,700 registered members across Africa. It operates at glamour-site.com.ng and connects African talent with real European income opportunities. There is a one-time registration fee (Standard ₦14,000 or Glam Prime ₦20,000) for lifetime access — no monthly charges ever.",
     tag: "Legitimacy",
   },
   {
     q: "Is the Glamour platform real or fake?",
-    a: "Glamour is a real platform with a verifiable online presence at glamour.com.ng. It has active social media channels and thousands of registered users across Africa. Like any legitimate gig platform, your earnings depend on your level of activity and the tasks you complete — it is not a get-rich-quick scheme.",
+    a: "Glamour Platform is real. It is a verified digital income platform with over 2,700 active members across Nigeria, Ghana, Kenya, South Africa and 20+ other African countries. Like any legitimate gig platform, your earnings depend on your activity level and the tasks you complete.",
     tag: "Legitimacy",
   },
   {
     q: "Is Glamour a Ponzi scheme or pyramid scheme?",
-    a: "No. Glamour is not a Ponzi or pyramid scheme. It does not pay you for recruiting other people. Earnings come entirely from completing real tasks — content, fitness, remote work, language exchange, and gig tasks. The one-time registration fee covers platform access, not a position in a referral chain.",
+    a: "No. Glamour Platform is not a Ponzi or pyramid scheme. It does not pay you for recruiting other people. Earnings come entirely from completing real tasks — content creation, fitness, remote work, language exchange, and gig tasks. The one-time registration fee covers lifetime platform access only.",
     tag: "Legitimacy",
   },
   {
-    q: "How does Glamour work?",
-    a: "Glamour provides six income streams: GlamWorks (remote jobs with European companies), Glam Status (earn per view on your posts), Glam Fitness (track daily activity and earn), GlamFaceTime (earn for virtual calls), Glam Lingua (teach African languages online), and Global Access (gig tasks for all skill levels). You register, pay once, and start completing tasks through the app.",
+    q: "What is the official Glamour Platform website?",
+    a: "The official Glamour Platform website is glamour-site.com.ng. This is the only verified registration portal for Glamour. Always confirm the URL to avoid imitation sites.",
+    tag: "Legitimacy",
+  },
+  {
+    q: "How does Glamour Platform work?",
+    a: "Glamour Platform provides six income streams: GlamWorks (remote jobs with European companies, €2/hour), Glam Status (earn per view on your posts), Glam Fitness (track daily activity and earn), GlamFaceTime (virtual calls for €2/hour), Glam Lingua (teach African languages online), and Global Access (gig tasks for all skill levels). Register once, pay the one-time fee, and start earning.",
     tag: "How It Works",
   },
   {
     q: "What is GlamWorks?",
-    a: "GlamWorks is Glamour's remote job matching service that connects African members with European companies offering part-time and flexible remote work opportunities. Tasks include data entry, customer engagement, content moderation, and translation work.",
+    a: "GlamWorks is Glamour Platform's remote job feature connecting African members with European companies for flexible, part-time remote work. Tasks include data entry, content moderation, customer engagement, and translation. Pay is €2 per hour, credited to your Glamour wallet.",
     tag: "How It Works",
   },
   {
-    q: "How much can I earn on Glamour?",
-    a: "Earnings on Glamour are paid in Euros and vary by task type and activity level. GlamWorks remote jobs, Glam Status content rewards, Glam Fitness trackers, and GlamFaceTime calls each have their own payout structure. Active users who complete tasks daily can accumulate meaningful earnings over time. The platform does not guarantee fixed amounts.",
+    q: "What is Glam Prime on Glamour Platform?",
+    a: "Glam Prime is Glamour's premium package (₦20,000 one-time). Benefits include: ₦20,000 Glam Fee Bonus, ₦16,000 Glam Associates Bonus, 3× daily GlamGains multiplier, full access to GlamAI, doubled Glam Reward (₦20,000), priority withdrawal, and exclusive Prime badge — all for lifetime access with zero monthly fees.",
+    tag: "How It Works",
+  },
+  {
+    q: "How much can I earn on Glamour Platform?",
+    a: "Earnings are paid in Euros and depend on your activity. GlamWorks pays €2/hour for remote tasks, GlamFaceTime pays €2/hour for virtual calls, Glam Lingua pays for language teaching, and Glam Status rewards you per content view. Standard members receive a ₦12,000 Welcome Bonus on activation; Glam Prime members receive ₦20,000 Glam Fee Bonus plus ₦16,000 Associates Bonus and 3× daily gains.",
     tag: "Earnings",
   },
   {
-    q: "Can I withdraw money from Glamour?",
-    a: "Yes. Earnings accumulated on the platform can be withdrawn directly to your registered bank account. Payments are converted from Euros at the prevailing exchange rate and processed through the platform's withdrawal system.",
+    q: "Can I withdraw money from Glamour Platform?",
+    a: "Yes. Earnings can be withdrawn directly to your registered bank account. Euros are converted at the prevailing exchange rate. Glam Prime members receive priority withdrawal processing.",
     tag: "Earnings",
   },
   {
-    q: "Does Glamour work outside Nigeria?",
-    a: "Yes. Glamour is available across Africa including Ghana, Kenya, South Africa, and other countries. Registration fees are adjusted per country. All earnings are paid in Euros regardless of your location.",
-    tag: "Eligibility",
-  },
-  {
-    q: "How do I register on Glamour?",
-    a: "Click 'Get Started', choose your package (Standard ₦14,000 or Glam Prime ₦20,000), fill in your details, then transfer to our Sterling Bank account (Glamour Fee FLW, 8810780504) and upload your payment receipt. Your account is reviewed and activated by the Glamour team, usually within 24 hours.",
+    q: "How do I register on Glamour Platform?",
+    a: "1) Click 'Get Started' on glamour-site.com.ng. 2) Choose Standard (₦14,000) or Glam Prime (₦20,000). 3) Fill in your name, email, phone and password. 4) Transfer your fee to Sterling Bank account 8810780504 (Glamour Fee FLW). 5) Upload your payment receipt. Your account is activated within 24 hours.",
     tag: "Registration",
   },
   {
     q: "Is the Glamour registration fee a monthly charge?",
-    a: "No. The registration fee (Standard ₦14,000 or Glam Prime ₦20,000) is a one-time lifetime fee. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges of any kind.",
+    a: "No. The Glamour Platform registration fee (Standard ₦14,000 or Glam Prime ₦20,000) is a one-time LIFETIME payment. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges — ever.",
     tag: "Fees",
   },
   {
-    q: "What is the Glamour platform review for 2026?",
-    a: "In 2026, Glamour continues to expand across Africa with new income streams and features. The platform remains consistent — a legitimate digital gig and content ecosystem that rewards real activity. Member feedback highlights the platform's transparency, the absence of recurring fees, and the variety of earning opportunities available through the six income streams.",
+    q: "Does Glamour Platform work in Ghana?",
+    a: "Yes. Glamour is active in Ghana. Ghanaian members pay via MTN Mobile Money (0552888043 — Emelia Asantewaa Obeng): GH₵250 Standard or GH₵400 Glam Prime. All earnings are paid in Euros.",
+    tag: "Eligibility",
+  },
+  {
+    q: "Does Glamour work outside Nigeria?",
+    a: "Yes. Glamour Platform is available across Africa — Nigeria, Ghana, Kenya, South Africa, Uganda, Cameroon, Senegal, and 15+ more countries. Registration fees are adjusted per country. All earnings are paid in Euros regardless of location.",
+    tag: "Eligibility",
+  },
+  {
+    q: "Glamour Platform review 2026 — is it worth it?",
+    a: "In 2026, Glamour Platform has over 2,700 members across Africa and continues expanding. The platform is consistent — a legitimate digital gig and content ecosystem that rewards real activity. Members highlight: zero monthly fees, transparent earning structure, and the variety of six income streams. Earnings depend on your daily activity.",
     tag: "Reviews",
   },
 ];
@@ -421,9 +436,9 @@ export default function Home() {
                   lineHeight: 1.1,
                 }}
               >
-                Daily Life
+                African Lifestyle
               </span>
-              Into Global Income.
+              Into International Income.
             </motion.h1>
 
             <motion.p
@@ -432,9 +447,9 @@ export default function Home() {
               transition={{ duration: 0.65, delay: 0.35 }}
               className="text-white/55 text-base leading-relaxed max-w-md mb-9"
             >
-              Glamour connects African talent to European opportunity — through remote work,
-              content creation, fitness tracking, and language exchange. One platform, six
-              income streams, zero monthly fees.
+              Glamour Platform connects Nigerians and Africans to real European income — remote work,
+              content rewards, fitness payouts, and language exchange. One platform, six
+              income streams, zero monthly fees. Over 2,700 members earning in Euros daily.
             </motion.p>
 
             <motion.div
