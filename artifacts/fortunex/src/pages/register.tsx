@@ -349,6 +349,13 @@ function useLiveSignups() {
 
 /* ─── Main Register Page ─── */
 export default function Register() {
+  useEffect(() => {
+    document.title = "Register on Velora — Platinum ₦9,000 or Gold ₦14,500 | Start Earning Today";
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", "Register on Velora and start earning daily. Velora Platinum ₦9,000 (₦8,000 cashback) or Velora Gold ₦14,500 (₦12,000 cashback). One-time fee. Lifetime access to 8 income streams.");
+    return () => { document.title = "Velora — Learn AI Skills. Earn Daily Online | 8 Income Streams, One Fee"; };
+  }, []);
+
   const liveSignups = useLiveSignups();
   const [country, setCountry] = useState<Country>(NIGERIA);
   const [showModal, setShowModal] = useState(false);

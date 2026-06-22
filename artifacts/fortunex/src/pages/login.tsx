@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 
 const GOLD = "#9333EA";
@@ -7,6 +7,12 @@ const API  = `${import.meta.env.BASE_URL}api/users`;
 
 export default function Login() {
   const [, navigate] = useLocation();
+  useEffect(() => {
+    document.title = "Velora Member Login — Access Your Daily Earning Dashboard";
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", "Log in to Velora and access all 8 income streams — AI videos, football quizzes, news reading, and more. Every day is a withdrawal day on Velora.");
+    return () => { document.title = "Velora — Learn AI Skills. Earn Daily Online | 8 Income Streams, One Fee"; };
+  }, []);
   const [email,    setEmail]    = useState("");
   const [password, setPassword] = useState("");
   const [showPw,   setShowPw]   = useState(false);

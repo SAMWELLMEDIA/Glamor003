@@ -144,7 +144,7 @@ export default function Home() {
       </nav>
 
       {/* ── HERO ── */}
-      <section ref={heroRef} id="hero" className="relative min-h-screen flex items-center overflow-hidden">
+      <section ref={heroRef} id="hero" aria-label="Velora — Turn Your Phone Into a Daily Paycheck" className="relative min-h-screen flex items-center overflow-hidden">
         {/* BG mesh */}
         <div className="absolute inset-0 z-0" style={{
           background: "radial-gradient(ellipse 80% 70% at 60% 40%, rgba(147,51,234,0.10) 0%, transparent 65%), #08000F"
@@ -261,7 +261,7 @@ export default function Home() {
       </section>
 
       {/* ── ABOUT ── */}
-      <section id="about" className="py-24 overflow-hidden">
+      <section id="about" aria-label="About Velora — Global Digital Earning Platform" className="py-24 overflow-hidden">
         <div className="max-w-6xl mx-auto px-5 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <Reveal>
             <span className="section-chip mb-6">Who We Are</span>
@@ -312,7 +312,7 @@ export default function Home() {
       </section>
 
       {/* ── EARNING STREAMS ── */}
-      <section id="streams" className="py-24 border-t border-white/[0.06]">
+      <section id="streams" aria-label="Velora 8 Income Streams — How You Earn" className="py-24 border-t border-white/[0.06]">
         <div className="max-w-6xl mx-auto px-5">
           <Reveal className="mb-14">
             <span className="section-chip mb-5">How You Earn</span>
@@ -373,7 +373,7 @@ export default function Home() {
       </section>
 
       {/* ── PRICING ── */}
-      <section id="pricing" className="py-24 border-t border-white/[0.06]">
+      <section id="pricing" aria-label="Velora Plans — Platinum ₦9,000 and Gold ₦14,500" className="py-24 border-t border-white/[0.06]">
         <div className="max-w-6xl mx-auto px-5">
           <Reveal className="text-center mb-14">
             <span className="section-chip mb-5">Choose Your Plan</span>
@@ -472,7 +472,7 @@ export default function Home() {
       </section>
 
       {/* ── HOW TO REGISTER ── */}
-      <section id="how-to-register" className="py-24 border-t border-white/[0.06]">
+      <section id="how-to-register" aria-label="How to Register on Velora — Step by Step Guide" className="py-24 border-t border-white/[0.06]">
         <div className="max-w-6xl mx-auto px-5">
           <Reveal className="text-center mb-14">
             <span className="section-chip mb-5">Step-by-Step</span>
@@ -594,14 +594,54 @@ export default function Home() {
       </section>
 
       {/* ── FOOTER ── */}
-      <footer className="border-t border-white/[0.06] py-10">
+      <footer className="border-t border-white/[0.06] py-12">
         <div className="max-w-6xl mx-auto px-5">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
-            <div className="flex items-center gap-2.5">
-              <img src="/velora-logo.jpeg" alt="Velora" className="w-7 h-7 rounded-lg object-cover" />
-              <span className="font-bold text-sm">Velora</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-10">
+            {/* Brand */}
+            <div>
+              <div className="flex items-center gap-2.5 mb-3">
+                <img src="/velora-logo.jpeg" alt="Velora logo — Africa's digital earning platform" className="w-7 h-7 rounded-lg object-cover" />
+                <span className="font-bold text-sm">Velora</span>
+              </div>
+              <p className="text-[12px] text-white/30 leading-relaxed max-w-[220px]">
+                Africa's #1 digital earning platform. 8 income streams. Earn daily from your phone. One-time fee. Lifetime access.
+              </p>
             </div>
-            <p className="text-[12px] text-white/25 text-center">
+            {/* Quick links */}
+            <nav aria-label="Velora site navigation">
+              <p className="text-[11px] font-black uppercase tracking-widest text-white/30 mb-3">Quick Links</p>
+              <ul className="space-y-2">
+                <li><button onClick={() => scrollTo("about")} className="text-[13px] text-white/45 hover:text-white transition-colors">About Velora</button></li>
+                <li><button onClick={() => scrollTo("streams")} className="text-[13px] text-white/45 hover:text-white transition-colors">8 Income Streams</button></li>
+                <li><button onClick={() => scrollTo("pricing")} className="text-[13px] text-white/45 hover:text-white transition-colors">Velora Plans &amp; Pricing</button></li>
+                <li><button onClick={() => scrollTo("how-to-register")} className="text-[13px] text-white/45 hover:text-white transition-colors">How to Register</button></li>
+                <li><button onClick={() => scrollTo("faq")} className="text-[13px] text-white/45 hover:text-white transition-colors">FAQ</button></li>
+              </ul>
+            </nav>
+            {/* Plans */}
+            <div>
+              <p className="text-[11px] font-black uppercase tracking-widest text-white/30 mb-3">Join Velora</p>
+              <ul className="space-y-2">
+                <li>
+                  <Link href="/register?package=standard" className="text-[13px] text-white/45 hover:text-white transition-colors">
+                    Velora Platinum — ₦9,000
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/register?package=prime" className="text-[13px] text-white/45 hover:text-white transition-colors">
+                    Velora Gold — ₦14,500
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/login" className="text-[13px] text-white/45 hover:text-white transition-colors">
+                    Member Login
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-white/[0.05] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-[11px] text-white/20 text-center sm:text-left">
               © {new Date().getFullYear()} Velora. Global Digital Earning Platform. · Velora Platinum ₦9,000 · Velora Gold ₦14,500
             </p>
             <Link href="/register" className="btn-gold px-5 py-2 text-[13px]">Get Started</Link>

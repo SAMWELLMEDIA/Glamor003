@@ -1,13 +1,54 @@
 User-agent: *
 Allow: /
 Allow: /register
-Allow: /login
 Allow: /packages
+Allow: /login
+Allow: /sitemap.xml
+Allow: /sitemap-pages.xml
+Allow: /sitemap-images.xml
+
 Disallow: /admin
+Disallow: /admin/
 Disallow: /dashboard
+Disallow: /dashboard/
 Disallow: /payment-callback
 Disallow: /payment-pending
 Disallow: /thank-you
 Disallow: /my-keys
+Disallow: /coupons
+Disallow: /coming-soon
+Disallow: /api/
+Disallow: /*?q=*
 
+# Crawl rate — be kind to the server
+Crawl-delay: 2
+
+# Sitemaps
 Sitemap: https://velora.com/sitemap.xml
+Sitemap: https://velora.com/sitemap-pages.xml
+Sitemap: https://velora.com/sitemap-images.xml
+
+# Specific bot rules
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0
+
+User-agent: Googlebot-Image
+Allow: /velora-logo.jpeg
+Allow: /velora-hero.jpeg
+Allow: /velora-platinum.jpeg
+Allow: /velora-gold.jpeg
+Allow: /opengraph.jpg
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 1
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: WhatsApp
+Allow: /

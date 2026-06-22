@@ -63,6 +63,12 @@ export default function Packages() {
   const [navSolid, setNavSolid] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => {
+    document.title = "Velora Plans & Pricing — Platinum ₦9,000 vs Gold ₦14,500 | Compare & Join";
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", "Compare Velora Platinum (₦9,000, ₦8,000 cashback) vs Velora Gold (₦14,500, ₦12,000 cashback). Lifetime access to all 8 income streams. No monthly fees, no hidden charges.");
+    return () => { document.title = "Velora — Learn AI Skills. Earn Daily Online | 8 Income Streams, One Fee"; };
+  }, []);
+  useEffect(() => {
     const onScroll = () => setNavSolid(window.scrollY > 60);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
