@@ -8,7 +8,7 @@ import {
   Import,
 } from "lucide-react";
 
-const GOLD = "#C9A227";
+const GOLD = "#9333EA";
 const API  = `${import.meta.env.BASE_URL}api/admin`;
 
 interface User {
@@ -84,7 +84,7 @@ function LoginScreen({ onLogin }: { onLogin: (s: string) => void }) {
             <BarChart3 size={26} color="#020617" />
           </div>
           <h1 className="text-2xl font-black text-white">Admin Dashboard</h1>
-          <p className="text-sm text-white/40 mt-1">Glamour Platform</p>
+          <p className="text-sm text-white/40 mt-1">Velora</p>
         </div>
         <form onSubmit={handle} className="space-y-4">
           <div className="relative">
@@ -167,7 +167,7 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
       };
       if (country) body.country = country;
       if (template === "custom") { body.subject = subject; body.html = customHtml; }
-      else { body.template = template; body.subject = subject || "Message from Glamour"; }
+      else { body.template = template; body.subject = subject || "Message from Velora"; }
       const r = await fetch(`${API}/email/send`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-admin-secret": secret },
         body: JSON.stringify(body),
@@ -247,13 +247,13 @@ function EmailComposer({ secret, onClose }: { secret: string; onClose: () => voi
                   <button key={b.idx} onClick={() => setBatchIdx(b.idx)}
                     className="w-full text-left px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between transition-all"
                     style={{
-                      background: batchIdx === b.idx ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.03)",
-                      border: `1px solid ${batchIdx === b.idx ? "rgba(201,162,39,0.35)" : "rgba(255,255,255,0.07)"}`,
+                      background: batchIdx === b.idx ? "rgba(147,51,234,0.12)" : "rgba(255,255,255,0.03)",
+                      border: `1px solid ${batchIdx === b.idx ? "rgba(147,51,234,0.35)" : "rgba(255,255,255,0.07)"}`,
                       color: batchIdx === b.idx ? GOLD : "rgba(255,255,255,0.6)",
                     }}>
                     <span>{b.label}</span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ background: batchIdx === b.idx ? "rgba(201,162,39,0.2)" : "rgba(255,255,255,0.06)" }}>
+                      style={{ background: batchIdx === b.idx ? "rgba(147,51,234,0.2)" : "rgba(255,255,255,0.06)" }}>
                       {b.count} emails
                     </span>
                   </button>
@@ -474,7 +474,7 @@ function UserDetailModal({ user, onClose, onDelete, onStatusToggle, onOpenReceip
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]" style={{ background: "#0b1220" }}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-black"
-              style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>
+              style={{ background: "rgba(147,51,234,0.15)", color: GOLD }}>
               {user.fullName.charAt(0).toUpperCase()}
             </div>
             <div>
@@ -608,7 +608,7 @@ function UserDetailModal({ user, onClose, onDelete, onStatusToggle, onOpenReceip
           <div className="flex gap-2 pt-1">
             <button onClick={() => onStatusToggle(user)} disabled={updatingId===user.id}
               className="flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
-              style={{ background: "rgba(201,162,39,0.1)", color: GOLD, border: "1px solid rgba(201,162,39,0.2)" }}>
+              style={{ background: "rgba(147,51,234,0.1)", color: GOLD, border: "1px solid rgba(147,51,234,0.2)" }}>
               {updatingId===user.id && <RefreshCw size={11} className="animate-spin" />}
               Toggle Status
             </button>
@@ -641,7 +641,7 @@ function DepositCard({ user, onView, onAccept, onReject, reviewingId }: {
       <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]" style={{ background: "#0b1220" }}>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0"
-            style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>
+            style={{ background: "rgba(147,51,234,0.15)", color: GOLD }}>
             {user.fullName.charAt(0).toUpperCase()}
           </div>
           <div>
@@ -1264,13 +1264,13 @@ export default function Admin() {
             </div>
             <div>
               <h1 className="font-black text-sm text-white leading-none">Admin Dashboard</h1>
-              <p className="text-[10px] text-white/35">Glamour Platform</p>
+              <p className="text-[10px] text-white/35">Velora</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <button onClick={() => setShowEmailer(true)}
               className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold"
-              style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: `1px solid rgba(201,162,39,0.2)` }}>
+              style={{ background: "rgba(147,51,234,0.12)", color: GOLD, border: `1px solid rgba(147,51,234,0.2)` }}>
               <Mail size={13} /> Email Campaign
             </button>
             <div className="flex items-center gap-2">
@@ -1334,7 +1334,7 @@ export default function Admin() {
             <button key={id} onClick={() => setTab(id)}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all"
               style={{
-                background: tab===id ? (id==="deposits" ? "rgba(96,165,250,0.15)" : id==="launch" ? "rgba(201,162,39,0.15)" : id==="messages" ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.08)") : "transparent",
+                background: tab===id ? (id==="deposits" ? "rgba(96,165,250,0.15)" : id==="launch" ? "rgba(147,51,234,0.15)" : id==="messages" ? "rgba(147,51,234,0.12)" : "rgba(255,255,255,0.08)") : "transparent",
                 color:      tab===id ? (id==="deposits" ? "#93c5fd" : id==="launch" ? GOLD : id==="messages" ? GOLD : "rgba(255,255,255,0.9)") : "rgba(255,255,255,0.4)",
               }}>
               <Icon size={13} />
@@ -1421,9 +1421,9 @@ export default function Admin() {
                             onClick={() => setDepositPage(pageNum)}
                             className="w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all"
                             style={{
-                              background: depositPage === pageNum ? "rgba(201,162,39,0.2)" : "transparent",
+                              background: depositPage === pageNum ? "rgba(147,51,234,0.2)" : "transparent",
                               color: depositPage === pageNum ? GOLD : "rgba(255,255,255,0.4)",
-                              border: depositPage === pageNum ? `1px solid rgba(201,162,39,0.3)` : "1px solid transparent",
+                              border: depositPage === pageNum ? `1px solid rgba(147,51,234,0.3)` : "1px solid transparent",
                             }}
                           >
                             {pageNum}
@@ -1504,7 +1504,7 @@ export default function Admin() {
               </div>
               <button onClick={() => setShowEmailer(true)}
                 className="sm:hidden flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold"
-                style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: `1px solid rgba(201,162,39,0.2)` }}>
+                style={{ background: "rgba(147,51,234,0.12)", color: GOLD, border: `1px solid rgba(147,51,234,0.2)` }}>
                 <Mail size={13} /> Email
               </button>
             </div>
@@ -1557,14 +1557,14 @@ export default function Admin() {
                             <td className="px-4 py-3 whitespace-nowrap">
                               <div className="flex items-center gap-3">
                                 <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-black"
-                                  style={{ background: "rgba(201,162,39,0.12)", color: GOLD }}>
+                                  style={{ background: "rgba(147,51,234,0.12)", color: GOLD }}>
                                   {user.fullName.charAt(0).toUpperCase()}
                                 </div>
                                 <div>
                                   <p className="font-semibold text-white text-xs leading-none mb-0.5">{user.fullName}</p>
                                   <p className="text-white/30 text-[10px]">{user.country}</p>
                                   {user.package === "Glam Prime" && (
-                                    <span className="inline-flex items-center gap-0.5 text-[8px] font-bold px-1 py-0.5 rounded mt-0.5" style={{ background: "rgba(201,162,39,0.15)", color: "#C9A227", border: "1px solid rgba(201,162,39,0.3)" }}>
+                                    <span className="inline-flex items-center gap-0.5 text-[8px] font-bold px-1 py-0.5 rounded mt-0.5" style={{ background: "rgba(147,51,234,0.15)", color: "#9333EA", border: "1px solid rgba(147,51,234,0.3)" }}>
                                       <Crown size={7} /> PRIME
                                     </span>
                                   )}
@@ -1604,7 +1604,7 @@ export default function Admin() {
                               <span
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"
                                 style={user.package === "Glam Prime"
-                                  ? { background: "rgba(201,162,39,0.14)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }
+                                  ? { background: "rgba(147,51,234,0.14)", color: GOLD, border: "1px solid rgba(147,51,234,0.3)" }
                                   : { background: "rgba(148,163,184,0.1)", color: "#94a3b8", border: "1px solid rgba(148,163,184,0.2)" }
                                 }>
                                 <Package size={8} />
@@ -1691,7 +1691,7 @@ export default function Admin() {
                                   `ca-${rk}`
                                 )}
                                   className="p-1.5 rounded-lg transition-all hover:scale-105"
-                                  style={{ color: cellCopied===`ca-${rk}` ? "#86efac" : GOLD, background: "rgba(201,162,39,0.06)", border:"1px solid rgba(201,162,39,0.15)" }}>
+                                  style={{ color: cellCopied===`ca-${rk}` ? "#86efac" : GOLD, background: "rgba(147,51,234,0.06)", border:"1px solid rgba(147,51,234,0.15)" }}>
                                   {cellCopied===`ca-${rk}` ? <Check size={11} /> : <ClipboardList size={11} />}
                                 </button>
 
@@ -1758,9 +1758,9 @@ export default function Admin() {
                               onClick={() => setPage(pageNum)}
                               className="w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all"
                               style={{
-                                background: page === pageNum ? "rgba(201,162,39,0.2)" : "transparent",
+                                background: page === pageNum ? "rgba(147,51,234,0.2)" : "transparent",
                                 color: page === pageNum ? GOLD : "rgba(255,255,255,0.4)",
-                                border: page === pageNum ? `1px solid rgba(201,162,39,0.3)` : "1px solid transparent",
+                                border: page === pageNum ? `1px solid rgba(147,51,234,0.3)` : "1px solid transparent",
                               }}
                             >
                               {pageNum}
@@ -1803,8 +1803,8 @@ export default function Admin() {
         {tab === "launch" && (
           <div className="max-w-2xl space-y-6">
             {/* Header */}
-            <div className="flex items-center gap-4 p-6 rounded-2xl" style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)" }}>
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
+            <div className="flex items-center gap-4 p-6 rounded-2xl" style={{ background: "rgba(147,51,234,0.07)", border: "1px solid rgba(147,51,234,0.2)" }}>
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)" }}>
                 <Rocket size={22} style={{ color: GOLD }} />
               </div>
               <div>
@@ -1833,12 +1833,12 @@ export default function Admin() {
                     placeholder="https://glamour.io"
                     className="flex-1 px-4 py-2.5 rounded-xl text-sm outline-none transition-colors"
                     style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.9)" }}
-                    onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)")}
+                    onFocus={e => (e.currentTarget.style.borderColor = "rgba(147,51,234,0.4)")}
                     onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
                   />
                   <button onClick={saveLaunchUrl} disabled={launchSaving || !launchUrlInput.trim()}
                     className="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all hover:scale-105 active:scale-95 disabled:opacity-40"
-                    style={{ background: launchSaved ? "rgba(34,197,94,0.15)" : "rgba(201,162,39,0.12)", color: launchSaved ? "#86efac" : GOLD, border: `1px solid ${launchSaved ? "rgba(34,197,94,0.3)" : "rgba(201,162,39,0.25)"}` }}>
+                    style={{ background: launchSaved ? "rgba(34,197,94,0.15)" : "rgba(147,51,234,0.12)", color: launchSaved ? "#86efac" : GOLD, border: `1px solid ${launchSaved ? "rgba(34,197,94,0.3)" : "rgba(147,51,234,0.25)"}` }}>
                     {launchSaving ? <RefreshCw size={12} className="animate-spin" /> : launchSaved ? <Check size={12} /> : <Save size={12} />}
                     {launchSaving ? "Saving…" : launchSaved ? "Saved!" : "Save"}
                   </button>
@@ -1854,9 +1854,9 @@ export default function Admin() {
 
                 {launchUrlInput && (
                   <a href={launchUrlInput} target="_blank" rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: "rgba(201,162,39,0.5)" }}
+                    className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: "rgba(147,51,234,0.5)" }}
                     onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = GOLD}
-                    onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = "rgba(201,162,39,0.5)"}>
+                    onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = "rgba(147,51,234,0.5)"}>
                     <ExternalLink size={10} /> Preview link
                   </a>
                 )}
@@ -1883,7 +1883,7 @@ export default function Admin() {
                           placeholder={placeholder}
                           className="w-full px-3 py-2 rounded-xl text-xs outline-none"
                           style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.8)", fontFamily: "Courier New, monospace" }}
-                          onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.35)")}
+                          onFocus={e => (e.currentTarget.style.borderColor = "rgba(147,51,234,0.35)")}
                           onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)")}
                         />
                       </div>
@@ -1909,7 +1909,7 @@ export default function Admin() {
                 <div className="rounded-xl p-4" style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.06)" }}>
                   <p className="text-xs font-bold text-white mb-1">What members will receive:</p>
                   <ul className="text-xs space-y-1" style={{ color: "rgba(255,255,255,0.5)" }}>
-                    <li>• Subject: <span className="font-semibold" style={{ color: GOLD }}>🎉 Glamour is Now Live — Your Access Credentials Inside</span></li>
+                    <li>• Subject: <span className="font-semibold" style={{ color: GOLD }}>🎉 Velora is Now Live — Your Access Credentials Inside</span></li>
                     <li>• The official website link as a clickable button</li>
                     <li>• Their login email address</li>
                     <li>• Their unique password (member key with lowercase fx)</li>
@@ -1960,9 +1960,9 @@ export default function Admin() {
                   disabled={launchSending || !launchUrlInput.trim()}
                   className="w-full py-3.5 rounded-xl text-sm font-black flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40"
                   style={{
-                    background: "linear-gradient(135deg, #C9A227, #b8911f)",
+                    background: "linear-gradient(135deg, #9333EA, #b8911f)",
                     color: "#020617",
-                    boxShadow: "0 8px 24px rgba(201,162,39,0.25)",
+                    boxShadow: "0 8px 24px rgba(147,51,234,0.25)",
                   }}
                 >
                   {launchSending ? (
@@ -2011,7 +2011,7 @@ export default function Admin() {
                     className="w-full text-left px-4 py-3 border-b transition-colors hover:bg-white/[0.03]"
                     style={{
                       borderColor: "rgba(255,255,255,0.04)",
-                      background: selectedChat === cu.email ? "rgba(201,162,39,0.06)" : "transparent",
+                      background: selectedChat === cu.email ? "rgba(147,51,234,0.06)" : "transparent",
                     }}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -2057,9 +2057,9 @@ export default function Admin() {
                         <div key={m.id} className={`flex ${m.isAdmin ? "justify-end" : "justify-start"}`}>
                           <div className={`max-w-[80%] rounded-xl px-3 py-2 text-xs ${m.isAdmin ? "rounded-tr-sm" : "rounded-tl-sm"}`}
                             style={{
-                              background: m.isAdmin ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.06)",
+                              background: m.isAdmin ? "rgba(147,51,234,0.12)" : "rgba(255,255,255,0.06)",
                               color: "rgba(255,255,255,0.85)",
-                              border: m.isAdmin ? "1px solid rgba(201,162,39,0.2)" : "1px solid rgba(255,255,255,0.06)",
+                              border: m.isAdmin ? "1px solid rgba(147,51,234,0.2)" : "1px solid rgba(255,255,255,0.06)",
                             }}>
                             <p className="text-[10px] font-bold mb-0.5" style={{ color: m.isAdmin ? GOLD : "#93c5fd" }}>
                               {m.isAdmin ? "You (Admin)" : m.name}
@@ -2104,7 +2104,7 @@ export default function Admin() {
             {/* Header */}
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.25)" }}>
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(147,51,234,0.1)", border: "1px solid rgba(147,51,234,0.25)" }}>
                   <Ticket size={18} style={{ color: GOLD }} />
                 </div>
                 <div>
@@ -2193,7 +2193,7 @@ export default function Admin() {
                               <button
                                 onClick={() => { navigator.clipboard.writeText(code); alert("Copied to clipboard!"); }}
                                 className="px-3 py-1.5 rounded-lg text-[10px] font-black transition-all hover:scale-105 active:scale-95 flex-shrink-0"
-                                style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>
+                                style={{ background: "rgba(147,51,234,0.12)", color: GOLD, border: "1px solid rgba(147,51,234,0.3)" }}>
                                 Copy
                               </button>
                             </div>
@@ -2222,8 +2222,8 @@ export default function Admin() {
                                     onClick={() => setCouponInputTab(p => ({ ...p, [order.id]: idx }))}
                                     className="flex-1 py-2 rounded-xl text-[10px] font-black transition-all"
                                     style={{
-                                      background: active ? "rgba(201,162,39,0.15)" : filled ? "rgba(34,197,94,0.08)" : "rgba(255,255,255,0.03)",
-                                      border: active ? `1px solid rgba(201,162,39,0.4)` : filled ? "1px solid rgba(34,197,94,0.3)" : "1px solid rgba(255,255,255,0.06)",
+                                      background: active ? "rgba(147,51,234,0.15)" : filled ? "rgba(34,197,94,0.08)" : "rgba(255,255,255,0.03)",
+                                      border: active ? `1px solid rgba(147,51,234,0.4)` : filled ? "1px solid rgba(34,197,94,0.3)" : "1px solid rgba(255,255,255,0.06)",
                                       color: active ? GOLD : filled ? "#4ade80" : "rgba(255,255,255,0.3)",
                                     }}
                                   >
@@ -2240,7 +2240,7 @@ export default function Admin() {
                               const activeIdx = couponInputTab[order.id] || 0;
                               return (
                                 <div className="relative">
-                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-black px-1.5 py-0.5 rounded" style={{ background: "rgba(201,162,39,0.12)", color: GOLD }}>
+                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-black px-1.5 py-0.5 rounded" style={{ background: "rgba(147,51,234,0.12)", color: GOLD }}>
                                     Key {activeIdx + 1}
                                   </span>
                                   <input
@@ -2254,7 +2254,7 @@ export default function Admin() {
                                     placeholder="Enter Glam Key code"
                                     className="w-full px-4 py-2.5 pl-14 rounded-xl text-sm outline-none transition-colors"
                                     style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.9)", fontFamily: "Courier New, monospace", letterSpacing: 1 }}
-                                    onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)")}
+                                    onFocus={e => (e.currentTarget.style.borderColor = "rgba(147,51,234,0.4)")}
                                     onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
                                   />
                                 </div>
@@ -2265,7 +2265,7 @@ export default function Admin() {
                               onClick={() => deliverCoupon(order.id, order.quantity)}
                               disabled={!(couponInputs[order.id] || []).some(Boolean) || couponDelivering === order.id}
                               className="w-full py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-95 disabled:opacity-40"
-                              style={{ background: justDone ? "rgba(34,197,94,0.15)" : `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: justDone ? "#86efac" : "#0C0900" }}>
+                              style={{ background: justDone ? "rgba(34,197,94,0.15)" : `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: justDone ? "#86efac" : "#08000F" }}>
                               {couponDelivering === order.id
                                 ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                                 : justDone ? <><Check size={11} /> Delivered!</>
@@ -2289,7 +2289,7 @@ export default function Admin() {
                 style={{ background: "rgba(0,0,0,0.85)", backdropFilter: "blur(10px)" }}
                 onClick={() => setCouponReceiptModal(null)}>
                 <div className="relative max-w-lg w-full rounded-2xl overflow-hidden"
-                  style={{ background: "#0f172a", border: "1px solid rgba(201,162,39,0.2)" }}
+                  style={{ background: "#0f172a", border: "1px solid rgba(147,51,234,0.2)" }}
                   onClick={e => e.stopPropagation()}>
                   <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: "rgba(255,255,255,0.07)" }}>
                     <span className="text-xs font-black text-white">Payment Receipt</span>
@@ -2319,7 +2319,7 @@ export default function Admin() {
           <div>
             {/* Header */}
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.25)" }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(147,51,234,0.1)", border: "1px solid rgba(147,51,234,0.25)" }}>
                 <ShieldCheck size={18} style={{ color: GOLD }} />
               </div>
               <div>
@@ -2385,7 +2385,7 @@ export default function Admin() {
               return (
                 <div className="space-y-5">
                   {/* Account card */}
-                  <div className="rounded-2xl p-5 border" style={{ background: "rgba(255,255,255,0.02)", borderColor: "rgba(201,162,39,0.2)" }}>
+                  <div className="rounded-2xl p-5 border" style={{ background: "rgba(255,255,255,0.02)", borderColor: "rgba(147,51,234,0.2)" }}>
                     <p className="text-[10px] font-black uppercase tracking-widest mb-3" style={{ color: GOLD }}>Account Profile</p>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                       {[
@@ -2584,7 +2584,7 @@ export default function Admin() {
                         <td className="px-4 py-3" style={{ color: "rgba(255,255,255,0.5)" }}>{u.country || "—"}</td>
                         <td className="px-4 py-3">
                           <span className="px-2 py-0.5 rounded-full text-[9px] font-black"
-                            style={{ background: (u.package === "Glam Prime" || u.package === "prime") ? "rgba(201,162,39,0.15)" : "rgba(255,255,255,0.08)", color: (u.package === "Glam Prime" || u.package === "prime") ? GOLD : "rgba(255,255,255,0.5)" }}>
+                            style={{ background: (u.package === "Glam Prime" || u.package === "prime") ? "rgba(147,51,234,0.15)" : "rgba(255,255,255,0.08)", color: (u.package === "Glam Prime" || u.package === "prime") ? GOLD : "rgba(255,255,255,0.5)" }}>
                             {u.package || "Standard"}
                           </span>
                         </td>

@@ -5,8 +5,8 @@ import {
   MessageCircle, User, Plus, Minus, Package,
 } from "lucide-react";
 
-const GOLD    = "#C9A227";
-const BG      = "#0C0900";
+const GOLD    = "#9333EA";
+const BG      = "#08000F";
 const BASE    = (import.meta as any).env?.BASE_URL ?? "/";
 const API_URL = `${BASE}api/coupons/order`;
 const PRICE   = 14000;
@@ -81,7 +81,7 @@ export default function CouponsPage() {
     <div className="min-h-screen text-white" style={{ background: BG, fontFamily: "Poppins, sans-serif" }}>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b" style={{ background: "rgba(12,9,0,0.96)", backdropFilter: "blur(20px)", borderColor: "rgba(201,162,39,0.1)" }}>
+      <header className="sticky top-0 z-50 border-b" style={{ background: "rgba(8,0,15,0.96)", backdropFilter: "blur(20px)", borderColor: "rgba(147,51,234,0.1)" }}>
         <div className="max-w-lg mx-auto px-4 h-16 flex items-center gap-3">
           <button onClick={() => navigate("/dashboard")} className="flex items-center gap-1.5 text-xs font-semibold transition-colors" style={{ color: "rgba(255,255,255,0.4)" }}
             onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.8)"}
@@ -90,7 +90,7 @@ export default function CouponsPage() {
           </button>
           <div className="flex-1" />
           <div className="w-7 h-7 rounded-lg overflow-hidden">
-            <img src={`${BASE}logo.jpeg`} alt="Glamour" className="w-full h-full object-cover" />
+            <img src={`${BASE}logo.jpeg`} alt="Velora" className="w-full h-full object-cover" />
           </div>
         </div>
       </header>
@@ -99,7 +99,7 @@ export default function CouponsPage() {
 
         {/* Hero */}
         <div className="text-center pb-2">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.25)" }}>
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(147,51,234,0.1)", border: "1px solid rgba(147,51,234,0.25)" }}>
             <KeyRound size={28} style={{ color: GOLD }} />
           </div>
           <h1 className="text-2xl font-black text-white mb-2">Buy Glam Keys</h1>
@@ -139,7 +139,7 @@ export default function CouponsPage() {
                 <div key={s} className="flex items-center gap-2">
                   <div className="flex items-center gap-1.5">
                     <div className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black"
-                      style={{ background: step === s ? GOLD : (step === "receipt" && s === "info") ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.08)", color: step === s ? BG : "rgba(255,255,255,0.5)" }}>
+                      style={{ background: step === s ? GOLD : (step === "receipt" && s === "info") ? "rgba(147,51,234,0.3)" : "rgba(255,255,255,0.08)", color: step === s ? BG : "rgba(255,255,255,0.5)" }}>
                       {step === "receipt" && s === "info" ? <Check size={9} /> : i + 1}
                     </div>
                     <span className="text-[11px] font-semibold" style={{ color: step === s ? GOLD : "rgba(255,255,255,0.35)" }}>
@@ -156,14 +156,14 @@ export default function CouponsPage() {
               <div className="space-y-4">
 
                 {/* Payment account */}
-                <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(20,14,0,0.8)", border: "1px solid rgba(201,162,39,0.2)" }}>
-                  <div className="px-5 py-3 border-b flex items-center gap-2" style={{ borderColor: "rgba(201,162,39,0.12)", background: "rgba(201,162,39,0.05)" }}>
+                <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(12,4,28,0.8)", border: "1px solid rgba(147,51,234,0.2)" }}>
+                  <div className="px-5 py-3 border-b flex items-center gap-2" style={{ borderColor: "rgba(147,51,234,0.12)", background: "rgba(147,51,234,0.05)" }}>
                     <span className="text-xs font-black" style={{ color: GOLD }}>Step 1 — Make Your Payment</span>
                   </div>
                   <div className="p-5 space-y-3">
 
                     {/* Quantity + price picker */}
-                    <div className="rounded-2xl p-4" style={{ background: "rgba(201,162,39,0.05)", border: "1px solid rgba(201,162,39,0.15)" }}>
+                    <div className="rounded-2xl p-4" style={{ background: "rgba(147,51,234,0.05)", border: "1px solid rgba(147,51,234,0.15)" }}>
                       <p className="text-[9px] font-bold uppercase tracking-widest mb-3" style={{ color: "rgba(255,255,255,0.3)" }}>How many Glam Keys?</p>
                       <div className="flex items-center gap-4">
                         <button onClick={() => setQuantity(q => Math.max(1, q - 1))}
@@ -177,7 +177,7 @@ export default function CouponsPage() {
                         </div>
                         <button onClick={() => setQuantity(q => Math.min(20, q + 1))}
                           className="w-9 h-9 rounded-xl flex items-center justify-center transition-all hover:scale-110 active:scale-95"
-                          style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.25)", color: GOLD }}>
+                          style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.25)", color: GOLD }}>
                           <Plus size={14} />
                         </button>
                       </div>
@@ -198,7 +198,7 @@ export default function CouponsPage() {
                         </div>
                         <button onClick={() => copy(value, label)}
                           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all hover:scale-105"
-                          style={{ background: copied === label ? "rgba(34,197,94,0.12)" : "rgba(201,162,39,0.08)", color: copied === label ? "#86efac" : GOLD, border: `1px solid ${copied === label ? "rgba(34,197,94,0.25)" : "rgba(201,162,39,0.2)"}` }}>
+                          style={{ background: copied === label ? "rgba(34,197,94,0.12)" : "rgba(147,51,234,0.08)", color: copied === label ? "#86efac" : GOLD, border: `1px solid ${copied === label ? "rgba(34,197,94,0.25)" : "rgba(147,51,234,0.2)"}` }}>
                           {copied === label ? <Check size={11} /> : <Copy size={11} />}
                           {copied === label ? "Copied" : "Copy"}
                         </button>
@@ -208,7 +208,7 @@ export default function CouponsPage() {
                 </div>
 
                 {/* Personal details */}
-                <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(20,14,0,0.8)", border: "1px solid rgba(255,255,255,0.07)" }}>
+                <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(12,4,28,0.8)", border: "1px solid rgba(255,255,255,0.07)" }}>
                   <div className="px-5 py-3 border-b" style={{ borderColor: "rgba(255,255,255,0.05)", background: "rgba(255,255,255,0.02)" }}>
                     <span className="text-xs font-black text-white">Step 2 — Your Details</span>
                   </div>
@@ -237,7 +237,7 @@ export default function CouponsPage() {
 
                 <button onClick={() => { if (validateInfo()) setStep("receipt"); }}
                   className="w-full py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98]"
-                  style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG, boxShadow: "0 8px 24px rgba(201,162,39,0.25)" }}>
+                  style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG, boxShadow: "0 8px 24px rgba(147,51,234,0.25)" }}>
                   Continue — Upload Receipt <ChevronRight size={16} />
                 </button>
               </div>
@@ -247,7 +247,7 @@ export default function CouponsPage() {
             {step === "receipt" && (
               <div className="space-y-4">
                 {/* Order summary */}
-                <div className="rounded-2xl px-5 py-4 flex items-center justify-between" style={{ background: "rgba(201,162,39,0.06)", border: "1px solid rgba(201,162,39,0.2)" }}>
+                <div className="rounded-2xl px-5 py-4 flex items-center justify-between" style={{ background: "rgba(147,51,234,0.06)", border: "1px solid rgba(147,51,234,0.2)" }}>
                   <div>
                     <p className="text-[9px] font-black uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>Your Order</p>
                     <p className="text-sm font-black text-white">{quantity} Glam Key{quantity > 1 ? "s" : ""}</p>
@@ -255,7 +255,7 @@ export default function CouponsPage() {
                   <p className="text-xl font-black" style={{ color: GOLD }}>{totalFmt}</p>
                 </div>
 
-                <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(20,14,0,0.8)", border: "1px solid rgba(255,255,255,0.07)" }}>
+                <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(12,4,28,0.8)", border: "1px solid rgba(255,255,255,0.07)" }}>
                   <div className="px-5 py-3 border-b" style={{ borderColor: "rgba(255,255,255,0.05)", background: "rgba(255,255,255,0.02)" }}>
                     <span className="text-xs font-black text-white">Upload Payment Receipt</span>
                   </div>
@@ -282,7 +282,7 @@ export default function CouponsPage() {
                     ) : (
                       <button onClick={() => fileRef.current?.click()}
                         className="w-full py-10 rounded-2xl border-2 border-dashed flex flex-col items-center gap-2 transition-colors"
-                        style={{ borderColor: errors.receipt ? "rgba(239,68,68,0.4)" : "rgba(201,162,39,0.2)", background: "rgba(201,162,39,0.02)" }}>
+                        style={{ borderColor: errors.receipt ? "rgba(239,68,68,0.4)" : "rgba(147,51,234,0.2)", background: "rgba(147,51,234,0.02)" }}>
                         <Upload size={24} style={{ color: GOLD }} />
                         <p className="text-sm font-bold" style={{ color: GOLD }}>Tap to upload receipt</p>
                         <p className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>JPG, PNG, or PDF — max 8 MB</p>
@@ -305,7 +305,7 @@ export default function CouponsPage() {
                   </button>
                   <button onClick={handleSubmit} disabled={submitting}
                     className="flex-1 py-3 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
-                    style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG, boxShadow: "0 8px 24px rgba(201,162,39,0.2)" }}>
+                    style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG, boxShadow: "0 8px 24px rgba(147,51,234,0.2)" }}>
                     {submitting
                       ? <span className="w-4 h-4 border-2 rounded-full animate-spin" style={{ borderColor: `${BG}30`, borderTopColor: BG }} />
                       : <><KeyRound size={15} /> Submit Order</>}
@@ -323,7 +323,7 @@ export default function CouponsPage() {
         </button>
 
         <p className="text-center text-xs pb-4" style={{ color: "rgba(255,255,255,0.15)" }}>
-          © 2025 Glamour Platform · All rights reserved
+          © 2025 Velora · All rights reserved
         </p>
       </div>
 

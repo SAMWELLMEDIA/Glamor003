@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { MessageCircle } from "lucide-react";
 
-const GOLD = "#C9A227";
+const GOLD = "#9333EA";
 
-interface GlamourUser {
+interface VeloraUser {
   fullName: string;
   email: string;
   paymentStatus: string;
@@ -14,12 +14,12 @@ interface GlamourUser {
 
 export default function ComingSoon() {
   const [, navigate]  = useLocation();
-  const [user, setUser] = useState<GlamourUser | null>(null);
+  const [user, setUser] = useState<VeloraUser | null>(null);
 
   useEffect(() => {
-    const raw = sessionStorage.getItem("glamour_user");
+    const raw = sessionStorage.getItem("velora_user");
     if (!raw) { navigate("/login"); return; }
-    const u = JSON.parse(raw) as GlamourUser;
+    const u = JSON.parse(raw) as VeloraUser;
     /* if already paid, redirect to dashboard */
     if (u.paymentStatus === "Paid") { navigate("/dashboard"); return; }
     /* if receipt submitted, redirect to pending */
@@ -28,7 +28,7 @@ export default function ComingSoon() {
   }, []);
 
   const handleLogout = () => {
-    sessionStorage.removeItem("glamour_user");
+    sessionStorage.removeItem("velora_user");
     navigate("/login");
   };
 
@@ -46,15 +46,15 @@ export default function ComingSoon() {
       <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(2,6,23,0.82) 0%, rgba(2,6,23,0.92) 100%)" }} />
       {/* gold glow */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] pointer-events-none"
-        style={{ background: `radial-gradient(ellipse, rgba(201,162,39,0.15), transparent 70%)`, filter: "blur(60px)" }} />
+        style={{ background: `radial-gradient(ellipse, rgba(147,51,234,0.15), transparent 70%)`, filter: "blur(60px)" }} />
 
       {/* top bar */}
       <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 py-4 z-10">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg overflow-hidden flex-shrink-0">
-            <img src="/logo.jpeg" alt="Glamour" className="w-full h-full object-cover" />
+            <img src="/velora-logo.jpeg" alt="Velora" className="w-full h-full object-cover" />
           </div>
-          <span className="text-white font-bold text-sm">Glamour</span>
+          <span className="text-white font-bold text-sm">Velora</span>
         </div>
         <button onClick={handleLogout}
           className="text-white/40 hover:text-white text-xs font-semibold transition-colors px-3 py-1.5 rounded-lg hover:bg-white/[0.07]">
@@ -73,7 +73,7 @@ export default function ComingSoon() {
         <div className="p-8 text-center">
           {/* icon */}
           <div className="inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 shadow-2xl"
-            style={{ background: "rgba(201,162,39,0.12)", border: `2px solid rgba(201,162,39,0.3)` }}>
+            style={{ background: "rgba(147,51,234,0.12)", border: `2px solid rgba(147,51,234,0.3)` }}>
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5">
               <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
             </svg>
@@ -107,7 +107,7 @@ export default function ComingSoon() {
           <a
             href="/register?resume=1"
             className="block w-full py-4 rounded-2xl font-black text-sm mb-3 transition-all hover:opacity-90 active:scale-[0.98] shadow-lg"
-            style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: "#020617", boxShadow: `0 8px 32px rgba(201,162,39,0.35)` }}
+            style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: "#020617", boxShadow: `0 8px 32px rgba(147,51,234,0.35)` }}
           >
             💳 Complete Payment
           </a>
@@ -115,7 +115,7 @@ export default function ComingSoon() {
         </div>
       </div>
 
-      <p className="relative z-10 text-white/15 text-xs mt-8">© 2025 Glamour Platform</p>
+      <p className="relative z-10 text-white/15 text-xs mt-8">© 2025 Velora</p>
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');

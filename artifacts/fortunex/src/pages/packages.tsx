@@ -7,8 +7,8 @@ import {
   Menu, X,
 } from "lucide-react";
 
-const GOLD = "#C9A227";
-const GOLD_LIGHT = "#E4BC45";
+const GOLD = "#9333EA";
+const GOLD_LIGHT = "#A855F7";
 
 function useCountUp(target: number, duration = 1500, decimals = 0) {
   const [count, setCount] = useState(0);
@@ -96,22 +96,20 @@ export default function Packages() {
   const { ref: statsRef, value: members } = useCountUp(50000, 2000, 0);
 
   return (
-    <div className="min-h-screen bg-[#0C0900] text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[#08000F] text-white overflow-x-hidden">
       {/* ─── NAVBAR ─── */}
       <nav
         style={{ transition: "background 0.4s ease, border-color 0.4s ease" }}
         className={`fixed top-0 left-0 right-0 z-50 ${
           navSolid
-            ? "bg-[#0C0900]/90 backdrop-blur-xl border-b border-white/[0.07]"
+            ? "bg-[#08000F]/90 backdrop-blur-xl border-b border-white/[0.07]"
             : "bg-transparent border-b border-transparent"
         }`}
       >
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black" style={{ background: GOLD, color: "#0C0900" }}>
-              G
-            </span>
-            <span className="text-white font-semibold text-base tracking-tight">Glamour</span>
+            <img src="/velora-logo.jpeg" alt="Velora" className="w-8 h-8 rounded-lg object-cover" />
+            <span className="text-white font-semibold text-base tracking-tight">Velora</span>
           </Link>
           <div className="hidden lg:flex items-center gap-8">
             <Link href="/" className="text-[13px] text-white/60 hover:text-white font-medium transition-colors">Home</Link>
@@ -129,7 +127,7 @@ export default function Packages() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-[#0C0900]/98 backdrop-blur-xl border-t border-white/[0.06] px-6 py-5 flex flex-col gap-5"
+            className="lg:hidden bg-[#08000F]/98 backdrop-blur-xl border-t border-white/[0.06] px-6 py-5 flex flex-col gap-5"
           >
             <Link href="/" className="text-left text-sm font-medium text-white/70 hover:text-white transition-colors">Home</Link>
             <Link href="/register" className="text-left text-sm font-bold text-white">Get Started</Link>
@@ -140,7 +138,7 @@ export default function Packages() {
       {/* ─── HERO ─── */}
       <section className="relative pt-28 pb-16 px-6 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full opacity-[0.06]" style={{ background: "radial-gradient(circle, #C9A227 0%, transparent 70%)" }} />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full opacity-[0.06]" style={{ background: "radial-gradient(circle, #9333EA 0%, transparent 70%)" }} />
         </div>
         <div className="max-w-6xl mx-auto text-center relative z-10">
           <motion.div
@@ -148,7 +146,7 @@ export default function Packages() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest mb-6" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)", color: GOLD }}>
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest mb-6" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)", color: GOLD }}>
               <Sparkles size={12} /> Two Packages. One Lifetime. Unlimited Earnings.
             </span>
             <h1 className="text-4xl md:text-6xl font-black leading-[1.1] mb-5">
@@ -157,7 +155,7 @@ export default function Packages() {
               <span style={{ color: GOLD }}>to Wealth.</span>
             </h1>
             <p className="text-base md:text-lg text-white/50 max-w-2xl mx-auto mb-10 leading-relaxed">
-              Every Glamour member gets access to real income streams. The only question is —
+              Every Velora member gets access to real income streams. The only question is —
               <strong className="text-white font-bold"> how fast do you want to grow?</strong>
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -187,7 +185,7 @@ export default function Packages() {
               key={i}
               variants={itemReveal}
               className="rounded-2xl p-5 text-center border"
-              style={{ background: "rgba(201,162,39,0.04)", borderColor: "rgba(201,162,39,0.12)" }}
+              style={{ background: "rgba(147,51,234,0.04)", borderColor: "rgba(147,51,234,0.12)" }}
             >
               <p className="text-2xl font-black mb-1" style={{ color: GOLD }}>{s.num}</p>
               <p className="text-[11px] text-white/40 uppercase tracking-widest font-bold">{s.label}</p>
@@ -207,7 +205,7 @@ export default function Packages() {
             className="mb-12"
           >
             <div className="flex items-center gap-3 mb-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest" style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.3)", color: GOLD }}>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest" style={{ background: "rgba(147,51,234,0.15)", border: "1px solid rgba(147,51,234,0.3)", color: GOLD }}>
                 <Crown size={10} /> Most Popular
               </span>
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest" style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.25)", color: "#f87171" }}>
@@ -231,14 +229,14 @@ export default function Packages() {
               whileInView="visible"
               viewport={{ once: true, margin: "-80px" }}
               className="relative rounded-3xl overflow-hidden border group"
-              style={{ borderColor: "rgba(201,162,39,0.3)", background: "rgba(201,162,39,0.03)" }}
+              style={{ borderColor: "rgba(147,51,234,0.3)", background: "rgba(147,51,234,0.03)" }}
             >
               <img
                 src="/glam-prime-package.jpg"
                 alt="Glam Prime Package"
                 className="w-full h-full object-cover min-h-[480px]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0C0900] via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#08000F] via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6">
                 <div className="flex items-end gap-3 mb-2">
                   <span className="text-3xl font-bold mb-0.5" style={{ color: GOLD }}>₦</span>
@@ -265,9 +263,9 @@ export default function Packages() {
                     key={i}
                     variants={itemReveal}
                     className="rounded-2xl p-5 border flex items-start gap-3.5"
-                    style={{ background: "rgba(201,162,39,0.03)", borderColor: "rgba(201,162,39,0.12)" }}
+                    style={{ background: "rgba(147,51,234,0.03)", borderColor: "rgba(147,51,234,0.12)" }}
                   >
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.25)" }}>
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.25)" }}>
                       <Icon size={18} style={{ color: GOLD }} />
                     </div>
                     <div className="min-w-0">
@@ -300,7 +298,7 @@ export default function Packages() {
 
       {/* ─── DIVIDER ─── */}
       <div className="max-w-6xl mx-auto px-6">
-        <div className="h-px w-full" style={{ background: "linear-gradient(90deg, transparent, rgba(201,162,39,0.2), transparent)" }} />
+        <div className="h-px w-full" style={{ background: "linear-gradient(90deg, transparent, rgba(147,51,234,0.2), transparent)" }} />
       </div>
 
       {/* ─── STANDARD SECTION ─── */}
@@ -340,7 +338,7 @@ export default function Packages() {
                 alt="Glam Earning Structure"
                 className="w-full h-full object-cover min-h-[480px]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0C0900] via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#08000F] via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6">
                 <div className="flex items-end gap-3 mb-2">
                   <span className="text-3xl font-bold mb-0.5" style={{ color: GOLD }}>₦</span>
@@ -409,9 +407,9 @@ export default function Packages() {
             whileInView="visible"
             viewport={{ once: true, margin: "-80px" }}
             className="rounded-3xl overflow-hidden border"
-            style={{ borderColor: "rgba(201,162,39,0.15)", background: "rgba(201,162,39,0.02)" }}
+            style={{ borderColor: "rgba(147,51,234,0.15)", background: "rgba(147,51,234,0.02)" }}
           >
-            <div className="px-6 py-4 border-b flex items-center gap-2" style={{ borderColor: "rgba(201,162,39,0.1)", background: "rgba(201,162,39,0.03)" }}>
+            <div className="px-6 py-4 border-b flex items-center gap-2" style={{ borderColor: "rgba(147,51,234,0.1)", background: "rgba(147,51,234,0.03)" }}>
               <Diamond size={14} style={{ color: GOLD }} />
               <h3 className="font-black text-sm text-white">Quick Comparison</h3>
             </div>
@@ -452,7 +450,7 @@ export default function Packages() {
       {/* ─── FINAL CTA ─── */}
       <section className="py-20 px-6 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-[0.05]" style={{ background: "radial-gradient(circle, #C9A227 0%, transparent 70%)" }} />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-[0.05]" style={{ background: "radial-gradient(circle, #9333EA 0%, transparent 70%)" }} />
         </div>
         <div className="max-w-3xl mx-auto text-center relative z-10">
           <motion.div
@@ -461,7 +459,7 @@ export default function Packages() {
             transition={{ duration: 0.6 }}
             viewport={{ once: true, margin: "-80px" }}
           >
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest mb-6" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)", color: GOLD }}>
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest mb-6" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)", color: GOLD }}>
               <Flame size={12} /> Limited Slots — Join Today
             </span>
             <h2 className="text-3xl md:text-5xl font-black mb-5 leading-[1.1]">
@@ -470,7 +468,7 @@ export default function Packages() {
               <span style={{ color: GOLD }}>Will Thank You.</span>
             </h2>
             <p className="text-base md:text-lg text-white/50 mb-10 max-w-xl mx-auto leading-relaxed">
-              Thousands of Africans are already earning through Glamour. The platform is real. The income is real.
+              Thousands of Africans are already earning through Velora. The platform is real. The income is real.
               The only thing missing is <strong className="text-white">you</strong>.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -484,7 +482,7 @@ export default function Packages() {
               </Link>
             </div>
             <p className="text-[11px] text-white/25 mt-6 uppercase tracking-widest font-bold">
-              Sterling Bank · Glamour Fee FLW · 8810780504 · Receipt upload · 24hr activation
+              Sterling Bank · Velora Fee FLW · 8810780504 · Receipt upload · 24hr activation
             </p>
           </motion.div>
         </div>
@@ -494,13 +492,13 @@ export default function Packages() {
       <footer className="border-t py-8 px-6" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <span className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black" style={{ background: GOLD, color: "#0C0900" }}>
+            <span className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black" style={{ background: GOLD, color: "#08000F" }}>
               G
             </span>
-            <span className="text-white font-semibold text-sm tracking-tight">Glamour</span>
+            <span className="text-white font-semibold text-sm tracking-tight">Velora</span>
           </div>
           <p className="text-[11px] text-white/25">
-            © 2026 Glamour Platform. All rights reserved.
+            © 2026 Velora. All rights reserved.
           </p>
           <Link href="/" className="text-[11px] text-white/30 hover:text-white/60 transition-colors flex items-center gap-1">
             <ArrowLeft size={10} /> Back to Home

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 
-const GOLD = "#C9A227";
-const BG   = "#0C0900";
+const GOLD = "#9333EA";
+const BG   = "#08000F";
 const API  = `${import.meta.env.BASE_URL}api/users`;
 
 export default function Login() {
@@ -28,7 +28,7 @@ export default function Login() {
 
       if (!res.ok) { setError(data.error || "Login failed."); setLoading(false); return; }
 
-      sessionStorage.setItem("glamour_user", JSON.stringify(data.user));
+      sessionStorage.setItem("velora_user", JSON.stringify(data.user));
 
       const { paymentStatus, verificationStatus } = data.user;
       if (paymentStatus === "Paid") {
@@ -54,7 +54,7 @@ export default function Login() {
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 w-[560px] h-[260px] pointer-events-none"
         style={{
-          background: `radial-gradient(ellipse, rgba(201,162,39,0.13), transparent 70%)`,
+          background: `radial-gradient(ellipse, rgba(147,51,234,0.13), transparent 70%)`,
           filter: "blur(60px)",
         }}
       />
@@ -63,10 +63,10 @@ export default function Login() {
         {/* ── Logo ── */}
         <div className="text-center mb-10">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-5 overflow-hidden shadow-xl">
-            <img src="/logo.jpeg" alt="Glamour" className="w-full h-full object-cover" />
+            <img src="/velora-logo.jpeg" alt="Velora" className="w-full h-full object-cover" />
           </div>
           <h1 className="text-3xl font-black text-white tracking-tight">Welcome Back</h1>
-          <p className="text-white/40 text-sm mt-1.5">Sign in to your Glamour account</p>
+          <p className="text-white/40 text-sm mt-1.5">Sign in to your Velora account</p>
         </div>
 
         {/* ── Card ── */}
@@ -100,7 +100,7 @@ export default function Login() {
                       background: "rgba(255,255,255,0.05)",
                       border: "1px solid rgba(255,255,255,0.08)",
                     }}
-                    onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.5)")}
+                    onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(147,51,234,0.5)")}
                     onBlur={(e)  => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)")}
                   />
                 </div>
@@ -126,7 +126,7 @@ export default function Login() {
                       background: "rgba(255,255,255,0.05)",
                       border: "1px solid rgba(255,255,255,0.08)",
                     }}
-                    onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.5)")}
+                    onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(147,51,234,0.5)")}
                     onBlur={(e)  => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)")}
                   />
                   <button
@@ -162,7 +162,7 @@ export default function Login() {
                 style={{
                   background: `linear-gradient(135deg, ${GOLD}, #b8911f)`,
                   color: BG,
-                  boxShadow: `0 8px 28px rgba(201,162,39,0.28)`,
+                  boxShadow: `0 8px 28px rgba(147,51,234,0.28)`,
                 }}
               >
                 {loading ? (
@@ -189,7 +189,7 @@ export default function Login() {
         </div>
 
         <p className="text-center text-white/15 text-xs mt-8">
-          © 2025 Glamour Platform. All rights reserved.
+          © 2025 Velora. All rights reserved.
         </p>
       </div>
 

@@ -5,8 +5,8 @@ import {
   RefreshCw, ShoppingBag, Plus,
 } from "lucide-react";
 
-const GOLD    = "#C9A227";
-const BG      = "#0C0900";
+const GOLD    = "#9333EA";
+const BG      = "#08000F";
 const BASE    = (import.meta as any).env?.BASE_URL ?? "/";
 const API_URL = `${BASE}api/coupons/orders`;
 
@@ -42,7 +42,7 @@ export default function MyKeysPage() {
       const orders = (d.orders || []) as Order[];
       const deliveredIds = orders.filter((o: any) => o.status === "delivered" && o.couponCode).map((o: any) => o.id);
       if (deliveredIds.length > 0) {
-        const seenKey = "glamkey_seen_ids";
+        const seenKey = "velokey_seen_ids";
         const existing = new Set(JSON.parse(sessionStorage.getItem(seenKey) || "[]"));
         deliveredIds.forEach((id: string) => existing.add(id));
         sessionStorage.setItem(seenKey, JSON.stringify([...existing]));
@@ -58,7 +58,7 @@ export default function MyKeysPage() {
     <div className="min-h-screen text-white" style={{ background: BG, fontFamily: "Poppins, sans-serif" }}>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b" style={{ background: "rgba(12,9,0,0.96)", backdropFilter: "blur(20px)", borderColor: "rgba(201,162,39,0.1)" }}>
+      <header className="sticky top-0 z-50 border-b" style={{ background: "rgba(8,0,15,0.96)", backdropFilter: "blur(20px)", borderColor: "rgba(147,51,234,0.1)" }}>
         <div className="max-w-lg mx-auto px-4 h-16 flex items-center gap-3">
           <button onClick={() => navigate("/dashboard")} className="flex items-center gap-1.5 text-xs font-semibold transition-colors" style={{ color: "rgba(255,255,255,0.4)" }}
             onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.8)"}
@@ -67,7 +67,7 @@ export default function MyKeysPage() {
           </button>
           <div className="flex-1" />
           <div className="w-7 h-7 rounded-lg overflow-hidden">
-            <img src={`${BASE}logo.jpeg`} alt="Glamour" className="w-full h-full object-cover" />
+            <img src={`${BASE}logo.jpeg`} alt="Velora" className="w-full h-full object-cover" />
           </div>
         </div>
       </header>
@@ -76,7 +76,7 @@ export default function MyKeysPage() {
 
         {/* Hero */}
         <div className="text-center pb-2">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.25)" }}>
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(147,51,234,0.1)", border: "1px solid rgba(147,51,234,0.25)" }}>
             <KeyRound size={28} style={{ color: GOLD }} />
           </div>
           <h1 className="text-2xl font-black text-white mb-2">My Glam Keys</h1>
@@ -86,7 +86,7 @@ export default function MyKeysPage() {
         </div>
 
         {/* Search */}
-        <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(20,14,0,0.8)", border: "1px solid rgba(255,255,255,0.07)" }}>
+        <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(12,4,28,0.8)", border: "1px solid rgba(255,255,255,0.07)" }}>
           <div className="p-5 space-y-3">
             <div className="flex items-center gap-2">
               <input
@@ -96,7 +96,7 @@ export default function MyKeysPage() {
                 placeholder="+234 xxx xxxx xxxx"
                 className="flex-1 px-4 py-3 rounded-2xl text-sm outline-none transition-colors bg-white/[0.04] border text-white placeholder-white/25"
                 style={{ border: "1px solid rgba(255,255,255,0.09)" }}
-                onFocus={e => (e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)")}
+                onFocus={e => (e.currentTarget.style.borderColor = "rgba(147,51,234,0.4)")}
                 onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.09)")}
                 onKeyDown={e => { if (e.key === "Enter") fetchHistory(); }}
               />
@@ -145,7 +145,7 @@ export default function MyKeysPage() {
           <div className="space-y-5">
 
             {/* Summary */}
-            <div className="rounded-2xl p-4 flex items-center justify-around" style={{ background: "rgba(201,162,39,0.05)", border: "1px solid rgba(201,162,39,0.15)" }}>
+            <div className="rounded-2xl p-4 flex items-center justify-around" style={{ background: "rgba(147,51,234,0.05)", border: "1px solid rgba(147,51,234,0.15)" }}>
               <div className="text-center">
                 <p className="text-xl font-black" style={{ color: GOLD }}>{history.length}</p>
                 <p className="text-[9px] font-bold uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.3)" }}>Orders</p>
@@ -222,7 +222,7 @@ export default function MyKeysPage() {
                             <div className="space-y-2">
                               {codes.map((code, idx) => (
                                 <div key={idx} className="rounded-xl p-3 flex items-center justify-between"
-                                  style={{ background: "rgba(201,162,39,0.06)", border: "1px solid rgba(201,162,39,0.2)" }}>
+                                  style={{ background: "rgba(147,51,234,0.06)", border: "1px solid rgba(147,51,234,0.2)" }}>
                                   <div>
                                     <p className="text-[9px] font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>
                                       Key {idx + 1} of {codes.length}
@@ -234,7 +234,7 @@ export default function MyKeysPage() {
                                   <button
                                     onClick={() => { navigator.clipboard.writeText(code); alert("Copied to clipboard!"); }}
                                     className="px-3 py-1.5 rounded-lg text-[10px] font-black transition-all hover:scale-105 active:scale-95 flex-shrink-0"
-                                    style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>
+                                    style={{ background: "rgba(147,51,234,0.12)", color: GOLD, border: "1px solid rgba(147,51,234,0.3)" }}>
                                     Copy
                                   </button>
                                 </div>
@@ -258,12 +258,12 @@ export default function MyKeysPage() {
         {/* Re-buy button */}
         <button onClick={() => navigate("/coupons")}
           className="w-full py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98]"
-          style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(201,162,39,0.25)", color: GOLD }}>
+          style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(147,51,234,0.25)", color: GOLD }}>
           <ShoppingBag size={16} /> Buy More Glam Keys
         </button>
 
         <p className="text-center text-xs pb-4" style={{ color: "rgba(255,255,255,0.15)" }}>
-          © 2025 Glamour Platform · All rights reserved
+          © 2025 Velora · All rights reserved
         </p>
       </div>
 

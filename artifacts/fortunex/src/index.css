@@ -33,30 +33,30 @@
 }
 
 :root {
-  --background: 28 60% 3%;
+  --background: 270 80% 4%;
   --foreground: 0 0% 98%;
   --border: 0 0% 100% / 0.09;
   --input: 0 0% 100% / 0.08;
-  --ring: 43 80% 52%;
-  --card: 28 40% 5%;
+  --ring: 270 84% 57%;
+  --card: 270 60% 6%;
   --card-foreground: 0 0% 98%;
-  --popover: 28 60% 3%;
+  --popover: 270 80% 4%;
   --popover-foreground: 0 0% 98%;
-  --primary: 43 80% 52%;
-  --primary-foreground: 28 60% 3%;
+  --primary: 270 84% 57%;
+  --primary-foreground: 270 80% 4%;
   --secondary: 0 0% 100% / 0.06;
   --secondary-foreground: 0 0% 98%;
-  --muted: 28 20% 10%;
+  --muted: 270 30% 10%;
   --muted-foreground: 0 0% 55%;
-  --accent: 43 80% 52%;
-  --accent-foreground: 28 60% 3%;
+  --accent: 270 84% 57%;
+  --accent-foreground: 270 80% 4%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
 
-  --gold: #C9A227;
-  --gold-light: #E4BC45;
-  --gold-dim: rgba(201, 162, 39, 0.15);
-  --bg: #0C0900;
+  --purple: #9333EA;
+  --purple-light: #A855F7;
+  --purple-dim: rgba(147, 51, 234, 0.15);
+  --bg: #08000F;
   --radius: 12px;
 }
 
@@ -90,9 +90,9 @@
     font-style: italic;
   }
 
-  .text-gold { color: var(--gold); }
-  .bg-gold   { background-color: var(--gold); }
-  .border-gold { border-color: var(--gold); }
+  .text-gold { color: var(--purple); }
+  .bg-gold   { background-color: var(--purple); }
+  .border-gold { border-color: var(--purple); }
 
   /* Subtle noise texture */
   .noise::before {
@@ -106,40 +106,40 @@
     border-radius: inherit;
   }
 
-  /* Gold shimmer line */
+  /* Purple shimmer line */
   .gold-line {
     display: block;
     width: 48px;
     height: 2px;
-    background: linear-gradient(90deg, var(--gold), transparent);
+    background: linear-gradient(90deg, var(--purple), transparent);
     border-radius: 2px;
   }
 
-  /* Glow on gold buttons */
+  /* Glow on purple buttons */
   .btn-gold {
-    background: var(--gold);
-    color: var(--bg);
+    background: var(--purple);
+    color: #fff;
     font-weight: 700;
     border-radius: 100px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
   .btn-gold:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(201, 162, 39, 0.4);
+    box-shadow: 0 8px 30px rgba(147, 51, 234, 0.45);
   }
 
   .btn-outline-gold {
-    border: 1px solid rgba(201, 162, 39, 0.45);
-    color: var(--gold);
+    border: 1px solid rgba(147, 51, 234, 0.45);
+    color: var(--purple-light);
     border-radius: 100px;
     backdrop-filter: blur(8px);
-    background: rgba(201, 162, 39, 0.05);
+    background: rgba(147, 51, 234, 0.07);
     transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
   }
   .btn-outline-gold:hover {
     transform: translateY(-2px);
-    background: rgba(201, 162, 39, 0.12);
-    border-color: var(--gold);
+    background: rgba(147, 51, 234, 0.14);
+    border-color: var(--purple);
   }
 
   /* Card glass */
@@ -151,7 +151,7 @@
   }
   .glass-card:hover {
     transform: translateY(-6px);
-    border-color: rgba(201,162,39,0.35);
+    border-color: rgba(147,51,234,0.35);
     background: rgba(255,255,255,0.055);
   }
 
@@ -168,9 +168,9 @@
     gap: 8px;
     padding: 5px 14px;
     border-radius: 100px;
-    border: 1px solid rgba(201,162,39,0.3);
-    background: rgba(201,162,39,0.08);
-    color: var(--gold);
+    border: 1px solid rgba(147,51,234,0.3);
+    background: rgba(147,51,234,0.08);
+    color: var(--purple-light);
     font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.12em;

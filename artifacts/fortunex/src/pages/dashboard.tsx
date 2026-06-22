@@ -8,11 +8,11 @@ import {
   ShoppingCart, History, Bell,
 } from "lucide-react";
 
-const GOLD      = "#C9A227";
-const BG        = "#0C0900";
+const GOLD      = "#9333EA";
+const BG        = "#08000F";
 const VIP_GROUP_URL = "https://chat.whatsapp.com/KQDKzanQufA1MEaJYHjNdb?s=cl&p=i&mlu=0&amv=2";
 
-interface GlamourUser {
+interface VeloraUser {
   fullName: string;
   email: string;
   phone: string;
@@ -31,8 +31,8 @@ function Avatar({ name }: { name: string }) {
     <div
       className="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg flex-shrink-0"
       style={{
-        background: `linear-gradient(135deg, rgba(201,162,39,0.18), rgba(201,162,39,0.05))`,
-        border: `1px solid rgba(201,162,39,0.3)`,
+        background: `linear-gradient(135deg, rgba(147,51,234,0.18), rgba(147,51,234,0.05))`,
+        border: `1px solid rgba(147,51,234,0.3)`,
         color: GOLD,
       }}
     >
@@ -64,7 +64,7 @@ const tutorials = [
     Icon: Briefcase,
     step: "04",
     title: "How Tasks Are Assigned",
-    desc: "Glamour uses a smart matching system to pair you with jobs that fit your skills, location, and availability. Check daily for new assignments.",
+    desc: "Velora uses a smart matching system to pair you with jobs that fit your skills, location, and availability. Check daily for new assignments.",
   },
   {
     Icon: ChevronRight,
@@ -88,7 +88,7 @@ const tutorials = [
     Icon: MessageCircle,
     step: "08",
     title: "Join the VIP Group",
-    desc: "The VIP group is where members get early task alerts, insider tips, strategy sessions, and direct support from the Glamour team. Don't miss out.",
+    desc: "The VIP group is where members get early task alerts, insider tips, strategy sessions, and direct support from the Velora team. Don't miss out.",
   },
 ];
 
@@ -140,8 +140,8 @@ const streams = [
     desc: "Teach African languages — Yoruba, Igbo, Hausa, Swahili, Zulu, and more — to global learners. No formal teaching experience required.",
     range: "€30 – €150/month",
     color: GOLD,
-    bg: "rgba(201,162,39,0.07)",
-    border: "rgba(201,162,39,0.18)",
+    bg: "rgba(147,51,234,0.07)",
+    border: "rgba(147,51,234,0.18)",
   },
   {
     Icon: DollarSign,
@@ -157,7 +157,7 @@ const streams = [
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
-  const [user, setUser] = useState<GlamourUser | null>(null);
+  const [user, setUser] = useState<VeloraUser | null>(null);
   const [tab, setTab] = useState<"overview" | "tutorials" | "earn" | "purchase">("overview");
   const [officialSiteUrl,       setOfficialSiteUrl]       = useState<string | null>(null);
   const [officialLoginEmail,    setOfficialLoginEmail]    = useState<string | null>(null);
@@ -168,9 +168,9 @@ export default function Dashboard() {
   const [keyNotifPulse, setKeyNotifPulse] = useState(false);
 
   useEffect(() => {
-    const raw = sessionStorage.getItem("glamour_user");
+    const raw = sessionStorage.getItem("velora_user");
     if (!raw) { navigate("/login"); return; }
-    const u = JSON.parse(raw) as GlamourUser;
+    const u = JSON.parse(raw) as VeloraUser;
     if (u.paymentStatus !== "Paid") {
       if (u.verificationStatus === "receipt_submitted") navigate("/payment-pending");
       else navigate("/coming-soon");
@@ -196,7 +196,7 @@ export default function Dashboard() {
     const phone = user?.phone;
     if (!phone) return;
     const base = (import.meta as any).env?.BASE_URL ?? "/";
-    const seenKey = "glamkey_seen_ids";
+    const seenKey = "velokey_seen_ids";
     const seenIds = new Set(JSON.parse(sessionStorage.getItem(seenKey) || "[]"));
 
     async function check() {
@@ -227,7 +227,7 @@ export default function Dashboard() {
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem("glamour_user");
+    sessionStorage.removeItem("velora_user");
     navigate("/login");
   };
 
@@ -262,16 +262,16 @@ export default function Dashboard() {
       {/* ── Header ── */}
       <header
         className="sticky top-0 z-50 border-b"
-        style={{ background: "rgba(12,9,0,0.96)", backdropFilter: "blur(20px)", borderColor: "rgba(201,162,39,0.1)" }}
+        style={{ background: "rgba(8,0,15,0.96)", backdropFilter: "blur(20px)", borderColor: "rgba(147,51,234,0.1)" }}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl overflow-hidden flex-shrink-0">
-              <img src="/logo.jpeg" alt="Glamour" className="w-full h-full object-cover" />
+              <img src="/velora-logo.jpeg" alt="Velora" className="w-full h-full object-cover" />
             </div>
             <div>
-              <p className="font-black text-sm text-white leading-none">Glamour</p>
-              <p className="text-[10px]" style={{ color: "rgba(201,162,39,0.5)" }}>Member Portal</p>
+              <p className="font-black text-sm text-white leading-none">Velora</p>
+              <p className="text-[10px]" style={{ color: "rgba(147,51,234,0.5)" }}>Member Portal</p>
             </div>
           </div>
 
@@ -281,17 +281,17 @@ export default function Dashboard() {
               onClick={handleBellClick}
               className="relative flex items-center justify-center w-9 h-9 rounded-xl transition-all"
               style={{
-                background: keyNotifCount > 0 ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.03)",
-                border: `1px solid ${keyNotifCount > 0 ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.06)"}`,
+                background: keyNotifCount > 0 ? "rgba(147,51,234,0.12)" : "rgba(255,255,255,0.03)",
+                border: `1px solid ${keyNotifCount > 0 ? "rgba(147,51,234,0.3)" : "rgba(255,255,255,0.06)"}`,
                 animation: keyNotifPulse ? "bell-ring 0.5s ease-in-out 3" : "none",
               }}
               onMouseEnter={e => {
-                (e.currentTarget as HTMLButtonElement).style.background = "rgba(201,162,39,0.12)";
-                (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(201,162,39,0.3)";
+                (e.currentTarget as HTMLButtonElement).style.background = "rgba(147,51,234,0.12)";
+                (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(147,51,234,0.3)";
               }}
               onMouseLeave={e => {
-                (e.currentTarget as HTMLButtonElement).style.background = keyNotifCount > 0 ? "rgba(201,162,39,0.12)" : "rgba(255,255,255,0.03)";
-                (e.currentTarget as HTMLButtonElement).style.borderColor = keyNotifCount > 0 ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.06)";
+                (e.currentTarget as HTMLButtonElement).style.background = keyNotifCount > 0 ? "rgba(147,51,234,0.12)" : "rgba(255,255,255,0.03)";
+                (e.currentTarget as HTMLButtonElement).style.borderColor = keyNotifCount > 0 ? "rgba(147,51,234,0.3)" : "rgba(255,255,255,0.06)";
               }}
             >
               <Bell size={16} style={{ color: keyNotifCount > 0 ? GOLD : "rgba(255,255,255,0.4)" }} />
@@ -305,7 +305,7 @@ export default function Dashboard() {
 
             <div
               className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full"
-              style={{ background: "rgba(201,162,39,0.08)", border: "1px solid rgba(201,162,39,0.2)" }}
+              style={{ background: "rgba(147,51,234,0.08)", border: "1px solid rgba(147,51,234,0.2)" }}
             >
               <Clock size={11} style={{ color: GOLD }} />
               <span className="text-xs font-semibold" style={{ color: GOLD }}>Pre-Launch</span>
@@ -384,7 +384,7 @@ export default function Dashboard() {
                     style={{ background: "linear-gradient(135deg, #4ade80, #16a34a)", color: "#0a1f0a", boxShadow: "0 8px 24px rgba(74,222,128,0.25)" }}
                   >
                     <ExternalLink size={15} />
-                    Access Official Glamour Platform
+                    Access Official Velora
                   </a>
 
                   <div className="space-y-3">
@@ -426,18 +426,18 @@ export default function Dashboard() {
             {/* ── Buy Glam Keys CTA (always visible on Overview) ── */}
             <div
               className="rounded-3xl p-5 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99]"
-              style={{ background: "linear-gradient(135deg, rgba(22,10,0,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(201,162,39,0.3)", boxShadow: "0 8px 32px rgba(201,162,39,0.06)" }}
+              style={{ background: "linear-gradient(135deg, rgba(12,2,25,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(147,51,234,0.3)", boxShadow: "0 8px 32px rgba(147,51,234,0.06)" }}
               onClick={() => setTab("purchase")}
             >
-              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(201,162,39,0.12), transparent 70%)" }} />
+              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(147,51,234,0.12), transparent 70%)" }} />
               <div className="relative flex items-center gap-4">
-                <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
+                <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)" }}>
                   <KeyRound size={20} style={{ color: GOLD }} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <p className="font-black text-sm text-white">Buy Glam Keys</p>
-                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(201,162,39,0.15)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>NEW</span>
+                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(147,51,234,0.15)", color: GOLD, border: "1px solid rgba(147,51,234,0.3)" }}>NEW</span>
                   </div>
                   <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>
                     Purchase Glam Keys to share with referrals. <strong style={{ color: GOLD }}>₦14,000</strong> per key via Opay.
@@ -451,11 +451,11 @@ export default function Dashboard() {
             <div
               className="rounded-3xl p-6 sm:p-8 relative overflow-hidden"
               style={{
-                background: "linear-gradient(135deg, rgba(30,20,0,0.9), rgba(20,14,0,0.9))",
-                border: "1px solid rgba(201,162,39,0.12)",
+                background: "linear-gradient(135deg, rgba(18,5,35,0.9), rgba(12,4,28,0.9))",
+                border: "1px solid rgba(147,51,234,0.12)",
               }}
             >
-              <div className="absolute top-0 right-0 w-72 h-72 pointer-events-none" style={{ background: `radial-gradient(circle at top right, rgba(201,162,39,0.1), transparent 70%)` }} />
+              <div className="absolute top-0 right-0 w-72 h-72 pointer-events-none" style={{ background: `radial-gradient(circle at top right, rgba(147,51,234,0.1), transparent 70%)` }} />
               <div className="relative flex items-start gap-4">
                 <Avatar name={user.fullName} />
                 <div className="flex-1 min-w-0">
@@ -468,7 +468,7 @@ export default function Dashboard() {
               {user.userKey && (
                 <div
                   className="mt-6 rounded-2xl p-4 flex items-center justify-between gap-4"
-                  style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)" }}
+                  style={{ background: "rgba(147,51,234,0.07)", border: "1px solid rgba(147,51,234,0.2)" }}
                 >
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>
@@ -480,8 +480,8 @@ export default function Dashboard() {
                     onClick={() => copyText(user.userKey!, "key")}
                     className="flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95"
                     style={{
-                      background: copied === "key" ? "rgba(34,197,94,0.12)" : "rgba(201,162,39,0.12)",
-                      border: `1px solid ${copied === "key" ? "rgba(34,197,94,0.3)" : "rgba(201,162,39,0.25)"}`,
+                      background: copied === "key" ? "rgba(34,197,94,0.12)" : "rgba(147,51,234,0.12)",
+                      border: `1px solid ${copied === "key" ? "rgba(34,197,94,0.3)" : "rgba(147,51,234,0.25)"}`,
                       color: copied === "key" ? "#86efac" : GOLD,
                     }}
                   >
@@ -496,7 +496,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {[
                 { label: "Account Status", value: "Active",     sub: "Fully confirmed",      color: "#22c55e", bg: "rgba(34,197,94,0.07)"   },
-                { label: "Payment Status", value: "Completed",  sub: "One-time fee cleared", color: GOLD,      bg: "rgba(201,162,39,0.07)"  },
+                { label: "Payment Status", value: "Completed",  sub: "One-time fee cleared", color: GOLD,      bg: "rgba(147,51,234,0.07)"  },
                 { label: "Country",        value: user.country, sub: user.currency,           color: "#a78bfa", bg: "rgba(167,139,250,0.07)" },
               ].map((s) => (
                 <div key={s.label} className="rounded-2xl p-4" style={{ background: s.bg, border: "1px solid rgba(255,255,255,0.05)" }}>
@@ -510,9 +510,9 @@ export default function Dashboard() {
             {/* ── Welcome Bonus (Locked) ── */}
             <div
               className="rounded-2xl p-4 flex items-center gap-4"
-              style={{ background: "rgba(201,162,39,0.05)", border: "1px solid rgba(201,162,39,0.15)" }}
+              style={{ background: "rgba(147,51,234,0.05)", border: "1px solid rgba(147,51,234,0.15)" }}
             >
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.1)" }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.1)" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                   <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -523,7 +523,7 @@ export default function Dashboard() {
                 <p className="text-lg font-black truncate" style={{ color: GOLD }}>{user.package === "Glam Prime" ? "₦18,000 NGN" : "₦12,000 NGN"}</p>
                 <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.35)" }}>Locked — available after platform launch</p>
               </div>
-              <span className="text-[10px] font-bold px-2.5 py-1 rounded-full flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", color: GOLD, border: "1px solid rgba(201,162,39,0.2)" }}>
+              <span className="text-[10px] font-bold px-2.5 py-1 rounded-full flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", color: GOLD, border: "1px solid rgba(147,51,234,0.2)" }}>
                 LOCKED
               </span>
             </div>
@@ -531,9 +531,9 @@ export default function Dashboard() {
             {/* ── Account Details ── */}
             <div
               className="rounded-3xl overflow-hidden"
-              style={{ background: "rgba(20,14,0,0.6)", border: "1px solid rgba(201,162,39,0.08)" }}
+              style={{ background: "rgba(12,4,28,0.6)", border: "1px solid rgba(147,51,234,0.08)" }}
             >
-              <div className="px-6 py-4 border-b flex items-center gap-2" style={{ borderColor: "rgba(201,162,39,0.08)", background: "rgba(201,162,39,0.03)" }}>
+              <div className="px-6 py-4 border-b flex items-center gap-2" style={{ borderColor: "rgba(147,51,234,0.08)", background: "rgba(147,51,234,0.03)" }}>
                 <User size={14} style={{ color: GOLD }} />
                 <h2 className="font-black text-sm text-white">Account Details</h2>
               </div>
@@ -568,11 +568,11 @@ export default function Dashboard() {
                   <div
                     key={label}
                     className="rounded-2xl p-4 transition-colors"
-                    style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(201,162,39,0.08)" }}
-                    onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.2)"}
-                    onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.08)"}
+                    style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(147,51,234,0.08)" }}
+                    onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(147,51,234,0.2)"}
+                    onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(147,51,234,0.08)"}
                   >
-                    <div className="w-8 h-8 rounded-lg flex items-center justify-center mb-3" style={{ background: "rgba(201,162,39,0.1)" }}>
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center mb-3" style={{ background: "rgba(147,51,234,0.1)" }}>
                       <Icon size={15} style={{ color: GOLD }} />
                     </div>
                     <p className="text-sm font-bold text-white">{label}</p>
@@ -585,19 +585,19 @@ export default function Dashboard() {
             {/* ── VIP CTA ── */}
             <div
               className="rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden"
-              style={{ background: "rgba(20,14,0,0.8)", border: "1px solid rgba(201,162,39,0.2)" }}
+              style={{ background: "rgba(12,4,28,0.8)", border: "1px solid rgba(147,51,234,0.2)" }}
             >
-              <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at center, rgba(201,162,39,0.08), transparent 70%)` }} />
+              <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at center, rgba(147,51,234,0.08), transparent 70%)` }} />
               <div className="relative">
                 <div
                   className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4"
-                  style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.25)" }}
+                  style={{ background: "rgba(147,51,234,0.1)", border: "1px solid rgba(147,51,234,0.25)" }}
                 >
                   <MessageCircle size={26} style={{ color: GOLD }} />
                 </div>
                 <h3 className="font-black text-white text-xl mb-2">Join the VIP Community</h3>
                 <p className="text-sm mb-7 max-w-md mx-auto" style={{ color: "rgba(255,255,255,0.45)" }}>
-                  Get early task alerts, exclusive tutorials, member-only strategies, and direct support from the Glamour team — before launch.
+                  Get early task alerts, exclusive tutorials, member-only strategies, and direct support from the Velora team — before launch.
                 </p>
                 <a
                   href={VIP_GROUP_URL}
@@ -607,7 +607,7 @@ export default function Dashboard() {
                   style={{
                     background: `linear-gradient(135deg, ${GOLD}, #b8911f)`,
                     color: BG,
-                    boxShadow: `0 0 0 0 rgba(201,162,39,0.6)`,
+                    boxShadow: `0 0 0 0 rgba(147,51,234,0.6)`,
                     animation: "vip-pulse 2s ease-in-out infinite",
                   }}
                 >
@@ -638,8 +638,8 @@ export default function Dashboard() {
               rel="noreferrer"
               className="flex items-center gap-4 p-5 rounded-2xl transition-all hover:opacity-90 active:scale-[0.99] block"
               style={{
-                background: `linear-gradient(135deg, rgba(201,162,39,0.15), rgba(201,162,39,0.05))`,
-                border: `1px solid rgba(201,162,39,0.3)`,
+                background: `linear-gradient(135deg, rgba(147,51,234,0.15), rgba(147,51,234,0.05))`,
+                border: `1px solid rgba(147,51,234,0.3)`,
               }}
             >
               <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)` }}>
@@ -655,18 +655,18 @@ export default function Dashboard() {
             {/* Buy Glam Keys CTA in tutorials */}
             <div
               className="rounded-3xl p-5 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99]"
-              style={{ background: "linear-gradient(135deg, rgba(22,10,0,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(201,162,39,0.3)", boxShadow: "0 8px 32px rgba(201,162,39,0.06)" }}
+              style={{ background: "linear-gradient(135deg, rgba(12,2,25,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(147,51,234,0.3)", boxShadow: "0 8px 32px rgba(147,51,234,0.06)" }}
               onClick={() => window.location.href = `${(import.meta as any).env?.BASE_URL ?? "/"}coupons`}
             >
-              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(201,162,39,0.12), transparent 70%)" }} />
+              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(147,51,234,0.12), transparent 70%)" }} />
               <div className="relative flex items-center gap-4">
-                <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
+                <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)" }}>
                   <KeyRound size={20} style={{ color: GOLD }} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <p className="font-black text-sm text-white">Buy Glam Keys</p>
-                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(201,162,39,0.15)", color: GOLD, border: "1px solid rgba(201,162,39,0.3)" }}>NEW</span>
+                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(147,51,234,0.15)", color: GOLD, border: "1px solid rgba(147,51,234,0.3)" }}>NEW</span>
                   </div>
                   <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>Get Glam Keys to share with your referrals during registration. 1 key = ₦14,000 via Opay.</p>
                 </div>
@@ -679,17 +679,17 @@ export default function Dashboard() {
                 <div
                   key={step}
                   className="rounded-2xl p-5 transition-all"
-                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(201,162,39,0.07)" }}
-                  onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.2)"}
-                  onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.07)"}
+                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(147,51,234,0.07)" }}
+                  onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(147,51,234,0.2)"}
+                  onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(147,51,234,0.07)"}
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.2)" }}>
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.1)", border: "1px solid rgba(147,51,234,0.2)" }}>
                       <Icon size={17} style={{ color: GOLD }} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[9px] font-black tracking-widest" style={{ color: "rgba(201,162,39,0.4)" }}>STEP {step}</span>
+                        <span className="text-[9px] font-black tracking-widest" style={{ color: "rgba(147,51,234,0.4)" }}>STEP {step}</span>
                       </div>
                       <p className="font-black text-sm text-white mb-1.5">{title}</p>
                       <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>{desc}</p>
@@ -714,10 +714,10 @@ export default function Dashboard() {
 
             {/* Price card */}
             <div className="rounded-3xl p-6 relative overflow-hidden"
-              style={{ background: "linear-gradient(135deg, rgba(22,10,0,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(201,162,39,0.3)", boxShadow: "0 8px 32px rgba(201,162,39,0.06)" }}>
-              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(201,162,39,0.12), transparent 70%)" }} />
+              style={{ background: "linear-gradient(135deg, rgba(12,2,25,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(147,51,234,0.3)", boxShadow: "0 8px 32px rgba(147,51,234,0.06)" }}>
+              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(147,51,234,0.12), transparent 70%)" }} />
               <div className="relative flex items-center gap-5">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}>
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)" }}>
                   <KeyRound size={26} style={{ color: GOLD }} />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -744,10 +744,10 @@ export default function Dashboard() {
                 { num: "4", title: "Receive your keys", desc: "Admin will verify your payment and send the Glam Keys to your WhatsApp — then you can also find them here!" },
               ].map(({ num, title, desc }) => (
                 <div key={num} className="rounded-2xl p-4 flex items-start gap-4"
-                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(201,162,39,0.07)" }}
-                  onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.2)"}
-                  onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(201,162,39,0.07)"}>
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.1)", border: "1px solid rgba(201,162,39,0.2)" }}>
+                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(147,51,234,0.07)" }}
+                  onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(147,51,234,0.2)"}
+                  onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(147,51,234,0.07)"}>
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.1)", border: "1px solid rgba(147,51,234,0.2)" }}>
                     <span className="text-xs font-black" style={{ color: GOLD }}>{num}</span>
                   </div>
                   <div>
@@ -772,7 +772,7 @@ export default function Dashboard() {
         {tab === "earn" && (
           <div className="space-y-5">
             <div>
-              <h2 className="font-black text-xl text-white mb-1">How to Earn on Glamour</h2>
+              <h2 className="font-black text-xl text-white mb-1">How to Earn on Velora</h2>
               <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
                 You have access to all 6 income streams from day one. Here's exactly how each one works and what you can realistically earn.
               </p>
@@ -780,7 +780,7 @@ export default function Dashboard() {
 
             <div
               className="rounded-2xl px-5 py-4 flex items-center gap-3"
-              style={{ background: "rgba(201,162,39,0.07)", border: "1px solid rgba(201,162,39,0.2)" }}
+              style={{ background: "rgba(147,51,234,0.07)", border: "1px solid rgba(147,51,234,0.2)" }}
             >
               <DollarSign size={16} style={{ color: GOLD, flexShrink: 0 }} />
               <div>
@@ -829,7 +829,7 @@ export default function Dashboard() {
               style={{
                 background: `linear-gradient(135deg, ${GOLD}, #b8911f)`,
                 color: BG,
-                boxShadow: `0 8px 32px rgba(201,162,39,0.25)`,
+                boxShadow: `0 8px 32px rgba(147,51,234,0.25)`,
                 animation: "vip-pulse 2s ease-in-out infinite",
               }}
             >
@@ -842,7 +842,7 @@ export default function Dashboard() {
         )}
 
         <p className="text-center text-xs pb-4" style={{ color: "rgba(255,255,255,0.15)" }}>
-          © 2025 Glamour Platform · All rights reserved
+          © 2025 Velora · All rights reserved
         </p>
       </div>
 
@@ -850,8 +850,8 @@ export default function Dashboard() {
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap');
         * { font-family: 'Poppins', sans-serif; }
         @keyframes vip-pulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(201,162,39,0.5), 0 8px 32px rgba(201,162,39,0.3); }
-          50%       { box-shadow: 0 0 0 10px rgba(201,162,39,0), 0 8px 32px rgba(201,162,39,0.3); }
+          0%, 100% { box-shadow: 0 0 0 0 rgba(147,51,234,0.5), 0 8px 32px rgba(147,51,234,0.3); }
+          50%       { box-shadow: 0 0 0 10px rgba(147,51,234,0), 0 8px 32px rgba(147,51,234,0.3); }
         }
         @keyframes bell-ring {
           0%, 100% { transform: rotate(0); }

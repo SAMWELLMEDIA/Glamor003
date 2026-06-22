@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { XCircle, Loader2 } from "lucide-react";
 
-const GOLD = "#C9A227";
+const GOLD = "#9333EA";
 
 export default function PaymentCallback() {
   const [status, setStatus] = useState<"loading" | "failed" | "pending">("loading");
@@ -33,7 +33,7 @@ export default function PaymentCallback() {
   }, []);
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: "#0C0900" }}>
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: "#08000F" }}>
       <div className="w-full max-w-sm text-center">
 
         {status === "loading" && (
@@ -65,7 +65,7 @@ export default function PaymentCallback() {
             <a
               href="/register"
               className="inline-block px-6 py-3 rounded-xl font-bold text-sm"
-              style={{ background: GOLD, color: "#0C0900" }}
+              style={{ background: GOLD, color: "#08000F" }}
             >
               Try Again
             </a>

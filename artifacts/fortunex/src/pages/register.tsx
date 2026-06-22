@@ -8,7 +8,7 @@ import {
   Tag, Sparkles, TrendingUp, Crown,
 } from "lucide-react";
 
-const GOLD = "#C9A227";
+const GOLD = "#9333EA";
 
 /* ─── African countries with currencies ─── */
 interface Country {
@@ -101,7 +101,7 @@ interface PaymentOption {
   note?: string;
 }
 const PAYMENT_DETAILS: Record<string, PaymentOption[]> = {
-  NG: [{ bank: "Sterling Bank",        number: "8810780504",      name: "Glamour Fee FLW" }],
+  NG: [{ bank: "Sterling Bank",        number: "8810780504",      name: "Velora Fee FLW" }],
   GH: [{ bank: "MTN Mobile Money",     number: "0552888043",      name: "Emelia Asantewaa Obeng" }],
   CM: [{ bank: "MTN Mobile Money",     number: "682270007",       name: "GLAMOUR" }],
   ZA: [{ bank: "Standard Bank",        number: "10247413028",     name: "E K Dlamini" }],
@@ -166,7 +166,7 @@ function PaymentOptionRow({ opt, idx, total }: { opt: PaymentOption; idx: number
     <div className="p-5">
       {total > 1 && (
         <span className="inline-block text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full mb-3"
-          style={{ background: "rgba(201,162,39,0.12)", color: "#C9A227" }}>
+          style={{ background: "rgba(147,51,234,0.12)", color: "#9333EA" }}>
           Option {idx + 1} — {opt.bank}
         </span>
       )}
@@ -178,9 +178,9 @@ function PaymentOptionRow({ opt, idx, total }: { opt: PaymentOption; idx: number
         <button onClick={doCopy}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex-shrink-0"
           style={{
-            background: copied ? "rgba(34,197,94,0.15)" : "rgba(201,162,39,0.12)",
-            color: copied ? "#4ade80" : "#C9A227",
-            border: `1px solid ${copied ? "rgba(34,197,94,0.3)" : "rgba(201,162,39,0.25)"}`,
+            background: copied ? "rgba(34,197,94,0.15)" : "rgba(147,51,234,0.12)",
+            color: copied ? "#4ade80" : "#9333EA",
+            border: `1px solid ${copied ? "rgba(34,197,94,0.3)" : "rgba(147,51,234,0.25)"}`,
           }}>
           {copied ? <Check size={12} /> : <Copy size={12} />}
           {copied ? "Copied!" : "Copy"}
@@ -331,7 +331,7 @@ function useLiveSignups() {
 
   const [count, setCount] = useState(() => {
     try {
-      const raw = sessionStorage.getItem("fx_signups_" + todayKey);
+      const raw = sessionStorage.getItem("vl_signups_" + todayKey);
       if (raw) return parseInt(raw, 10);
     } catch {}
     return calcBase();
@@ -342,7 +342,7 @@ function useLiveSignups() {
       setCount((prev) => {
         const cap = Math.min(calcBase() + 6, DAY_END);
         const next = prev < cap ? prev + (Math.random() < 0.35 ? 2 : 1) : prev;
-        try { sessionStorage.setItem("fx_signups_" + todayKey, String(next)); } catch {}
+        try { sessionStorage.setItem("vl_signups_" + todayKey, String(next)); } catch {}
         return next;
       });
     }, 10_000 + Math.random() * 15_000);
@@ -417,12 +417,12 @@ export default function Register() {
           if (data.email) {
             /* if already paid or receipt submitted, redirect appropriately */
             if (data.paymentStatus === "Paid") {
-              sessionStorage.setItem("glamour_user", JSON.stringify(data));
+              sessionStorage.setItem("velora_user", JSON.stringify(data));
               window.location.href = "/dashboard";
               return;
             }
             if (data.verificationStatus === "receipt_submitted") {
-              sessionStorage.setItem("glamour_user", JSON.stringify(data));
+              sessionStorage.setItem("velora_user", JSON.stringify(data));
               window.location.href = "/payment-pending";
               return;
             }
@@ -434,7 +434,7 @@ export default function Register() {
     }
 
     /* — Path 2: no email param → fall back to sessionStorage (works from coming-soon page) — */
-    const raw = sessionStorage.getItem("glamour_user");
+    const raw = sessionStorage.getItem("velora_user");
     if (!raw) return;
     try {
       applyUser(JSON.parse(raw));
@@ -553,10 +553,10 @@ export default function Register() {
         />
       )}
 
-      <div className="min-h-screen bg-[#0C0900] text-white font-sans flex flex-col overflow-x-hidden">
+      <div className="min-h-screen bg-[#08000F] text-white font-sans flex flex-col overflow-x-hidden">
 
         {/* Header */}
-        <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#0C0900]/95 backdrop-blur-xl">
+        <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#08000F]/95 backdrop-blur-xl">
           <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2 text-white/45 hover:text-white transition-colors text-sm">
               <ArrowLeft size={15} />
@@ -564,9 +564,9 @@ export default function Register() {
             </Link>
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0">
-                <img src="/logo.jpeg" alt="Glamour" className="w-full h-full object-cover" />
+                <img src="/velora-logo.jpeg" alt="Velora" className="w-full h-full object-cover" />
               </div>
-              <span className="font-semibold text-sm text-white">Glamour</span>
+              <span className="font-semibold text-sm text-white">Velora</span>
             </div>
             <div className="w-16" />
           </div>
@@ -588,7 +588,7 @@ export default function Register() {
                         className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
                         style={{
                           background: done || active ? GOLD : "rgba(255,255,255,0.07)",
-                          color: done || active ? "#0C0900" : "rgba(255,255,255,0.3)",
+                          color: done || active ? "#08000F" : "rgba(255,255,255,0.3)",
                         }}
                       >
                         {done ? <CheckCircle size={12} /> : i + 1}
@@ -632,7 +632,7 @@ export default function Register() {
                   >
                     <img
                       src="/main.jpg"
-                      alt="Glamour"
+                      alt="Velora"
                       className="w-full object-cover opacity-85"
                       style={{ mixBlendMode: "luminosity" }}
                     />
@@ -640,7 +640,7 @@ export default function Register() {
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(to top, #0C0900 10%, rgba(12,9,0,0.4) 55%, transparent 100%)",
+                          "linear-gradient(to top, #08000F 10%, rgba(8,0,15,0.4) 55%, transparent 100%)",
                       }}
                     />
                     <div className="absolute bottom-0 left-0 right-0 p-6">
@@ -654,8 +654,8 @@ export default function Register() {
                   <div
                     className="rounded-2xl p-5 border"
                     style={{
-                      borderColor: "rgba(201,162,39,0.2)",
-                      background: "linear-gradient(135deg, rgba(201,162,39,0.06), rgba(255,255,255,0.02))",
+                      borderColor: "rgba(147,51,234,0.2)",
+                      background: "linear-gradient(135deg, rgba(147,51,234,0.06), rgba(255,255,255,0.02))",
                     }}
                   >
                     <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-4">
@@ -665,7 +665,7 @@ export default function Register() {
                     {/* Package badge */}
                     <div
                       className="flex items-center gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg w-fit"
-                      style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.3)" }}
+                      style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)" }}
                     >
                       {isDualPackage(country.code) && selectedPackage === "prime"
                         ? <Crown size={12} style={{ color: GOLD }} />
@@ -699,8 +699,8 @@ export default function Register() {
                       onClick={() => setShowModal(true)}
                       className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all hover:-translate-y-0.5"
                       style={{
-                        background: "rgba(201,162,39,0.12)",
-                        border: "1px solid rgba(201,162,39,0.25)",
+                        background: "rgba(147,51,234,0.12)",
+                        border: "1px solid rgba(147,51,234,0.25)",
                         color: GOLD,
                       }}
                     >
@@ -720,7 +720,7 @@ export default function Register() {
                         <li key={i} className="flex items-center gap-2.5 text-sm text-white/60">
                           <span
                             className="w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center"
-                            style={{ background: "rgba(201,162,39,0.12)" }}
+                            style={{ background: "rgba(147,51,234,0.12)" }}
                           >
                             <CheckCircle size={11} style={{ color: GOLD }} />
                           </span>
@@ -750,8 +750,8 @@ export default function Register() {
                       <div
                         className="rounded-2xl p-4 border flex items-center justify-between"
                         style={{
-                          borderColor: "rgba(201,162,39,0.2)",
-                          background: "rgba(201,162,39,0.04)",
+                          borderColor: "rgba(147,51,234,0.2)",
+                          background: "rgba(147,51,234,0.04)",
                         }}
                       >
                         <div className="flex items-center gap-3">
@@ -763,7 +763,7 @@ export default function Register() {
                                 {`${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}`}
                               </p>
                               {isDualPackage(country.code) && (
-                                <span className="text-[9px] font-bold px-1 py-0.5 rounded" style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}>
+                                <span className="text-[9px] font-bold px-1 py-0.5 rounded" style={{ background: "rgba(147,51,234,0.15)", color: GOLD }}>
                                   {selectedPackage === "prime" ? <span className="flex items-center gap-1">Prime <Crown size={9} style={{ color: GOLD }} /></span> : "Standard"}
                                 </span>
                               )}
@@ -774,8 +774,8 @@ export default function Register() {
                           onClick={() => setShowModal(true)}
                           className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider py-2 px-3 rounded-lg"
                           style={{
-                            background: "rgba(201,162,39,0.15)",
-                            border: "1px solid rgba(201,162,39,0.3)",
+                            background: "rgba(147,51,234,0.15)",
+                            border: "1px solid rgba(147,51,234,0.3)",
                             color: GOLD,
                           }}
                         >
@@ -792,14 +792,14 @@ export default function Register() {
                       <div className="mb-6">
                         <h1 className="text-2xl font-black text-white mb-1.5">Create your account</h1>
                         <p className="text-sm text-white/40">
-                          Fill in your details to get started on Glamour.
+                          Fill in your details to get started on Velora.
                         </p>
                         <p className="text-sm text-white/40 mt-2">
                           Already have an account?{" "}
                           <a
                             href="/login"
                             className="font-bold hover:opacity-80 transition-opacity"
-                            style={{ color: "#C9A227" }}
+                            style={{ color: "#9333EA" }}
                           >
                             Sign in here
                           </a>
@@ -923,7 +923,7 @@ export default function Register() {
                         {/* Terms */}
                         {/* Package selector — Nigeria users, BEFORE form submit so DB gets correct amount */}
                         {isDualPackage(country.code) && (
-                          <div className="rounded-2xl p-4 border" style={{ borderColor: "rgba(201,162,39,0.25)", background: "rgba(201,162,39,0.04)" }}>
+                          <div className="rounded-2xl p-4 border" style={{ borderColor: "rgba(147,51,234,0.25)", background: "rgba(147,51,234,0.04)" }}>
                             <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-3">Choose Your Package</p>
                             <div className="grid grid-cols-2 gap-3">
                               <button
@@ -932,8 +932,8 @@ export default function Register() {
                                 className="rounded-xl p-3 border text-left transition-all"
                                 style={{
                                   borderColor: selectedPackage === "standard" ? GOLD : "rgba(255,255,255,0.08)",
-                                  background: selectedPackage === "standard" ? "rgba(201,162,39,0.15)" : "rgba(255,255,255,0.02)",
-                                  boxShadow: selectedPackage === "standard" ? `0 0 14px rgba(201,162,39,0.2)` : "none",
+                                  background: selectedPackage === "standard" ? "rgba(147,51,234,0.15)" : "rgba(255,255,255,0.02)",
+                                  boxShadow: selectedPackage === "standard" ? `0 0 14px rgba(147,51,234,0.2)` : "none",
                                 }}
                               >
                                 <p className="text-xs font-bold text-white mb-0.5">Standard</p>
@@ -945,14 +945,14 @@ export default function Register() {
                                 onClick={() => setSelectedPackage("prime")}
                                 className="rounded-xl p-3 border text-left transition-all relative overflow-hidden"
                                 style={{
-                                  borderColor: selectedPackage === "prime" ? GOLD : "rgba(201,162,39,0.2)",
-                                  background: selectedPackage === "prime" ? "rgba(201,162,39,0.18)" : "rgba(201,162,39,0.05)",
-                                  boxShadow: selectedPackage === "prime" ? `0 0 18px rgba(201,162,39,0.25)` : "none",
+                                  borderColor: selectedPackage === "prime" ? GOLD : "rgba(147,51,234,0.2)",
+                                  background: selectedPackage === "prime" ? "rgba(147,51,234,0.18)" : "rgba(147,51,234,0.05)",
+                                  boxShadow: selectedPackage === "prime" ? `0 0 18px rgba(147,51,234,0.25)` : "none",
                                 }}
                               >
                                 {selectedPackage === "prime" && (
                                   <div className="absolute top-2 right-2 w-4 h-4 rounded-full flex items-center justify-center" style={{ background: GOLD }}>
-                                    <CheckCircle size={10} style={{ color: "#0C0900" }} />
+                                    <CheckCircle size={10} style={{ color: "#08000F" }} />
                                   </div>
                                 )}
                                 <p className="text-xs font-bold text-white mb-0.5 flex items-center gap-1">Glam Prime <Crown size={11} style={{ color: GOLD }} /></p>
@@ -972,10 +972,10 @@ export default function Register() {
                             }}
                             onClick={() => set("agreedToTerms", !form.agreedToTerms)}
                           >
-                            {form.agreedToTerms && <CheckCircle size={10} style={{ color: "#0C0900" }} />}
+                            {form.agreedToTerms && <CheckCircle size={10} style={{ color: "#08000F" }} />}
                           </div>
                           <span className="text-xs text-white/40 leading-relaxed">
-                            I understand that {feeLabel} is a one-time fee for lifetime access to Glamour and I agree to the Terms of Service.
+                            I understand that {feeLabel} is a one-time fee for lifetime access to Velora and I agree to the Terms of Service.
                           </span>
                         </label>
                         {errors.submit && <p className="text-red-400 text-xs">{errors.submit}</p>}
@@ -1046,7 +1046,7 @@ export default function Register() {
                       {/* Package confirmation display — Nigeria users (read-only; selection was made in Step 1) */}
                       {isDualPackage(country.code) && (
                         <div className="rounded-2xl px-5 py-3 mb-6 flex items-center justify-between border"
-                          style={{ borderColor: "rgba(201,162,39,0.3)", background: "rgba(201,162,39,0.05)" }}>
+                          style={{ borderColor: "rgba(147,51,234,0.3)", background: "rgba(147,51,234,0.05)" }}>
                           <div>
                             <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-0.5">Your Package</p>
                             <p className="text-sm font-bold text-white">
@@ -1066,12 +1066,12 @@ export default function Register() {
                       <div
                         className="rounded-2xl p-4 mb-6 flex items-center gap-3"
                         style={{
-                          background: "linear-gradient(135deg, rgba(201,162,39,0.1), rgba(201,162,39,0.04))",
-                          border: "1px solid rgba(201,162,39,0.3)",
+                          background: "linear-gradient(135deg, rgba(147,51,234,0.1), rgba(147,51,234,0.04))",
+                          border: "1px solid rgba(147,51,234,0.3)",
                         }}
                       >
                         <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center"
-                          style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.35)" }}>
+                          style={{ background: "rgba(147,51,234,0.15)", border: "1px solid rgba(147,51,234,0.35)" }}>
                           <Sparkles size={16} style={{ color: GOLD }} />
                         </div>
                         <div>
@@ -1107,7 +1107,7 @@ export default function Register() {
                         <div className="flex items-center gap-3">
                           <div
                             className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0"
-                            style={{ background: "rgba(201,162,39,0.12)", color: GOLD }}
+                            style={{ background: "rgba(147,51,234,0.12)", color: GOLD }}
                           >
                             {form.fullName.charAt(0).toUpperCase()}
                           </div>
@@ -1137,14 +1137,14 @@ export default function Register() {
                       <div
                         className="rounded-2xl p-6 mb-5 border relative overflow-hidden"
                         style={{
-                          borderColor: "rgba(201,162,39,0.35)",
-                          background: "linear-gradient(135deg, rgba(201,162,39,0.09), rgba(255,255,255,0.02))",
+                          borderColor: "rgba(147,51,234,0.35)",
+                          background: "linear-gradient(135deg, rgba(147,51,234,0.09), rgba(255,255,255,0.02))",
                         }}
                       >
                         {/* Package badge */}
                         <div className="flex items-center justify-center gap-2 mb-4">
                           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full"
-                            style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.45)" }}>
+                            style={{ background: "rgba(147,51,234,0.15)", border: "1px solid rgba(147,51,234,0.45)" }}>
                             <Tag size={11} style={{ color: GOLD }} />
                             <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: GOLD }}>
                               {isDualPackage(country.code)
@@ -1214,10 +1214,10 @@ export default function Register() {
                         );
                         return (
                           <div className="rounded-2xl mb-5 border overflow-hidden"
-                            style={{ borderColor: "rgba(201,162,39,0.2)", background: "rgba(201,162,39,0.03)" }}>
+                            style={{ borderColor: "rgba(147,51,234,0.2)", background: "rgba(147,51,234,0.03)" }}>
                             {/* Header */}
                             <div className="px-5 py-3 border-b flex items-center justify-between"
-                              style={{ borderColor: "rgba(201,162,39,0.15)", background: "rgba(201,162,39,0.07)" }}>
+                              style={{ borderColor: "rgba(147,51,234,0.15)", background: "rgba(147,51,234,0.07)" }}>
                               <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
                                 Bank Transfer Details
                               </span>
@@ -1231,7 +1231,7 @@ export default function Register() {
                             </div>
                             {/* Footer instruction */}
                             <div className="px-5 py-3 border-t text-center"
-                              style={{ borderColor: "rgba(201,162,39,0.15)", background: "rgba(201,162,39,0.04)" }}>
+                              style={{ borderColor: "rgba(147,51,234,0.15)", background: "rgba(147,51,234,0.04)" }}>
                               <p className="text-[11px] text-white/40 leading-relaxed">
                                 Transfer exactly <strong style={{ color: GOLD }}>{feeLabel}</strong> to the account above, then tap <strong className="text-white/60">"Upload Payment Receipt"</strong> and send your screenshot.
                               </p>
@@ -1306,7 +1306,7 @@ export default function Register() {
                         className="block rounded-2xl border-2 border-dashed cursor-pointer transition-all mb-5"
                         style={{
                           borderColor: receiptDataUrl ? GOLD : "rgba(255,255,255,0.12)",
-                          background: receiptDataUrl ? "rgba(201,162,39,0.04)" : "rgba(255,255,255,0.02)",
+                          background: receiptDataUrl ? "rgba(147,51,234,0.04)" : "rgba(255,255,255,0.02)",
                         }}
                       >
                         <input
@@ -1338,7 +1338,7 @@ export default function Register() {
                           <div className="flex flex-col items-center py-12 px-6 text-center">
                             <div
                               className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
-                              style={{ background: "rgba(201,162,39,0.08)" }}
+                              style={{ background: "rgba(147,51,234,0.08)" }}
                             >
                               <Upload size={24} style={{ color: GOLD }} />
                             </div>
@@ -1415,9 +1415,9 @@ export default function Register() {
                         transition={{ type: "spring", stiffness: 160, delay: 0.15 }}
                         className="w-20 h-20 rounded-full flex items-center justify-center mb-7"
                         style={{
-                          background: "rgba(201,162,39,0.08)",
+                          background: "rgba(147,51,234,0.08)",
                           border: `2px solid ${GOLD}`,
-                          boxShadow: `0 0 40px rgba(201,162,39,0.18)`,
+                          boxShadow: `0 0 40px rgba(147,51,234,0.18)`,
                         }}
                       >
                         <Clock size={38} style={{ color: GOLD }} />
@@ -1441,13 +1441,13 @@ export default function Register() {
                           {[
                             "Our team reviews your receipt (within 24 hours)",
                             "You receive your User Key via email once approved",
-                            "Download the Glamour app and log in with your key",
+                            "Download the Velora app and log in with your key",
                             "All 6 income streams unlock instantly on approval",
                           ].map((s, i) => (
                             <li key={i} className="flex items-center gap-3 text-sm text-white/55">
                               <span
                                 className="w-5 h-5 rounded-full flex-shrink-0 text-[10px] font-bold flex items-center justify-center"
-                                style={{ background: "rgba(201,162,39,0.15)", color: GOLD }}
+                                style={{ background: "rgba(147,51,234,0.15)", color: GOLD }}
                               >
                                 {i + 1}
                               </span>

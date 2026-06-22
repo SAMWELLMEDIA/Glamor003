@@ -7,8 +7,8 @@ import {
   DollarSign, Star, Zap, Crown,
 } from "lucide-react";
 
-const GOLD = "#C9A227";
-const GOLD_LIGHT = "#E4BC45";
+const GOLD = "#9333EA";
+const GOLD_LIGHT = "#A855F7";
 
 /* ─── Data ─── */
 
@@ -47,7 +47,7 @@ const features = [
     icon: Globe,
     tag: "Accessibility",
     title: "Global Access",
-    desc: "Glamour is built for everyone, everywhere. All you need is a phone and a drive to grow. No experience required.",
+    desc: "Velora is built for everyone, everywhere. All you need is a phone and a drive to grow. No experience required.",
   },
 ];
 
@@ -66,7 +66,7 @@ const steps = [
   {
     number: "03",
     title: "Activate Your Profile",
-    desc: "Log in to the Glamour app, complete your profile, choose your preferred income stream and set up your bank details for withdrawals.",
+    desc: "Log in to the Velora app, complete your profile, choose your preferred income stream and set up your bank details for withdrawals.",
   },
   {
     number: "04",
@@ -82,73 +82,73 @@ const steps = [
 
 const faqs = [
   {
-    q: "Is Glamour platform legit in Nigeria?",
-    a: "Yes — Glamour Platform is a legitimate, European-backed digital income platform with over 2,700 registered members across Africa. It operates at glamour-site.com.ng and connects African talent with real European income opportunities. There is a one-time registration fee (Standard ₦14,000 or Glam Prime ₦20,000) for lifetime access — no monthly charges ever.",
+    q: "Is Velora platform legit in Nigeria?",
+    a: "Yes — Velora is a legitimate, European-backed digital income platform with over 2,700 registered members across Africa. It operates at velora.com and connects African talent with real European income opportunities. There is a one-time registration fee (Standard ₦14,000 or Glam Prime ₦20,000) for lifetime access — no monthly charges ever.",
     tag: "Legitimacy",
   },
   {
-    q: "Is the Glamour platform real or fake?",
-    a: "Glamour Platform is real. It is a verified digital income platform with over 2,700 active members across Nigeria, Ghana, Kenya, South Africa and 20+ other African countries. Like any legitimate gig platform, your earnings depend on your activity level and the tasks you complete.",
+    q: "Is the Velora platform real or fake?",
+    a: "Velora is real. It is a verified digital income platform with over 2,700 active members across Nigeria, Ghana, Kenya, South Africa and 20+ other African countries. Like any legitimate gig platform, your earnings depend on your activity level and the tasks you complete.",
     tag: "Legitimacy",
   },
   {
-    q: "Is Glamour a Ponzi scheme or pyramid scheme?",
-    a: "No. Glamour Platform is not a Ponzi or pyramid scheme. It does not pay you for recruiting other people. Earnings come entirely from completing real tasks — content creation, fitness, remote work, language exchange, and gig tasks. The one-time registration fee covers lifetime platform access only.",
+    q: "Is Velora a Ponzi scheme or pyramid scheme?",
+    a: "No. Velora is not a Ponzi or pyramid scheme. It does not pay you for recruiting other people. Earnings come entirely from completing real tasks — content creation, fitness, remote work, language exchange, and gig tasks. The one-time registration fee covers lifetime platform access only.",
     tag: "Legitimacy",
   },
   {
-    q: "What is the official Glamour Platform website?",
-    a: "The official Glamour Platform website is glamour-site.com.ng. This is the only verified registration portal for Glamour. Always confirm the URL to avoid imitation sites.",
+    q: "What is the official Velora website?",
+    a: "The official Velora website is velora.com. This is the only verified registration portal for Velora. Always confirm the URL to avoid imitation sites.",
     tag: "Legitimacy",
   },
   {
-    q: "How does Glamour Platform work?",
-    a: "Glamour Platform provides six income streams: GlamWorks (remote jobs with European companies, €2/hour), Glam Status (earn per view on your posts), Glam Fitness (track daily activity and earn), GlamFaceTime (virtual calls for €2/hour), Glam Lingua (teach African languages online), and Global Access (gig tasks for all skill levels). Register once, pay the one-time fee, and start earning.",
+    q: "How does Velora work?",
+    a: "Velora provides six income streams: GlamWorks (remote jobs with European companies, €2/hour), Glam Status (earn per view on your posts), Glam Fitness (track daily activity and earn), GlamFaceTime (virtual calls for €2/hour), Glam Lingua (teach African languages online), and Global Access (gig tasks for all skill levels). Register once, pay the one-time fee, and start earning.",
     tag: "How It Works",
   },
   {
     q: "What is GlamWorks?",
-    a: "GlamWorks is Glamour Platform's remote job feature connecting African members with European companies for flexible, part-time remote work. Tasks include data entry, content moderation, customer engagement, and translation. Pay is €2 per hour, credited to your Glamour wallet.",
+    a: "GlamWorks is Velora's remote job feature connecting African members with European companies for flexible, part-time remote work. Tasks include data entry, content moderation, customer engagement, and translation. Pay is €2 per hour, credited to your Velora wallet.",
     tag: "How It Works",
   },
   {
-    q: "What is Glam Prime on Glamour Platform?",
-    a: "Glam Prime is Glamour's premium package (₦20,000 one-time). Benefits include: ₦20,000 Glam Fee Bonus, ₦16,000 Glam Associates Bonus, 3× daily GlamGains multiplier, full access to GlamAI, doubled Glam Reward (₦20,000), priority withdrawal, and exclusive Prime badge — all for lifetime access with zero monthly fees.",
+    q: "What is Glam Prime on Velora?",
+    a: "Glam Prime is Velora's premium package (₦20,000 one-time). Benefits include: ₦20,000 Glam Fee Bonus, ₦16,000 Glam Associates Bonus, 3× daily GlamGains multiplier, full access to GlamAI, doubled Glam Reward (₦20,000), priority withdrawal, and exclusive Prime badge — all for lifetime access with zero monthly fees.",
     tag: "How It Works",
   },
   {
-    q: "How much can I earn on Glamour Platform?",
+    q: "How much can I earn on Velora?",
     a: "Earnings are paid in Euros and depend on your activity. GlamWorks pays €2/hour for remote tasks, GlamFaceTime pays €2/hour for virtual calls, Glam Lingua pays for language teaching, and Glam Status rewards you per content view. Standard members receive a ₦12,000 Welcome Bonus on activation; Glam Prime members receive ₦20,000 Glam Fee Bonus plus ₦16,000 Associates Bonus and 3× daily gains.",
     tag: "Earnings",
   },
   {
-    q: "Can I withdraw money from Glamour Platform?",
+    q: "Can I withdraw money from Velora?",
     a: "Yes. Earnings can be withdrawn directly to your registered bank account. Euros are converted at the prevailing exchange rate. Glam Prime members receive priority withdrawal processing.",
     tag: "Earnings",
   },
   {
-    q: "How do I register on Glamour Platform?",
-    a: "1) Click 'Get Started' on glamour-site.com.ng. 2) Choose Standard (₦14,000) or Glam Prime (₦20,000). 3) Fill in your name, email, phone and password. 4) Transfer your fee to Sterling Bank account 8810780504 (Glamour Fee FLW). 5) Upload your payment receipt. Your account is activated within 24 hours.",
+    q: "How do I register on Velora?",
+    a: "1) Click 'Get Started' on velora.com. 2) Choose Standard (₦14,000) or Glam Prime (₦20,000). 3) Fill in your name, email, phone and password. 4) Transfer your fee to Sterling Bank account 8810780504 (Velora Fee FLW). 5) Upload your payment receipt. Your account is activated within 24 hours.",
     tag: "Registration",
   },
   {
-    q: "Is the Glamour registration fee a monthly charge?",
-    a: "No. The Glamour Platform registration fee (Standard ₦14,000 or Glam Prime ₦20,000) is a one-time LIFETIME payment. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges — ever.",
+    q: "Is the Velora registration fee a monthly charge?",
+    a: "No. The Velora registration fee (Standard ₦14,000 or Glam Prime ₦20,000) is a one-time LIFETIME payment. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges — ever.",
     tag: "Fees",
   },
   {
-    q: "Does Glamour Platform work in Ghana?",
-    a: "Yes. Glamour is active in Ghana. Ghanaian members pay via MTN Mobile Money (0552888043 — Emelia Asantewaa Obeng): GH₵250 Standard or GH₵400 Glam Prime. All earnings are paid in Euros.",
+    q: "Does Velora work in Ghana?",
+    a: "Yes. Velora is active in Ghana. Ghanaian members pay via MTN Mobile Money (0552888043 — Emelia Asantewaa Obeng): GH₵250 Standard or GH₵400 Glam Prime. All earnings are paid in Euros.",
     tag: "Eligibility",
   },
   {
-    q: "Does Glamour work outside Nigeria?",
-    a: "Yes. Glamour Platform is available across Africa — Nigeria, Ghana, Kenya, South Africa, Uganda, Cameroon, Senegal, and 15+ more countries. Registration fees are adjusted per country. All earnings are paid in Euros regardless of location.",
+    q: "Does Velora work outside Nigeria?",
+    a: "Yes. Velora is available across Africa — Nigeria, Ghana, Kenya, South Africa, Uganda, Cameroon, Senegal, and 15+ more countries. Registration fees are adjusted per country. All earnings are paid in Euros regardless of location.",
     tag: "Eligibility",
   },
   {
-    q: "Glamour Platform review 2026 — is it worth it?",
-    a: "In 2026, Glamour Platform has over 2,700 members across Africa and continues expanding. The platform is consistent — a legitimate digital gig and content ecosystem that rewards real activity. Members highlight: zero monthly fees, transparent earning structure, and the variety of six income streams. Earnings depend on your daily activity.",
+    q: "Velora review 2026 — is it worth it?",
+    a: "In 2026, Velora has over 2,700 members across Africa and continues expanding. The platform is consistent — a legitimate digital gig and content ecosystem that rewards real activity. Members highlight: zero monthly fees, transparent earning structure, and the variety of six income streams. Earnings depend on your daily activity.",
     tag: "Reviews",
   },
 ];
@@ -233,7 +233,7 @@ function useLiveSignups() {
 
   const [count, setCount] = useState(() => {
     try {
-      const raw = sessionStorage.getItem("fx_signups_" + todayKey);
+      const raw = sessionStorage.getItem("vl_signups_" + todayKey);
       if (raw) return parseInt(raw, 10);
     } catch {}
     return calcBase();
@@ -244,7 +244,7 @@ function useLiveSignups() {
       setCount((prev) => {
         const cap = Math.min(calcBase() + 6, DAY_END);
         const next = prev < cap ? prev + (Math.random() < 0.35 ? 2 : 1) : prev;
-        try { sessionStorage.setItem("fx_signups_" + todayKey, String(next)); } catch {}
+        try { sessionStorage.setItem("vl_signups_" + todayKey, String(next)); } catch {}
         return next;
       });
     }, 10_000 + Math.random() * 15_000);
@@ -290,14 +290,14 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0C0900] text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[#08000F] text-white overflow-x-hidden">
 
       {/* ───────────── NAVBAR ───────────── */}
       <nav
         style={{ transition: "background 0.4s ease, border-color 0.4s ease" }}
         className={`fixed top-0 left-0 right-0 z-50 ${
           navSolid
-            ? "bg-[#0C0900]/90 backdrop-blur-xl border-b border-white/[0.07]"
+            ? "bg-[#08000F]/90 backdrop-blur-xl border-b border-white/[0.07]"
             : "bg-transparent border-b border-transparent"
         }`}
       >
@@ -307,13 +307,8 @@ export default function Home() {
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="flex items-center gap-2.5 group"
           >
-            <span
-              className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black"
-              style={{ background: GOLD, color: "#0C0900" }}
-            >
-              G
-            </span>
-            <span className="text-white font-semibold text-base tracking-tight">Glamour</span>
+            <img src="/velora-logo.jpeg" alt="Velora" className="w-8 h-8 rounded-lg object-cover" />
+            <span className="text-white font-semibold text-base tracking-tight">Velora</span>
           </button>
 
           {/* Desktop links */}
@@ -364,7 +359,7 @@ export default function Home() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-[#0C0900]/98 backdrop-blur-xl border-t border-white/[0.06] px-6 py-5 flex flex-col gap-5"
+            className="lg:hidden bg-[#08000F]/98 backdrop-blur-xl border-t border-white/[0.06] px-6 py-5 flex flex-col gap-5"
           >
             {navLinks.map((l) =>
               l.href ? (
@@ -396,7 +391,7 @@ export default function Home() {
           className="absolute inset-0 z-0"
           style={{
             background:
-              "radial-gradient(ellipse 70% 60% at 70% 50%, rgba(201,162,39,0.07) 0%, transparent 70%), #0C0900",
+              "radial-gradient(ellipse 70% 60% at 70% 50%, rgba(147,51,234,0.07) 0%, transparent 70%), #08000F",
           }}
         />
 
@@ -447,7 +442,7 @@ export default function Home() {
               transition={{ duration: 0.65, delay: 0.35 }}
               className="text-white/55 text-base leading-relaxed max-w-md mb-9"
             >
-              Glamour Platform connects Nigerians and Africans to real European income — remote work,
+              Velora connects Nigerians and Africans to real European income — remote work,
               content rewards, fitness payouts, and language exchange. One platform, six
               income streams, zero monthly fees. Over 2,700 members earning in Euros daily.
             </motion.p>
@@ -490,7 +485,7 @@ export default function Home() {
               transition={{ duration: 0.6, delay: 0.85 }}
               className="mt-5 inline-flex items-center gap-3 rounded-full px-4 py-2 border"
               style={{
-                background: "rgba(12,9,0,0.7)",
+                background: "rgba(8,0,15,0.7)",
                 borderColor: "rgba(34,197,94,0.3)",
                 backdropFilter: "blur(12px)",
               }}
@@ -533,18 +528,18 @@ export default function Home() {
             {/* Image card */}
             <div
               className="relative z-10 rounded-3xl overflow-hidden border border-white/10 shadow-2xl w-full max-w-sm mx-auto"
-              style={{ boxShadow: `0 0 60px rgba(201,162,39,0.12), 0 30px 80px rgba(0,0,0,0.6)` }}
+              style={{ boxShadow: `0 0 60px rgba(147,51,234,0.12), 0 30px 80px rgba(0,0,0,0.6)` }}
             >
               <img
                 src="/main.jpg"
-                alt="Glamour — Global Partnership"
+                alt="Velora — Global Partnership"
                 className="w-full h-auto object-cover"
-                style={{ background: "#0C0900" }}
+                style={{ background: "#08000F" }}
               />
               {/* Overlay gradient at bottom */}
               <div
                 className="absolute inset-x-0 bottom-0 h-28"
-                style={{ background: "linear-gradient(to top, #0C0900, transparent)" }}
+                style={{ background: "linear-gradient(to top, #08000F, transparent)" }}
               />
             </div>
 
@@ -553,11 +548,11 @@ export default function Home() {
               animate={{ y: [0, -8, 0] }}
               transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut" }}
               className="absolute bottom-6 left-0 z-20 glass-card rounded-2xl px-5 py-3.5 flex items-center gap-3 border"
-              style={{ borderColor: "rgba(201,162,39,0.25)", background: "rgba(12,9,0,0.85)" }}
+              style={{ borderColor: "rgba(147,51,234,0.25)", background: "rgba(8,0,15,0.85)" }}
             >
               <div
                 className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{ background: "rgba(201,162,39,0.15)", border: `1px solid ${GOLD}40` }}
+                style={{ background: "rgba(147,51,234,0.15)", border: `1px solid ${GOLD}40` }}
               >
                 <DollarSign size={16} style={{ color: GOLD }} />
               </div>
@@ -602,13 +597,13 @@ export default function Home() {
             </h2>
             <div className="space-y-4 text-white/55 text-[15px] leading-relaxed">
               <p>
-                Glamour is a digital engagement ecosystem that rewards real activity. It was built
+                Velora is a digital engagement ecosystem that rewards real activity. It was built
                 on a simple belief: your time online has value — and you deserve to see it paid back
                 to you in hard currency.
               </p>
               <p>
                 Through partnerships with artists, record labels, European businesses, and content
-                distributors, Glamour creates a bridge between African talent and global demand.
+                distributors, Velora creates a bridge between African talent and global demand.
                 Every task you complete is a verifiable contribution that earns you real Euros.
               </p>
               <p className="text-white/80 font-medium">
@@ -641,14 +636,14 @@ export default function Home() {
               >
                 <img
                   src="/what.jpg"
-                  alt="What is Glamour"
+                  alt="What is Velora"
                   className="w-full object-cover"
                 />
                 <div
                   className="absolute inset-0"
                   style={{
                     background:
-                      "linear-gradient(to top, rgba(12,9,0,0.85) 0%, rgba(12,9,0,0.2) 50%, transparent 100%)",
+                      "linear-gradient(to top, rgba(8,0,15,0.85) 0%, rgba(8,0,15,0.2) 50%, transparent 100%)",
                   }}
                 />
                 <div className="absolute inset-0 flex flex-col justify-end p-8">
@@ -662,8 +657,8 @@ export default function Home() {
               <div
                 className="absolute -top-4 -right-4 rounded-2xl px-5 py-3 flex items-center gap-2 border"
                 style={{
-                  background: "rgba(12,9,0,0.92)",
-                  borderColor: "rgba(201,162,39,0.3)",
+                  background: "rgba(8,0,15,0.92)",
+                  borderColor: "rgba(147,51,234,0.3)",
                   backdropFilter: "blur(16px)",
                 }}
               >
@@ -702,7 +697,7 @@ export default function Home() {
                       </span>
                       <div
                         className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110"
-                        style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.2)" }}
+                        style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.2)" }}
                       >
                         <f.icon size={18} style={{ color: GOLD }} />
                       </div>
@@ -769,7 +764,7 @@ export default function Home() {
               >
                 <div className="p-8 flex flex-col flex-1">
                   <div className="flex items-center gap-2.5 mb-2">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.2)" }}>
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.2)" }}>
                       <Zap size={16} style={{ color: GOLD }} />
                     </div>
                     <div>
@@ -814,22 +809,22 @@ export default function Home() {
               <div
                 className="relative rounded-3xl overflow-hidden border h-full flex flex-col"
                 style={{
-                  borderColor: "rgba(201,162,39,0.5)",
-                  background: "linear-gradient(145deg, rgba(201,162,39,0.09) 0%, rgba(255,255,255,0.02) 100%)",
-                  boxShadow: "0 0 60px rgba(201,162,39,0.1), 0 30px 60px rgba(0,0,0,0.5)",
+                  borderColor: "rgba(147,51,234,0.5)",
+                  background: "linear-gradient(145deg, rgba(147,51,234,0.09) 0%, rgba(255,255,255,0.02) 100%)",
+                  boxShadow: "0 0 60px rgba(147,51,234,0.1), 0 30px 60px rgba(0,0,0,0.5)",
                 }}
               >
                 {/* Most Popular badge */}
                 <div
                   className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest"
-                  style={{ background: GOLD, color: "#0C0900" }}
+                  style={{ background: GOLD, color: "#08000F" }}
                 >
                   <Crown size={10} className="inline-block mr-1 -mt-0.5" /> Most Popular
                 </div>
 
                 <div className="p-8 pt-10 flex flex-col flex-1">
                   <div className="flex items-center gap-2.5 mb-2">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(201,162,39,0.2)", border: `1px solid ${GOLD}50` }}>
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.2)", border: `1px solid ${GOLD}50` }}>
                       <Crown size={16} style={{ color: GOLD }} />
                     </div>
                     <div>
@@ -839,7 +834,7 @@ export default function Home() {
                   </div>
 
                   {/* NEW RELEASE banner */}
-                  <div className="mt-3 mb-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full w-fit" style={{ background: "rgba(201,162,39,0.15)", border: "1px solid rgba(201,162,39,0.4)" }}>
+                  <div className="mt-3 mb-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full w-fit" style={{ background: "rgba(147,51,234,0.15)", border: "1px solid rgba(147,51,234,0.4)" }}>
                     <Star size={11} style={{ color: GOLD }} />
                     <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: GOLD }}>3× Daily Glam Gains · Full GlamAI Access</span>
                   </div>
@@ -902,7 +897,7 @@ export default function Home() {
             <span className="section-chip mb-6">Step-by-Step Guide</span>
             <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-4">
               How to Register on{" "}
-              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Glamour</span>
+              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Velora</span>
             </h2>
             <p className="text-white/45 text-[15px] max-w-md mx-auto leading-relaxed">
               Getting started takes less than five minutes. Follow these steps and your account will be live today.
@@ -913,7 +908,7 @@ export default function Home() {
             {/* Vertical connecting line */}
             <div
               className="absolute left-[27px] top-0 bottom-0 w-px hidden sm:block"
-              style={{ background: "linear-gradient(to bottom, rgba(201,162,39,0.4), transparent)" }}
+              style={{ background: "linear-gradient(to bottom, rgba(147,51,234,0.4), transparent)" }}
             />
 
             <div className="space-y-6">
@@ -924,8 +919,8 @@ export default function Home() {
                     <div
                       className="w-14 h-14 rounded-full flex-shrink-0 flex items-center justify-center text-base font-black z-10 border"
                       style={{
-                        background: "linear-gradient(135deg, rgba(201,162,39,0.15), rgba(201,162,39,0.05))",
-                        borderColor: "rgba(201,162,39,0.35)",
+                        background: "linear-gradient(135deg, rgba(147,51,234,0.15), rgba(147,51,234,0.05))",
+                        borderColor: "rgba(147,51,234,0.35)",
                         color: GOLD,
                       }}
                     >
@@ -972,11 +967,11 @@ export default function Home() {
           <Reveal className="text-center mb-14">
             <span className="section-chip mb-6">Frequently Asked Questions</span>
             <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight">
-              Glamour Nigeria —{" "}
+              Velora Nigeria —{" "}
               <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Your Questions Answered.</span>
             </h2>
             <p className="text-white/40 text-sm mt-4 max-w-md mx-auto leading-relaxed">
-              Honest, clear answers about whether Glamour is legit, how it works, and what to expect.
+              Honest, clear answers about whether Velora is legit, how it works, and what to expect.
             </p>
           </Reveal>
 
@@ -988,8 +983,8 @@ export default function Home() {
                 onClick={() => setOpenFaq(null)}
                 className="px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wide transition-all hover:opacity-90"
                 style={{
-                  background: cat === "All" ? `rgba(201,162,39,0.15)` : "rgba(255,255,255,0.04)",
-                  border: cat === "All" ? `1px solid rgba(201,162,39,0.3)` : "1px solid rgba(255,255,255,0.07)",
+                  background: cat === "All" ? `rgba(147,51,234,0.15)` : "rgba(255,255,255,0.04)",
+                  border: cat === "All" ? `1px solid rgba(147,51,234,0.3)` : "1px solid rgba(255,255,255,0.07)",
                   color: cat === "All" ? GOLD : "rgba(255,255,255,0.4)",
                 }}
               >
@@ -1004,8 +999,8 @@ export default function Home() {
                 <div
                   className="rounded-2xl overflow-hidden border cursor-pointer transition-all duration-200"
                   style={{
-                    borderColor: openFaq === i ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.06)",
-                    background: openFaq === i ? "rgba(201,162,39,0.04)" : "rgba(255,255,255,0.025)",
+                    borderColor: openFaq === i ? "rgba(147,51,234,0.3)" : "rgba(255,255,255,0.06)",
+                    background: openFaq === i ? "rgba(147,51,234,0.04)" : "rgba(255,255,255,0.025)",
                   }}
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   itemScope
@@ -1017,7 +1012,7 @@ export default function Home() {
                       {faq.tag && (
                         <span
                           className="inline-block text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full mb-2"
-                          style={{ background: "rgba(201,162,39,0.1)", color: GOLD, border: "1px solid rgba(201,162,39,0.2)" }}
+                          style={{ background: "rgba(147,51,234,0.1)", color: GOLD, border: "1px solid rgba(147,51,234,0.2)" }}
                         >
                           {faq.tag}
                         </span>
@@ -1047,7 +1042,7 @@ export default function Home() {
                     >
                       <div
                         className="px-6 pb-5 text-sm text-white/60 leading-relaxed border-t"
-                        style={{ borderColor: "rgba(201,162,39,0.12)" }}
+                        style={{ borderColor: "rgba(147,51,234,0.12)" }}
                       >
                         <p className="pt-4" itemProp="text">{faq.a}</p>
                       </div>
@@ -1081,9 +1076,9 @@ export default function Home() {
             <div
               className="relative rounded-3xl overflow-hidden p-14 md:p-20 text-center"
               style={{
-                background: "linear-gradient(135deg, rgba(201,162,39,0.1) 0%, rgba(255,255,255,0.03) 50%, rgba(201,162,39,0.06) 100%)",
-                border: "1px solid rgba(201,162,39,0.2)",
-                boxShadow: "0 0 80px rgba(201,162,39,0.06)",
+                background: "linear-gradient(135deg, rgba(147,51,234,0.1) 0%, rgba(255,255,255,0.03) 50%, rgba(147,51,234,0.06) 100%)",
+                border: "1px solid rgba(147,51,234,0.2)",
+                boxShadow: "0 0 80px rgba(147,51,234,0.06)",
               }}
             >
               {/* Background image */}
@@ -1105,7 +1100,7 @@ export default function Home() {
                   </span>
                 </h2>
                 <p className="text-white/45 text-base max-w-md mx-auto mb-10 leading-relaxed">
-                  Thousands of people are already earning through Glamour. Register now and unlock all six income streams — today.
+                  Thousands of people are already earning through Velora. Register now and unlock all six income streams — today.
                 </p>
                 <Link
                   href="/register"
@@ -1128,13 +1123,8 @@ export default function Home() {
             {/* Brand */}
             <div className="md:col-span-2">
               <div className="flex items-center gap-2.5 mb-4">
-                <span
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black"
-                  style={{ background: GOLD, color: "#0C0900" }}
-                >
-                  G
-                </span>
-                <span className="font-semibold text-base text-white">Glamour</span>
+                <img src="/velora-logo.jpeg" alt="Velora" className="w-8 h-8 rounded-lg object-cover" />
+                <span className="font-semibold text-base text-white">Velora</span>
               </div>
               <p className="text-sm text-white/35 leading-relaxed max-w-xs">
                 A digital ecosystem connecting African talent to global opportunity — through media, work, fitness, and skills.
@@ -1185,9 +1175,9 @@ export default function Home() {
           <div className="divider mb-8" />
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 text-[11px] text-white/25">
-            <p>© {new Date().getFullYear()} Glamour. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Velora. All rights reserved.</p>
             <p className="max-w-md text-center md:text-right leading-relaxed">
-              Glamour is a legitimate digital engagement and gig platform. Earnings depend on individual activity and task completion. Results are not guaranteed.
+              Velora is a legitimate digital engagement and gig platform. Earnings depend on individual activity and task completion. Results are not guaranteed.
             </p>
           </div>
         </div>
@@ -1205,12 +1195,12 @@ export default function Home() {
           className="pointer-events-auto inline-flex items-center gap-2 px-8 py-3.5 font-bold text-sm"
           style={{
             background: GOLD,
-            color: "#0C0900",
+            color: "#08000F",
             borderRadius: "100px",
-            boxShadow: "0 8px 40px rgba(201,162,39,0.45), 0 2px 8px rgba(0,0,0,0.6)",
+            boxShadow: "0 8px 40px rgba(147,51,234,0.45), 0 2px 8px rgba(0,0,0,0.6)",
           }}
         >
-          Get Started — Join Glamour Today
+          Get Started — Join Velora Today
           <ArrowRight size={15} />
         </Link>
       </motion.div>

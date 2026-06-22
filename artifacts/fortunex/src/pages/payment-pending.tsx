@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { MessageCircle } from "lucide-react";
 
-const GOLD = "#C9A227";
+const GOLD = "#9333EA";
 
-interface GlamourUser {
+interface VeloraUser {
   fullName: string;
   email: string;
   paymentStatus: string;
@@ -15,18 +15,18 @@ interface GlamourUser {
 
 export default function PaymentPending() {
   const [, navigate] = useLocation();
-  const [user, setUser] = useState<GlamourUser | null>(null);
+  const [user, setUser] = useState<VeloraUser | null>(null);
 
   useEffect(() => {
-    const raw = sessionStorage.getItem("glamour_user");
+    const raw = sessionStorage.getItem("velora_user");
     if (!raw) { navigate("/login"); return; }
-    const u = JSON.parse(raw) as GlamourUser;
+    const u = JSON.parse(raw) as VeloraUser;
     if (u.paymentStatus === "Paid") { navigate("/dashboard"); return; }
     setUser(u);
   }, []);
 
   const handleLogout = () => {
-    sessionStorage.removeItem("glamour_user");
+    sessionStorage.removeItem("velora_user");
     navigate("/login");
   };
 
@@ -45,9 +45,9 @@ export default function PaymentPending() {
       <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 py-4 z-10">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg overflow-hidden flex-shrink-0">
-            <img src="/logo.jpeg" alt="Glamour" className="w-full h-full object-cover" />
+            <img src="/velora-logo.jpeg" alt="Velora" className="w-full h-full object-cover" />
           </div>
-          <span className="text-white font-bold text-sm">Glamour</span>
+          <span className="text-white font-bold text-sm">Velora</span>
         </div>
         <button onClick={handleLogout}
           className="text-white/40 hover:text-white text-xs font-semibold transition-colors px-3 py-1.5 rounded-lg hover:bg-white/[0.07]">
@@ -64,7 +64,7 @@ export default function PaymentPending() {
           <div className="p-8 text-center">
             {/* animated clock */}
             <div className="inline-flex items-center justify-center w-24 h-24 rounded-full mb-6 shadow-xl"
-              style={{ background: "rgba(201,162,39,0.08)", border: `2px solid rgba(201,162,39,0.2)` }}>
+              style={{ background: "rgba(147,51,234,0.08)", border: `2px solid rgba(147,51,234,0.2)` }}>
               <svg className="animate-spin" style={{ animationDuration: "8s" }} width="44" height="44" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5">
                 <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
               </svg>
@@ -93,7 +93,7 @@ export default function PaymentPending() {
                 <div key={i} className="flex items-center gap-3 py-2">
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-black ${step.done ? "" : step.active ? "animate-pulse" : ""}`}
                     style={{
-                      background: step.done ? "#22c55e" : step.active ? `rgba(201,162,39,0.2)` : "rgba(255,255,255,0.06)",
+                      background: step.done ? "#22c55e" : step.active ? `rgba(147,51,234,0.2)` : "rgba(255,255,255,0.06)",
                       border: step.active ? `1px solid ${GOLD}` : "none",
                     }}>
                     {step.done
@@ -108,7 +108,7 @@ export default function PaymentPending() {
                   </span>
                   {step.active && (
                     <span className="ml-auto text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
-                      style={{ background: `rgba(201,162,39,0.15)`, color: GOLD }}>
+                      style={{ background: `rgba(147,51,234,0.15)`, color: GOLD }}>
                       In Progress
                     </span>
                   )}

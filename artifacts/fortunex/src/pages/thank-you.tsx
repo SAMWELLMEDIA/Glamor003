@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle, LayoutDashboard, Users, Copy, Check, Star, Gift, MessageCircle } from "lucide-react";
 
-const GOLD = "#C9A227";
+const GOLD = "#9333EA";
 
 export default function ThankYou() {
   const [name, setName] = useState<string | null>(null);
@@ -27,12 +27,12 @@ export default function ThankYou() {
   return (
     <div
       className="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative overflow-hidden"
-      style={{ background: "linear-gradient(160deg, #0C0900 0%, #110d02 60%, #0C0900 100%)" }}
+      style={{ background: "linear-gradient(160deg, #08000F 0%, #110d02 60%, #08000F 100%)" }}
     >
       {/* Ambient glow */}
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[600px] h-[300px] pointer-events-none"
-        style={{ background: "radial-gradient(ellipse at center, rgba(201,162,39,0.08) 0%, transparent 70%)" }}
+        style={{ background: "radial-gradient(ellipse at center, rgba(147,51,234,0.08) 0%, transparent 70%)" }}
       />
 
       <div className="w-full max-w-lg relative">
@@ -43,9 +43,9 @@ export default function ThankYou() {
             <div
               className="w-24 h-24 rounded-full flex items-center justify-center"
               style={{
-                background: "linear-gradient(135deg, rgba(201,162,39,0.18), rgba(201,162,39,0.06))",
-                border: "2px solid rgba(201,162,39,0.35)",
-                boxShadow: "0 0 40px rgba(201,162,39,0.2)",
+                background: "linear-gradient(135deg, rgba(147,51,234,0.18), rgba(147,51,234,0.06))",
+                border: "2px solid rgba(147,51,234,0.35)",
+                boxShadow: "0 0 40px rgba(147,51,234,0.2)",
               }}
             >
               <CheckCircle size={44} style={{ color: GOLD }} strokeWidth={2} />
@@ -53,7 +53,7 @@ export default function ThankYou() {
             {/* Pulse ring */}
             <div
               className="absolute inset-0 rounded-full animate-ping"
-              style={{ background: "rgba(201,162,39,0.08)", animationDuration: "2.5s" }}
+              style={{ background: "rgba(147,51,234,0.08)", animationDuration: "2.5s" }}
             />
           </div>
         </div>
@@ -73,7 +73,7 @@ export default function ThankYou() {
               Registration Successful! 🎉
             </h1>
             <p className="text-white/55 text-sm leading-relaxed">
-              Your payment has been confirmed and your Glamour account is now active.
+              Your payment has been confirmed and your Velora account is now active.
               {name && (
                 <> Welcome aboard, <span className="font-bold" style={{ color: GOLD }}>{name}</span>!</>
               )}
@@ -102,12 +102,12 @@ export default function ThankYou() {
           {/* Summary */}
           <div
             className="rounded-2xl p-5 mb-6"
-            style={{ background: "rgba(201,162,39,0.05)", border: "1px solid rgba(201,162,39,0.15)" }}
+            style={{ background: "rgba(147,51,234,0.05)", border: "1px solid rgba(147,51,234,0.15)" }}
           >
             <div className="flex items-start gap-3 mb-4">
               <Star size={15} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
               <p className="text-sm text-white/65 leading-relaxed">
-                You've successfully registered for the <span className="text-white font-semibold">Glamour Affiliate Platform</span>. 
+                You've successfully registered for the <span className="text-white font-semibold">Velora Affiliate Platform</span>. 
                 You now have lifetime access to all 6 income streams — remote work, content rewards, fitness tracking, language exchange, and more.
               </p>
             </div>
@@ -116,7 +116,7 @@ export default function ThankYou() {
             {userKey && (
               <div
                 className="rounded-xl p-4 mb-3"
-                style={{ background: "rgba(0,0,0,0.3)", border: "1px solid rgba(201,162,39,0.2)" }}
+                style={{ background: "rgba(0,0,0,0.3)", border: "1px solid rgba(147,51,234,0.2)" }}
               >
                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-2">Your User Key</p>
                 <div className="flex items-center justify-between gap-3">
@@ -127,8 +127,8 @@ export default function ThankYou() {
                     onClick={copyKey}
                     className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95"
                     style={{
-                      background: copied ? "rgba(34,197,94,0.15)" : "rgba(201,162,39,0.12)",
-                      border: `1px solid ${copied ? "rgba(34,197,94,0.3)" : "rgba(201,162,39,0.25)"}`,
+                      background: copied ? "rgba(34,197,94,0.15)" : "rgba(147,51,234,0.12)",
+                      border: `1px solid ${copied ? "rgba(34,197,94,0.3)" : "rgba(147,51,234,0.25)"}`,
                     }}
                     title="Copy user key"
                   >
@@ -157,8 +157,8 @@ export default function ThankYou() {
               className="w-full flex items-center justify-center gap-2.5 py-4 rounded-2xl font-bold text-[15px] transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98]"
               style={{
                 background: `linear-gradient(135deg, ${GOLD}, #a87d1a)`,
-                color: "#0C0900",
-                boxShadow: `0 8px 25px rgba(201,162,39,0.3)`,
+                color: "#08000F",
+                boxShadow: `0 8px 25px rgba(147,51,234,0.3)`,
               }}
             >
               <LayoutDashboard size={18} />
