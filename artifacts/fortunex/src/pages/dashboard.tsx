@@ -106,9 +106,9 @@ const streams = [
   },
   {
     Icon: Star,
-    name: "Welcome Bonus",
+    name: "Registration Cashback",
     sub: "Instant Bonus",
-    desc: "Platinum members receive ₦8,000 and Gold members receive ₦12,000 as a welcome bonus upon successful registration activation.",
+    desc: "Platinum members receive ₦8,000 and Gold members receive ₦12,000 cashback instantly upon successful registration activation.",
     range: "₦8,000 – ₦12,000",
     color: GOLD,
     bg: "rgba(147,51,234,0.07)",

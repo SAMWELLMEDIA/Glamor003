@@ -961,7 +961,7 @@ export default function Register() {
                                 )}
                                 <p className="text-xs font-bold text-white mb-0.5 flex items-center gap-1">Velora Gold <Crown size={11} style={{ color: GOLD }} /></p>
                                 <p className="text-lg font-black" style={{ color: GOLD }}>{country.symbol}{(country.primeAmount ?? country.amount).toLocaleString()}</p>
-                                <p className="text-[10px] text-white/40">Higher bonus + priority</p>
+                                <p className="text-[10px] text-white/40">Higher cashback + priority</p>
                               </button>
                             </div>
                           </div>
@@ -1087,8 +1087,8 @@ export default function Register() {
                           <p className="text-xs text-white/50 mt-0.5">
                             {isDualPackage(country.code)
                               ? selectedPackage === "prime"
-                                ? "₦12,000 bonus, priority withdrawals, higher earning rates + all 8 streams"
-                                : "₦8,000 bonus + all 8 income streams unlocked for life"
+                                ? "₦12,000 cashback, priority withdrawals, higher earning rates + all 8 streams"
+                                : "₦8,000 cashback + all 8 income streams unlocked for life"
                               : `Transfer ${country.symbol}${country.amount.toLocaleString()} ${country.currency} to the account below`}
                           </p>
                           <p className="text-[10px] text-white/30 mt-1">

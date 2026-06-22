@@ -67,8 +67,8 @@ const faqs = [
   { q: "Is Velora legit or a scam?", a: "Velora is a legitimate global digital earning platform. Earnings come from real activities — AI video creation, football predictions, reading news, and more. The registration fee gives you lifetime access to all earning streams.", tag: "Legitimacy" },
   { q: "Is Velora a Ponzi or pyramid scheme?", a: "No. Velora's income comes from platform engagement activities — rating videos, football predictions, reading news, AI content creation. It is not a Ponzi or pyramid scheme. You earn by doing tasks, not by recruiting.", tag: "Legitimacy" },
   { q: "How does Velora work?", a: "Velora is a global digital earning platform with 8 income streams: AI Video Creation, Rating & Commenting, Football Predictions, Voting, AI Video + YouTube earnings, Interest-Free Loans, Reading News, and the AI Lucky Book. You choose which activities suit you.", tag: "How It Works" },
-  { q: "What are the two Velora plans?", a: "Velora Platinum costs ₦9,000 (one-time) and includes a ₦8,000 welcome bonus. Velora Gold costs ₦14,500 (one-time) and includes a ₦12,000 welcome bonus. Both give lifetime access to all 8 income streams — no monthly fees, ever.", tag: "How It Works" },
-  { q: "What is the welcome bonus?", a: "When your registration is approved, Velora Platinum members receive ₦8,000 and Velora Gold members receive ₦12,000 — credited to their platform account as a welcome bonus to start earning with.", tag: "Earnings" },
+  { q: "What are the two Velora plans?", a: "Velora Platinum costs ₦9,000 (one-time) and gives you ₦8,000 instant cashback. Velora Gold costs ₦14,500 (one-time) and gives you ₦12,000 instant cashback. Both give lifetime access — no monthly fees, ever.", tag: "How It Works" },
+  { q: "What is the cashback bonus?", a: "When your registration is approved, Velora Platinum members receive ₦8,000 and Velora Gold members receive ₦12,000 — credited instantly to their platform account. It covers most of your registration fee on day one.", tag: "Earnings" },
   { q: "How much can I earn?", a: "Platinum members can earn: ₦1,500 per AI video upload, ₦4,000 weekly from football quizzes, up to ₦20,000 from YouTube, ₦5,000 from AI Lucky Book, and daily income from news and rating activities. Gold members earn higher rates across all streams.", tag: "Earnings" },
   { q: "Can I withdraw every day?", a: "Yes — every day is a withdrawal day on Velora. You are not locked into weekly or monthly payout dates. Withdraw whenever you want.", tag: "Earnings" },
   { q: "How do I register?", a: "1) Click 'Get Started'. 2) Fill your details. 3) Choose Velora Platinum or Velora Gold. 4) Transfer the fee to our bank account. 5) Upload your receipt. Your account is activated within 24 hours.", tag: "Registration" },
@@ -175,13 +175,13 @@ export default function Home() {
             <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
               className="text-[2.8rem] sm:text-[3.6rem] md:text-[4rem] font-black leading-[1.04] tracking-tight mb-6">
-              Learn AI Skills.
-              <span className="block" style={{ color: PRP_L }}>Earn Daily Online.</span>
+              Turn Your Phone
+              <span className="block" style={{ color: PRP_L }}>Into a Daily Paycheck.</span>
             </motion.h1>
 
             <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.3 }}
               className="text-white/50 text-[15px] leading-relaxed max-w-[440px] mb-9">
-              Velora is a digital earning platform with 8 income streams. Create AI videos, take football quizzes, read news, and more. Earn in dollars, withdraw in your local currency. No monthly fees.
+              Velora is a digital earning platform with 8 income streams. Create AI videos, take football quizzes, read news, and more. Earn in dollars, withdraw in your local currency. One-time fee. No monthly charges.
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.42 }}
@@ -441,7 +441,7 @@ export default function Home() {
                 </div>
               </div>
               {[
-                { label: "Welcome Bonus", platinum: "₦8,000", gold: "₦12,000" },
+                { label: "Instant Cashback", platinum: "₦8,000", gold: "₦12,000" },
                 { label: "AI Upload Reward", platinum: "₦1,500 / upload", gold: "₦2,000 / upload" },
                 { label: "Football Quiz", platinum: "₦4,000 / week", gold: "₦5,000 / week" },
                 { label: "AI Lucky Book", platinum: "₦5,000", gold: "₦10,000" },
@@ -587,7 +587,7 @@ export default function Home() {
                   Join Gold — ₦14,500 <Star size={15} style={{ color: GOLD_HEX }} />
                 </Link>
               </div>
-              <p className="text-white/20 text-xs mt-6">No monthly fees · Lifetime access · Welcome bonus on approval</p>
+              <p className="text-white/20 text-xs mt-6">No monthly fees · Lifetime access · Instant cashback on approval</p>
             </div>
           </Reveal>
         </div>
@@ -615,7 +615,7 @@ export default function Home() {
           className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl px-5 py-3 border shadow-2xl"
           style={{ background: "rgba(8,0,15,0.92)", borderColor: "rgba(147,51,234,0.3)", backdropFilter: "blur(20px)" }}>
           <div>
-            <p className="text-[11px] text-white/50">Join now · Unlock 8 income streams</p>
+            <p className="text-[11px] text-white/50">Join now · Get cashback on day 1</p>
             <p className="text-xs font-bold" style={{ color: PRP_L }}>Velora Platinum ₦9,000 · Gold ₦14,500</p>
           </div>
           <Link href="/register" className="btn-gold px-5 py-2 text-xs font-bold flex-shrink-0">Register →</Link>
