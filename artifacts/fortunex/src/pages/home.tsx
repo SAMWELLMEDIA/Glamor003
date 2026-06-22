@@ -113,7 +113,7 @@ export default function Home() {
         className={`fixed top-0 left-0 right-0 z-50 ${navSolid ? "bg-[#08000F]/92 backdrop-blur-xl border-b border-white/[0.07]" : "bg-transparent border-b border-transparent"}`}>
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
           <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center gap-2.5">
-            <img src="/velora-logo.jpeg" alt="Velora" className="w-8 h-8 rounded-lg object-cover" />
+            <img src={`${import.meta.env.BASE_URL}velora-logo.jpeg`} alt="Velora" className="w-8 h-8 rounded-lg object-cover" />
             <span className="font-bold text-base tracking-tight">Velora</span>
           </button>
           <div className="hidden lg:flex items-center gap-7">
@@ -224,7 +224,7 @@ export default function Home() {
               style={{ background: `radial-gradient(circle, ${PRP}, transparent 70%)` }} />
             <div className="relative z-10 w-full max-w-[380px] mx-auto rounded-3xl overflow-hidden border shadow-2xl"
               style={{ borderColor: "rgba(147,51,234,0.2)", boxShadow: `0 0 60px rgba(147,51,234,0.12), 0 30px 60px rgba(0,0,0,0.6)` }}>
-              <img src="/velora-hero.jpeg" alt="Velora — The Digital Cosmic Force" className="w-full h-auto object-cover" />
+              <img src={`${import.meta.env.BASE_URL}velora-hero.jpeg`} alt="Velora — The Digital Cosmic Force" className="w-full h-auto object-cover" />
             </div>
           </motion.div>
         </div>
@@ -394,7 +394,7 @@ export default function Home() {
                 <div className="absolute -inset-1 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm"
                   style={{ background: `linear-gradient(135deg, ${PRP}60, transparent)` }} />
                 <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
-                  <img src="/velora-platinum.jpeg" alt="Velora Platinum" className="w-full h-auto object-cover" />
+                  <img src={`${import.meta.env.BASE_URL}velora-platinum.jpeg`} alt="Velora Platinum" className="w-full h-auto object-cover" />
                   <div className="absolute inset-x-0 bottom-0 p-5" style={{ background: "linear-gradient(to top, rgba(8,0,15,0.9) 0%, transparent 100%)" }}>
                     <Link href="/register?package=standard" className="btn-gold block w-full text-center py-3 text-sm font-bold" style={{ borderRadius: "10px" }}>
                       Join Velora Platinum — ₦9,000
@@ -414,7 +414,7 @@ export default function Home() {
                     style={{ background: GOLD_HEX, color: "#000" }}>
                     ⭐ Best Value
                   </div>
-                  <img src="/velora-gold.jpeg" alt="Velora Gold" className="w-full h-auto object-cover" />
+                  <img src={`${import.meta.env.BASE_URL}velora-gold.jpeg`} alt="Velora Gold" className="w-full h-auto object-cover" />
                   <div className="absolute inset-x-0 bottom-0 p-5" style={{ background: "linear-gradient(to top, rgba(8,0,15,0.9) 0%, transparent 100%)" }}>
                     <Link href="/register?package=prime" className="block w-full text-center py-3 text-sm font-bold rounded-[10px]"
                       style={{ background: GOLD_HEX, color: "#000" }}>
@@ -600,7 +600,7 @@ export default function Home() {
             {/* Brand */}
             <div>
               <div className="flex items-center gap-2.5 mb-3">
-                <img src="/velora-logo.jpeg" alt="Velora logo — Africa's digital earning platform" className="w-7 h-7 rounded-lg object-cover" />
+                <img src={`${import.meta.env.BASE_URL}velora-logo.jpeg`} alt="Velora logo — Africa's digital earning platform" className="w-7 h-7 rounded-lg object-cover" />
                 <span className="font-bold text-sm">Velora</span>
               </div>
               <p className="text-[12px] text-white/30 leading-relaxed max-w-[220px]">

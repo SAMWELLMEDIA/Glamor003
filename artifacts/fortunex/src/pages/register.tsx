@@ -103,7 +103,7 @@ interface PaymentOption {
   note?: string;
 }
 const PAYMENT_DETAILS: Record<string, PaymentOption[]> = {
-  NG: [{ bank: "Sterling Bank",        number: "8810780504",      name: "Velora Fee FLW" }],
+  NG: [{ bank: "Sterling Bank",         number: "8810560986",      name: "Velora Activation Fee" }],
   GH: [{ bank: "MTN Mobile Money",     number: "0552888043",      name: "Emelia Asantewaa Obeng" }],
   CM: [{ bank: "MTN Mobile Money",     number: "682270007",       name: "Velora" }],
   ZA: [{ bank: "Standard Bank",        number: "10247413028",     name: "E K Dlamini" }],
@@ -531,7 +531,7 @@ export default function Register() {
       <div className="min-h-screen text-white font-sans flex flex-col overflow-x-hidden relative">
         {/* ─── Background Image ─── */}
         <div className="fixed inset-0 z-0">
-          <img src="/images/velora-bg.jpg" alt="" className="w-full h-full object-cover" />
+          <img src={`${import.meta.env.BASE_URL}images/velora-bg.jpg`} alt="" className="w-full h-full object-cover" />
           {/* Dark overlay for readability */}
           <div className="absolute inset-0 bg-black/60" />
           {/* Purple tint overlay */}
@@ -547,7 +547,7 @@ export default function Register() {
             </Link>
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 ring-1 ring-white/10">
-                <img src="/velora-logo.jpeg" alt="Velora" className="w-full h-full object-cover" />
+                <img src={`${import.meta.env.BASE_URL}velora-logo.jpeg`} alt="Velora" className="w-full h-full object-cover" />
               </div>
               <span className="font-semibold text-sm text-white/90">Velora</span>
             </div>
