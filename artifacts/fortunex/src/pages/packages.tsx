@@ -45,39 +45,37 @@ const itemReveal = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
-/* ─── PRIME FEATURES ─── */
-const primeFeatures = [
-  { icon: Crown, label: "Glam Fee", value: "₦20,000", sub: "€10" },
-  { icon: Gift, label: "Glam Reward", value: "₦20,000", sub: "€10" },
-  { icon: Diamond, label: "Glam Associates Bonus", value: "₦16,000", sub: "€8" },
-  { icon: TrendingUp, label: "Daily Glam Gains", value: "3×", sub: "Triple your earnings" },
-  { icon: ShieldCheck, label: "Upgrade Fee", value: "₦6,000", sub: "€3" },
-  { icon: Sparkles, label: "Full GlamAI Access", value: "✅", sub: "AI-powered tools" },
+/* ─── VELORA GOLD FEATURES ─── */
+const goldFeatures = [
+  { icon: Crown, label: "Registration Fee", value: "₦14,500", sub: "One-time only" },
+  { icon: Gift, label: "Instant Cashback", value: "₦12,000", sub: "On registration" },
+  { icon: Diamond, label: "AI Video Earning", value: "Daily", sub: "+ YouTube income" },
+  { icon: TrendingUp, label: "Football Predictions", value: "Weekly", sub: "Earn every week" },
+  { icon: Sparkles, label: "Rate & Comment", value: "Daily", sub: "Easy daily income" },
+  { icon: ShieldCheck, label: "Referral Earnings", value: "Daily", sub: "Per referral" },
+  { icon: Zap, label: "Priority Withdrawal", value: "⚡", sub: "Fast-track payouts" },
   { icon: Flame, label: "Lifetime Access", value: "∞", sub: "Never pay again" },
-  { icon: Zap, label: "Priority Support", value: "⚡", sub: "Fast-track activation" },
 ];
 
-/* ─── STANDARD FEATURES ─── */
-const standardFeatures = [
-  { icon: Star, label: "Glam Fee", value: "₦14,000", sub: "€7" },
-  { icon: Gift, label: "Glam Link Bonus", value: "₦12,000", sub: "€6" },
-  { icon: TrendingUp, label: "GlamLifestyle", value: "€2/hr", sub: "Per hour" },
-  { icon: ShieldCheck, label: "GlamScript2Cash", value: "€2", sub: "Per script" },
-  { icon: Diamond, label: "1st Indirect Commission", value: "₦400", sub: "Per referral" },
-  { icon: Flame, label: "GlamRealTime", value: "€2/hr", sub: "Per hour" },
-  { icon: Zap, label: "GlamLingua", value: "€2/hr", sub: "Per hour" },
-  { icon: Sparkles, label: "GlamFaceTime", value: "€2/hr", sub: "Per hour" },
-  { icon: Crown, label: "GlamWorks", value: "€2/hr", sub: "Per hour" },
-  { icon: Gift, label: "GlamDarkMode", value: "€2/hr", sub: "Per hour" },
-  { icon: Star, label: "Glam Reward", value: "₦10,000", sub: "€5" },
-  { icon: TrendingUp, label: "Total GlamGains", value: "€12/hr", sub: "All streams combined" },
+/* ─── VELORA PLATINUM FEATURES ─── */
+const platinumFeatures = [
+  { icon: Star, label: "Registration Fee", value: "₦9,000", sub: "One-time only" },
+  { icon: Gift, label: "Instant Cashback", value: "₦8,000", sub: "On registration" },
+  { icon: Diamond, label: "AI Video Earning", value: "Daily", sub: "+ YouTube income" },
+  { icon: TrendingUp, label: "Football Predictions", value: "Weekly", sub: "Earn every week" },
+  { icon: Sparkles, label: "Rate & Comment", value: "Daily", sub: "Easy daily income" },
+  { icon: ShieldCheck, label: "Referral Earnings", value: "Daily", sub: "Per referral" },
+  { icon: Zap, label: "Read News & Earn", value: "Daily", sub: "Stay informed & paid" },
+  { icon: Crown, label: "Interest-Free Loans", value: "✅", sub: "No BVN required" },
+  { icon: Flame, label: "Earn in Dollars", value: "$", sub: "Withdraw locally" },
+  { icon: Star, label: "Lifetime Access", value: "∞", sub: "Never pay again" },
 ];
 
 /* ─── SOCIAL PROOF ─── */
 const socialProof = [
   { num: "50,000+", label: "Active members" },
-  { num: "6", label: "Income streams" },
-  { num: "24hrs", label: "Activation time" },
+  { num: "9", label: "Income streams" },
+  { num: "Every day", label: "Withdrawal day" },
   { num: "0", label: "Monthly fees" },
 ];
 
@@ -147,23 +145,23 @@ export default function Packages() {
             transition={{ duration: 0.8 }}
           >
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest mb-6" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)", color: GOLD }}>
-              <Sparkles size={12} /> Two Packages. One Lifetime. Unlimited Earnings.
+              <Sparkles size={12} /> Two Plans. One Lifetime. Unlimited Earnings.
             </span>
             <h1 className="text-4xl md:text-6xl font-black leading-[1.1] mb-5">
-              Choose Your Path
+              Choose Your Plan,
               <br />
-              <span style={{ color: GOLD }}>to Wealth.</span>
+              <span style={{ color: GOLD }}>Start Earning Today.</span>
             </h1>
             <p className="text-base md:text-lg text-white/50 max-w-2xl mx-auto mb-10 leading-relaxed">
-              Every Velora member gets access to real income streams. The only question is —
-              <strong className="text-white font-bold"> how fast do you want to grow?</strong>
+              Every Velora member gets instant cashback on registration + access to 9 income streams. The only question is —
+              <strong className="text-white font-bold"> which plan are you going for?</strong>
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/register?package=prime" className="btn-gold px-8 py-3.5 text-[15px] font-bold inline-flex items-center gap-2 justify-center">
-                <Crown size={16} /> Get Glam Prime — ₦20,000
+                <Crown size={16} /> Velora Gold — ₦14,500
               </Link>
               <Link href="/register" className="px-8 py-3.5 text-[15px] font-bold rounded-full inline-flex items-center gap-2 justify-center border border-white/15 hover:border-white/30 text-white/80 hover:text-white transition-all" style={{ background: "rgba(255,255,255,0.04)" }}>
-                <Star size={16} /> Get Standard — ₦14,000
+                <Star size={16} /> Velora Platinum — ₦9,000
               </Link>
             </div>
           </motion.div>
@@ -194,7 +192,7 @@ export default function Packages() {
         </div>
       </motion.div>
 
-      {/* ─── GLAM PRIME SECTION ─── */}
+      {/* ─── VELORA GOLD SECTION ─── */}
       <section className="py-16 px-6">
         <div className="max-w-6xl mx-auto">
           <motion.div
@@ -206,22 +204,22 @@ export default function Packages() {
           >
             <div className="flex items-center gap-3 mb-4">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest" style={{ background: "rgba(147,51,234,0.15)", border: "1px solid rgba(147,51,234,0.3)", color: GOLD }}>
-                <Crown size={10} /> Most Popular
+                <Crown size={10} /> Best Value
               </span>
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest" style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.25)", color: "#f87171" }}>
-                <Flame size={10} /> NEW RELEASE
+                <Flame size={10} /> PREMIUM PLAN
               </span>
             </div>
             <h2 className="text-3xl md:text-5xl font-black mb-4">
-              Glam Prime <span style={{ color: GOLD }}>Package</span>
+              Velora Gold <span style={{ color: GOLD }}>Plan</span>
             </h2>
             <p className="text-base text-white/50 max-w-xl leading-relaxed">
-              The elite package for serious earners. 3× daily gains, full GlamAI access, doubled bonuses, and priority activation.
-              <strong className="text-white block mt-2">This is where the top earners start.</strong>
+              The premium plan for maximum earnings. Higher cashback, priority withdrawals, and enhanced earning multipliers across all 9 income streams.
+              <strong className="text-white block mt-2">This is where serious earners start.</strong>
             </p>
           </motion.div>
 
-          {/* Prime Image + Breakdown */}
+          {/* Gold Image + Breakdown */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
             <motion.div
               variants={sectionReveal}
@@ -233,18 +231,18 @@ export default function Packages() {
             >
               <img
                 src="/glam-prime-package.jpg"
-                alt="Glam Prime Package"
+                alt="Velora Gold Plan"
                 className="w-full h-full object-cover min-h-[480px]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#08000F] via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6">
                 <div className="flex items-end gap-3 mb-2">
                   <span className="text-3xl font-bold mb-0.5" style={{ color: GOLD }}>₦</span>
-                  <span className="text-5xl font-black">20,000</span>
+                  <span className="text-5xl font-black">14,500</span>
                 </div>
                 <p className="text-xs text-white/40 mb-1">NGN · One-time · No monthly fees · Lifetime</p>
                 <p className="text-sm text-white/60">
-                  <strong style={{ color: GOLD }}>₦18,000 Welcome Bonus</strong> on activation
+                  <strong style={{ color: GOLD }}>₦12,000 Instant Cashback</strong> on registration
                 </p>
               </div>
             </motion.div>
@@ -256,7 +254,7 @@ export default function Packages() {
               viewport={{ once: true, margin: "-80px" }}
               className="grid grid-cols-1 sm:grid-cols-2 gap-3"
             >
-              {primeFeatures.map((f, i) => {
+              {goldFeatures.map((f, i) => {
                 const Icon = f.icon;
                 return (
                   <motion.div
@@ -279,7 +277,7 @@ export default function Packages() {
             </motion.div>
           </div>
 
-          {/* Prime CTA */}
+          {/* Gold CTA */}
           <motion.div
             variants={sectionReveal}
             initial="hidden"
@@ -288,10 +286,10 @@ export default function Packages() {
             className="text-center mb-4"
           >
             <Link href="/register?package=prime" className="btn-gold px-10 py-4 text-base font-bold inline-flex items-center gap-2">
-              <Crown size={18} /> Claim Glam Prime Now — ₦20,000
+              <Crown size={18} /> Join Velora Gold — ₦14,500
               <ArrowRight size={16} />
             </Link>
-            <p className="text-[11px] text-white/30 mt-3 uppercase tracking-widest font-bold">Only ₦20,000 one-time. Never pay again.</p>
+            <p className="text-[11px] text-white/30 mt-3 uppercase tracking-widest font-bold">Only ₦14,500 one-time. ₦12,000 cashback. Never pay again.</p>
           </motion.div>
         </div>
       </section>
@@ -301,7 +299,7 @@ export default function Packages() {
         <div className="h-px w-full" style={{ background: "linear-gradient(90deg, transparent, rgba(147,51,234,0.2), transparent)" }} />
       </div>
 
-      {/* ─── STANDARD SECTION ─── */}
+      {/* ─── VELORA PLATINUM SECTION ─── */}
       <section className="py-16 px-6">
         <div className="max-w-6xl mx-auto">
           <motion.div
@@ -315,15 +313,15 @@ export default function Packages() {
               <Star size={10} /> Starter Plan
             </span>
             <h2 className="text-3xl md:text-5xl font-black mb-4">
-              Standard <span style={{ color: GOLD }}>Package</span>
+              Velora Platinum <span style={{ color: GOLD }}>Plan</span>
             </h2>
             <p className="text-base text-white/50 max-w-xl leading-relaxed">
-              The perfect entry point. Every income stream, every earning channel, every opportunity —
-              just at the standard rate. Start here and upgrade anytime.
+              The perfect entry point. All 9 income streams unlocked, ₦8,000 instant cashback on registration,
+              and full access to every Velora earning opportunity — for life.
             </p>
           </motion.div>
 
-          {/* Standard Image + Breakdown */}
+          {/* Platinum Image + Breakdown */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
             <motion.div
               variants={sectionReveal}
@@ -335,18 +333,18 @@ export default function Packages() {
             >
               <img
                 src="/glam-earning-structure.jpg"
-                alt="Glam Earning Structure"
+                alt="Velora Platinum Plan"
                 className="w-full h-full object-cover min-h-[480px]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#08000F] via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6">
                 <div className="flex items-end gap-3 mb-2">
                   <span className="text-3xl font-bold mb-0.5" style={{ color: GOLD }}>₦</span>
-                  <span className="text-5xl font-black">14,000</span>
+                  <span className="text-5xl font-black">9,000</span>
                 </div>
                 <p className="text-xs text-white/40 mb-1">NGN · One-time · No monthly fees · Lifetime</p>
                 <p className="text-sm text-white/60">
-                  <strong style={{ color: GOLD }}>₦12,000 Welcome Bonus</strong> on activation
+                  <strong style={{ color: GOLD }}>₦8,000 Instant Cashback</strong> on registration
                 </p>
               </div>
             </motion.div>
@@ -358,7 +356,7 @@ export default function Packages() {
               viewport={{ once: true, margin: "-80px" }}
               className="grid grid-cols-1 sm:grid-cols-2 gap-3"
             >
-              {standardFeatures.map((f, i) => {
+              {platinumFeatures.map((f, i) => {
                 const Icon = f.icon;
                 return (
                   <motion.div
@@ -367,8 +365,8 @@ export default function Packages() {
                     className="rounded-2xl p-5 border flex items-start gap-3.5"
                     style={{ background: "rgba(255,255,255,0.02)", borderColor: "rgba(255,255,255,0.08)" }}
                   >
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                      <Icon size={18} style={{ color: "rgba(255,255,255,0.5)" }} />
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.08)", border: "1px solid rgba(147,51,234,0.15)" }}>
+                      <Icon size={18} style={{ color: GOLD }} />
                     </div>
                     <div className="min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-0.5">{f.label}</p>
@@ -381,7 +379,7 @@ export default function Packages() {
             </motion.div>
           </div>
 
-          {/* Standard CTA */}
+          {/* Platinum CTA */}
           <motion.div
             variants={sectionReveal}
             initial="hidden"
@@ -390,10 +388,10 @@ export default function Packages() {
             className="text-center mb-4"
           >
             <Link href="/register" className="px-10 py-4 text-base font-bold rounded-full inline-flex items-center gap-2 border border-white/15 hover:border-white/30 text-white/80 hover:text-white transition-all" style={{ background: "rgba(255,255,255,0.04)" }}>
-              <Star size={18} /> Get Standard Now — ₦14,000
+              <Star size={18} /> Join Velora Platinum — ₦9,000
               <ArrowRight size={16} />
             </Link>
-            <p className="text-[11px] text-white/30 mt-3 uppercase tracking-widest font-bold">Only ₦14,000 one-time. Never pay again.</p>
+            <p className="text-[11px] text-white/30 mt-3 uppercase tracking-widest font-bold">Only ₦9,000 one-time. ₦8,000 cashback. Never pay again.</p>
           </motion.div>
         </div>
       </section>
@@ -418,21 +416,21 @@ export default function Packages() {
                 <thead>
                   <tr className="border-b" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
                     <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-white/30">Feature</th>
-                    <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-white/30">Standard</th>
-                    <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-white/30">Glam Prime</th>
+                    <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-white/30">Velora Platinum</th>
+                    <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-white/30">Velora Gold</th>
                   </tr>
                 </thead>
                 <tbody>
                   {[
-                    ["Registration Fee", "₦14,000", "₦20,000"],
-                    ["Welcome Bonus", "₦12,000", "₦18,000"],
-                    ["Daily Gains", "Standard rate", "3× rate"],
-                    ["GlamAI Access", "Basic", "Full"],
-                    ["Glam Fee Bonus", "₦14,000", "₦20,000"],
-                    ["Associates Bonus", "₦14,000", "₦16,000"],
+                    ["Registration Fee", "₦9,000", "₦14,500"],
+                    ["Instant Cashback", "₦8,000", "₦12,000"],
+                    ["AI Video Earning", "Daily", "Daily"],
+                    ["Football Predictions", "Weekly", "Weekly"],
+                    ["Rate & Comment", "Daily", "Daily"],
+                    ["Referral Earnings", "Daily", "Daily (higher rate)"],
+                    ["Priority Withdrawal", "—", "✅"],
+                    ["Earn in Dollars", "✅", "✅"],
                     ["Lifetime Access", "✅", "✅"],
-                    ["Priority Support", "—", "✅"],
-                    ["Upgrade Option", "Anytime", "Already max"],
                   ].map((row, i) => (
                     <tr key={i} className="border-b" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
                       <td className="px-6 py-3 text-xs text-white/60 font-medium">{row[0]}</td>
@@ -473,11 +471,11 @@ export default function Packages() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/register?package=prime" className="btn-gold px-10 py-4 text-base font-bold inline-flex items-center gap-2 justify-center">
-                <Crown size={18} /> Get Glam Prime — ₦20,000
+                <Crown size={18} /> Join Velora Gold — ₦14,500
                 <ArrowRight size={16} />
               </Link>
               <Link href="/register" className="px-10 py-4 text-base font-bold rounded-full inline-flex items-center gap-2 justify-center border border-white/15 hover:border-white/30 text-white/80 hover:text-white transition-all" style={{ background: "rgba(255,255,255,0.04)" }}>
-                <Star size={18} /> Get Standard — ₦14,000
+                <Star size={18} /> Join Velora Platinum — ₦9,000
                 <ArrowRight size={16} />
               </Link>
             </div>

@@ -2,8 +2,9 @@ import { useState, useEffect, useRef } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import { Link } from "wouter";
 import {
-  Briefcase, Eye, Activity, Video, Languages, Globe,
-  CheckCircle, Menu, X, ArrowRight, ChevronDown, ChevronUp,
+  Video, MessageSquare, Trophy, ThumbsUp, Youtube, CreditCard,
+  Newspaper, Users, Globe,
+  CheckCircle, Menu, X, ArrowRight, ChevronDown,
   DollarSign, Star, Zap, Crown,
 } from "lucide-react";
 
@@ -14,40 +15,58 @@ const GOLD_LIGHT = "#A855F7";
 
 const features = [
   {
-    icon: Briefcase,
-    tag: "Remote Work",
-    title: "GlamWorks",
-    desc: "List your skills and get matched with European companies paying in Euros per hour — flexible, remote, and fully legitimate.",
-  },
-  {
-    icon: Eye,
-    tag: "Content Rewards",
-    title: "Glam Status",
-    desc: "Post moments, memes, and lifestyle updates. Connect with a global audience and earn per view — automatically.",
-  },
-  {
-    icon: Activity,
-    tag: "Wellness",
-    title: "Glam Fitness",
-    desc: "Your daily walks and runs now have a value. Track fitness activity through the platform and unlock daily rewards.",
-  },
-  {
     icon: Video,
-    tag: "Social Earning",
-    title: "GlamFaceTime",
-    desc: "Get paired with international users for virtual calls — give advice, chat, or support — and earn in Euros for your time.",
+    tag: "Digital Skill",
+    title: "AI Video Creation",
+    desc: "Learn to create faceless AI videos in as little as 10 minutes. Gain a valuable digital skill and turn it into a daily income source — no camera required.",
   },
   {
-    icon: Languages,
-    tag: "Language Skills",
-    title: "Glam Lingua",
-    desc: "Teach Yoruba, Igbo, Hausa or any African language to global learners and earn in Pounds and Euros using Lingua AI.",
+    icon: MessageSquare,
+    tag: "Daily Earning",
+    title: "Rate & Comment",
+    desc: "Earn daily by rating and commenting on AI videos uploaded on the Velora platform. Simple, fast, and accessible from any device.",
+  },
+  {
+    icon: Trophy,
+    tag: "Football Rewards",
+    title: "Football Predictions",
+    desc: "Football lovers earn weekly by answering football-related questions and participating in exciting football activities on the platform.",
+  },
+  {
+    icon: ThumbsUp,
+    tag: "Voting",
+    title: "Earn by Voting",
+    desc: "Vote for your favourite football fan teams during platform competitions and earn rewards every time your team performs.",
+  },
+  {
+    icon: Youtube,
+    tag: "Double Income",
+    title: "AI Video + YouTube",
+    desc: "Upload your AI videos to YouTube and share with Velora. Earn daily from Velora and monthly from YouTube monetization — two streams from one video.",
+  },
+  {
+    icon: Newspaper,
+    tag: "News Rewards",
+    title: "Read News & Earn",
+    desc: "Earn rewards simply by reading and engaging with news content on the Velora platform. Stay informed and get paid for it daily.",
+  },
+  {
+    icon: CreditCard,
+    tag: "Financial Access",
+    title: "Interest-Free Loans",
+    desc: "Qualified members can apply for loans through Velora without paying interest and without providing their BVN. Financial freedom made simple.",
+  },
+  {
+    icon: Users,
+    tag: "Referral Income",
+    title: "Refer & Earn Daily",
+    desc: "Introduce others to Velora and earn daily for every successful referral. The more people you bring in, the more you earn — every single day.",
   },
   {
     icon: Globe,
-    tag: "Accessibility",
-    title: "Global Access",
-    desc: "Velora is built for everyone, everywhere. All you need is a phone and a drive to grow. No experience required.",
+    tag: "Global Platform",
+    title: "Earn in Dollars",
+    desc: "Velora is open to anyone from anywhere in the world. Earn in US dollars and withdraw in your preferred local currency with no restrictions.",
   },
 ];
 
@@ -60,121 +79,116 @@ const steps = [
   },
   {
     number: "02",
-    title: "Pay the One-Time Fee",
-    desc: "Choose your package — Standard (₦14,000) or Glam Prime (₦20,000) — and transfer to our Sterling Bank account. No recurring charges ever.",
+    title: "Choose Your Plan",
+    desc: "Select Velora Platinum (₦9,000) or Velora Gold (₦14,500) and transfer your fee to our account. No recurring charges — ever.",
   },
   {
     number: "03",
     title: "Activate Your Profile",
-    desc: "Log in to the Velora app, complete your profile, choose your preferred income stream and set up your bank details for withdrawals.",
+    desc: "Log in to the Velora platform, complete your profile, choose your preferred earning activities and set up your bank details for withdrawals.",
   },
   {
     number: "04",
     title: "Start Earning",
-    desc: "Begin completing tasks — post on Glam Status, apply for GlamWorks jobs, track fitness, or teach a language. Your earnings accumulate in real time.",
+    desc: "Begin earning immediately — rate AI videos, make football predictions, refer friends, or learn to create AI videos. Every day is an earning day.",
   },
   {
     number: "05",
-    title: "Withdraw Your Earnings",
-    desc: "Request a withdrawal to your registered bank account at any time. Payments are converted from Euros at the current exchange rate.",
+    title: "Withdraw Any Day",
+    desc: "Every day is a withdrawal day on Velora. Request a withdrawal to your bank account at any time — no waiting for special payout dates.",
   },
 ];
 
 const faqs = [
   {
-    q: "Is Velora platform legit in Nigeria?",
-    a: "Yes — Velora is a legitimate, European-backed digital income platform with over 2,700 registered members across Africa. It operates at velora.com and connects African talent with real European income opportunities. There is a one-time registration fee (Standard ₦14,000 or Glam Prime ₦20,000) for lifetime access — no monthly charges ever.",
-    tag: "Legitimacy",
-  },
-  {
-    q: "Is the Velora platform real or fake?",
-    a: "Velora is real. It is a verified digital income platform with over 2,700 active members across Nigeria, Ghana, Kenya, South Africa and 20+ other African countries. Like any legitimate gig platform, your earnings depend on your activity level and the tasks you complete.",
+    q: "Is Velora legit?",
+    a: "Yes — Velora is a legitimate global digital earning platform open to anyone worldwide. It offers multiple earning opportunities including AI video creation, football predictions, referral bonuses, and more. Members earn in dollars and withdraw in their local currency.",
     tag: "Legitimacy",
   },
   {
     q: "Is Velora a Ponzi scheme or pyramid scheme?",
-    a: "No. Velora is not a Ponzi or pyramid scheme. It does not pay you for recruiting other people. Earnings come entirely from completing real tasks — content creation, fitness, remote work, language exchange, and gig tasks. The one-time registration fee covers lifetime platform access only.",
-    tag: "Legitimacy",
-  },
-  {
-    q: "What is the official Velora website?",
-    a: "The official Velora website is velora.com. This is the only verified registration portal for Velora. Always confirm the URL to avoid imitation sites.",
+    a: "No. Velora is not a Ponzi or pyramid scheme. Earnings come from real activities — rating videos, making predictions, referrals, reading news, and creating AI content. The registration fee gives you lifetime access to all earning features.",
     tag: "Legitimacy",
   },
   {
     q: "How does Velora work?",
-    a: "Velora provides six income streams: GlamWorks (remote jobs with European companies, €2/hour), Glam Status (earn per view on your posts), Glam Fitness (track daily activity and earn), GlamFaceTime (virtual calls for €2/hour), Glam Lingua (teach African languages online), and Global Access (gig tasks for all skill levels). Register once, pay the one-time fee, and start earning.",
+    a: "Velora is a global digital earning platform with 9 income streams: AI Video Creation, Registration Cashback, Rating & Commenting, Football Predictions, Voting, AI Video + YouTube earnings, Interest-Free Loans, Reading News, and Referral Earnings. You choose how you want to earn — one method or all nine.",
     tag: "How It Works",
   },
   {
-    q: "What is GlamWorks?",
-    a: "GlamWorks is Velora's remote job feature connecting African members with European companies for flexible, part-time remote work. Tasks include data entry, content moderation, customer engagement, and translation. Pay is €2 per hour, credited to your Velora wallet.",
+    q: "What are the Velora membership plans?",
+    a: "Velora currently offers two plans: Velora Platinum (₦9,000 one-time) with ₦8,000 cashback, and Velora Gold (₦14,500 one-time) with ₦12,000 cashback. Both give full lifetime access to all earning features — no monthly fees ever.",
     tag: "How It Works",
   },
   {
-    q: "What is Glam Prime on Velora?",
-    a: "Glam Prime is Velora's premium package (₦20,000 one-time). Benefits include: ₦20,000 Glam Fee Bonus, ₦16,000 Glam Associates Bonus, 3× daily GlamGains multiplier, full access to GlamAI, doubled Glam Reward (₦20,000), priority withdrawal, and exclusive Prime badge — all for lifetime access with zero monthly fees.",
-    tag: "How It Works",
-  },
-  {
-    q: "How much can I earn on Velora?",
-    a: "Earnings are paid in Euros and depend on your activity. GlamWorks pays €2/hour for remote tasks, GlamFaceTime pays €2/hour for virtual calls, Glam Lingua pays for language teaching, and Glam Status rewards you per content view. Standard members receive a ₦12,000 Welcome Bonus on activation; Glam Prime members receive ₦20,000 Glam Fee Bonus plus ₦16,000 Associates Bonus and 3× daily gains.",
+    q: "What is the Registration Cashback Bonus?",
+    a: "Upon successful registration, Velora Platinum members receive ₦8,000 cashback and Velora Gold members receive ₦12,000 cashback — credited instantly to their account. This alone covers a significant portion of your registration fee.",
     tag: "Earnings",
   },
   {
-    q: "Can I withdraw money from Velora?",
-    a: "Yes. Earnings can be withdrawn directly to your registered bank account. Euros are converted at the prevailing exchange rate. Glam Prime members receive priority withdrawal processing.",
+    q: "How much can I earn on Velora?",
+    a: "Your earnings depend on how many activities you engage in. You can earn from AI video creation, daily ratings, weekly football predictions, referrals, reading news, and YouTube monetization. The more activities you participate in, the greater your earning potential.",
+    tag: "Earnings",
+  },
+  {
+    q: "Can I withdraw money from Velora every day?",
+    a: "Yes! One of Velora's most exciting features is that every day is a withdrawal day. You don't have to wait for special payout dates — access your earnings whenever you want.",
     tag: "Earnings",
   },
   {
     q: "How do I register on Velora?",
-    a: "1) Click 'Get Started' on velora.com. 2) Choose Standard (₦14,000) or Glam Prime (₦20,000). 3) Fill in your name, email, phone and password. 4) Transfer your fee to Sterling Bank account 8810780504 (Velora Fee FLW). 5) Upload your payment receipt. Your account is activated within 24 hours.",
+    a: "1) Click 'Get Started'. 2) Choose Velora Platinum (₦9,000) or Velora Gold (₦14,500). 3) Fill in your name, email, phone and password. 4) Transfer your fee to the provided bank account. 5) Upload your payment receipt. Your account is activated within 24 hours.",
     tag: "Registration",
   },
   {
     q: "Is the Velora registration fee a monthly charge?",
-    a: "No. The Velora registration fee (Standard ₦14,000 or Glam Prime ₦20,000) is a one-time LIFETIME payment. Once paid, you never pay again. There are no monthly subscriptions, renewal fees, or hidden charges — ever.",
+    a: "No. The Velora registration fee is a one-time LIFETIME payment. Velora Platinum is ₦9,000 and Velora Gold is ₦14,500. Once paid, you never pay again — no monthly subscriptions, no hidden fees, ever.",
     tag: "Fees",
   },
   {
-    q: "Does Velora work in Ghana?",
-    a: "Yes. Velora is active in Ghana. Ghanaian members pay via MTN Mobile Money (0552888043 — Emelia Asantewaa Obeng): GH₵250 Standard or GH₵400 Glam Prime. All earnings are paid in Euros.",
-    tag: "Eligibility",
-  },
-  {
     q: "Does Velora work outside Nigeria?",
-    a: "Yes. Velora is available across Africa — Nigeria, Ghana, Kenya, South Africa, Uganda, Cameroon, Senegal, and 15+ more countries. Registration fees are adjusted per country. All earnings are paid in Euros regardless of location.",
+    a: "Yes. Velora is a global platform open to anyone from anywhere in the world. Members earn in US dollars and can withdraw in their preferred local currency regardless of their country.",
     tag: "Eligibility",
   },
   {
-    q: "Velora review 2026 — is it worth it?",
-    a: "In 2026, Velora has over 2,700 members across Africa and continues expanding. The platform is consistent — a legitimate digital gig and content ecosystem that rewards real activity. Members highlight: zero monthly fees, transparent earning structure, and the variety of six income streams. Earnings depend on your daily activity.",
-    tag: "Reviews",
+    q: "What is the AI Video earning on Velora?",
+    a: "Velora teaches you how to create faceless AI videos in as little as 10 minutes. You then earn daily from Velora and can also upload those videos to YouTube for monthly YouTube monetization income — giving you two earning streams from a single video.",
+    tag: "How It Works",
+  },
+  {
+    q: "What are the interest-free loans on Velora?",
+    a: "Qualified Velora members can apply for loans without paying interest and without providing their BVN. This is one of the platform's unique financial benefits designed to support members' growth.",
+    tag: "Earnings",
   },
 ];
 
-const standardFeatures = [
-  "All 6 income streams unlocked",
-  "GlamWorks: €2 per hour remote work",
-  "Glam Status content rewards",
-  "Glam Fitness activity tracker",
-  "GlamFaceTime: €2 per hour",
-  "Glam Lingua: €2 per hour",
-  "Glam Link Bonus: ₦12,000 (€6)",
-  "Glam Reward: ₦10,000 (€5)",
-  "24/7 member support",
+const platinumFeatures = [
+  "₦8,000 instant cashback on registration",
+  "AI Video Creation training",
+  "Daily: Rate & Comment to earn",
+  "Weekly Football Prediction rewards",
+  "Earn by Voting on fan teams",
+  "AI Video + YouTube dual income",
+  "Read News & earn daily",
+  "Referral earnings — earn daily",
+  "Interest-Free loan access",
+  "Earn in dollars, withdraw locally",
+  "Every day is a withdrawal day",
   "Lifetime access — no renewals",
 ];
 
-const primeFeatures = [
-  "Everything in Standard",
-  "Glam Fee Bonus: €10 (₦20,000)",
-  "Glam Reward: €10 (₦20,000) — doubled",
-  "Glam Associates Bonus: €8 (₦16,000)",
-  "Daily GlamGains multiplier: ×3",
-  "Full Access to GlamAI",
+const goldFeatures = [
+  "₦12,000 instant cashback on registration",
+  "Everything in Platinum",
+  "Higher referral earning rate",
   "Priority withdrawal processing",
-  "Exclusive Prime member badge",
+  "Exclusive Gold member badge",
+  "Enhanced earning multipliers",
+  "AI Video Creation training",
+  "Football Prediction + Voting rewards",
+  "Interest-Free loan access",
+  "Earn in dollars, withdraw locally",
+  "Every day is a withdrawal day",
   "Lifetime access — no renewals",
 ];
 
@@ -422,7 +436,7 @@ export default function Home() {
               transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="text-[2.6rem] sm:text-5xl md:text-[3.4rem] font-black leading-[1.06] tracking-tight mb-6"
             >
-              Turn Your{" "}
+              Learn, Engage,{" "}
               <span
                 className="font-display block not-italic"
                 style={{
@@ -431,9 +445,9 @@ export default function Home() {
                   lineHeight: 1.1,
                 }}
               >
-                African Lifestyle
+                and Earn Online
               </span>
-              Into International Income.
+              From Anywhere in the World.
             </motion.h1>
 
             <motion.p
@@ -442,9 +456,9 @@ export default function Home() {
               transition={{ duration: 0.65, delay: 0.35 }}
               className="text-white/55 text-base leading-relaxed max-w-md mb-9"
             >
-              Velora connects Nigerians and Africans to real European income — remote work,
-              content rewards, fitness payouts, and language exchange. One platform, six
-              income streams, zero monthly fees. Over 2,700 members earning in Euros daily.
+              Velora is a global digital earning platform with 9 income streams — AI video creation,
+              football predictions, referral earnings, daily news rewards, and more. Earn in dollars,
+              withdraw in your local currency. Every day is a withdrawal day.
             </motion.p>
 
             <motion.div
@@ -475,7 +489,7 @@ export default function Home() {
               transition={{ duration: 0.6, delay: 0.7 }}
               className="text-xs text-white/30 mt-7"
             >
-              🎉 Two Packages — Standard ₦14,000 · Glam Prime ₦20,000 · No monthly fees · Lifetime access
+              🎉 Two Plans — Velora Platinum ₦9,000 · Velora Gold ₦14,500 · No monthly fees · Lifetime access
             </motion.p>
 
             {/* Live signups tracker */}
@@ -597,19 +611,18 @@ export default function Home() {
             </h2>
             <div className="space-y-4 text-white/55 text-[15px] leading-relaxed">
               <p>
-                Velora is a digital engagement ecosystem that rewards real activity. It was built
-                on a simple belief: your time online has value — and you deserve to see it paid back
-                to you in hard currency.
+                Velora is a global digital earning platform built on a simple belief: everyone
+                deserves access to real online income — regardless of location, experience,
+                or background. All you need is a phone and the drive to grow.
               </p>
               <p>
-                Through partnerships with artists, record labels, European businesses, and content
-                distributors, Velora creates a bridge between African talent and global demand.
-                Every task you complete is a verifiable contribution that earns you real Euros.
+                From learning AI video creation to earning through football predictions, reading
+                news, voting, and referring friends — Velora puts multiple income streams in your
+                hands from day one.
               </p>
               <p className="text-white/80 font-medium">
-                This isn't a gimmick. It's a carefully built infrastructure — combining media,
-                gig work, fitness, language, and lifestyle — all on a single platform powered
-                by your phone.
+                Earn in US dollars. Withdraw in your local currency. Every single day is a withdrawal day.
+                No waiting. No monthly fees. Just real daily income.
               </p>
             </div>
 
@@ -677,11 +690,11 @@ export default function Home() {
           <Reveal className="mb-16 max-w-2xl">
             <span className="section-chip mb-6">The Ecosystem</span>
             <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-4">
-              Six Ways to Earn —{" "}
+              Nine Ways to Earn —{" "}
               <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>All on One Platform.</span>
             </h2>
             <p className="text-white/45 text-[15px] leading-relaxed">
-              Each stream is designed to fit naturally into your daily routine. Pick one or use all six — your earnings compound.
+              You are not required to do everything — choose what suits you. The more activities you engage in, the greater your earning potential.
             </p>
           </Reveal>
 
@@ -753,7 +766,7 @@ export default function Home() {
           {/* Two package cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
 
-            {/* Standard Card */}
+            {/* Velora Platinum Card */}
             <Reveal delay={0.1}>
               <div
                 className="relative rounded-3xl overflow-hidden border h-full flex flex-col"
@@ -768,23 +781,24 @@ export default function Home() {
                       <Zap size={16} style={{ color: GOLD }} />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-white leading-none">Standard</h3>
-                      <p className="text-[10px] text-white/30 mt-0.5">Entry package · All 6 streams</p>
+                      <h3 className="text-base font-bold text-white leading-none">Velora Platinum</h3>
+                      <p className="text-[10px] text-white/30 mt-0.5">Starter plan · All 9 income streams</p>
                     </div>
                   </div>
 
                   <div className="mt-6 mb-6">
                     <div className="flex items-end gap-1">
                       <span className="text-xl font-bold mb-1.5" style={{ color: GOLD }}>₦</span>
-                      <span className="text-5xl font-black text-white leading-none">14,000</span>
+                      <span className="text-5xl font-black text-white leading-none">9,000</span>
                     </div>
                     <p className="text-xs text-white/30 mt-1.5">NGN · One-time · No monthly fees</p>
+                    <p className="text-xs mt-1" style={{ color: GOLD }}>+ ₦8,000 instant cashback on registration</p>
                   </div>
 
                   <div className="divider mb-6" />
 
                   <ul className="space-y-3 mb-8 flex-1">
-                    {standardFeatures.map((item, i) => (
+                    {platinumFeatures.map((item, i) => (
                       <li key={i} className="flex items-start gap-2.5 text-sm">
                         <CheckCircle size={13} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
                         <span className="text-white/65">{item}</span>
@@ -797,14 +811,14 @@ export default function Home() {
                     className="btn-outline-gold block w-full text-center py-3.5 text-[14px] font-bold"
                     style={{ borderRadius: "12px" }}
                   >
-                    Start with Standard
+                    Join Velora Platinum
                   </Link>
                   <p className="text-center text-white/20 text-[10px] mt-3">Bank transfer · Receipt upload · Lifetime access</p>
                 </div>
               </div>
             </Reveal>
 
-            {/* Glam Prime Card — highlighted */}
+            {/* Velora Gold Card — highlighted */}
             <Reveal delay={0.15}>
               <div
                 className="relative rounded-3xl overflow-hidden border h-full flex flex-col"
@@ -817,9 +831,9 @@ export default function Home() {
                 {/* Most Popular badge */}
                 <div
                   className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest"
-                  style={{ background: GOLD, color: "#08000F" }}
+                  style={{ background: GOLD, color: "#fff" }}
                 >
-                  <Crown size={10} className="inline-block mr-1 -mt-0.5" /> Most Popular
+                  <Crown size={10} className="inline-block mr-1 -mt-0.5" /> Best Value
                 </div>
 
                 <div className="p-8 pt-10 flex flex-col flex-1">
@@ -828,29 +842,30 @@ export default function Home() {
                       <Crown size={16} style={{ color: GOLD }} />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-white leading-none">Glam Prime</h3>
-                      <p className="text-[10px] text-white/40 mt-0.5">NEW RELEASE · Best value</p>
+                      <h3 className="text-base font-bold text-white leading-none">Velora Gold</h3>
+                      <p className="text-[10px] text-white/40 mt-0.5">Premium plan · Higher earnings</p>
                     </div>
                   </div>
 
-                  {/* NEW RELEASE banner */}
+                  {/* Cashback banner */}
                   <div className="mt-3 mb-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full w-fit" style={{ background: "rgba(147,51,234,0.15)", border: "1px solid rgba(147,51,234,0.4)" }}>
                     <Star size={11} style={{ color: GOLD }} />
-                    <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: GOLD }}>3× Daily Glam Gains · Full GlamAI Access</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: GOLD }}>₦12,000 Instant Cashback · Priority Withdrawals</span>
                   </div>
 
                   <div className="mt-4 mb-6">
                     <div className="flex items-end gap-1">
                       <span className="text-xl font-bold mb-1.5" style={{ color: GOLD }}>₦</span>
-                      <span className="text-5xl font-black text-white leading-none">20,000</span>
+                      <span className="text-5xl font-black text-white leading-none">14,500</span>
                     </div>
                     <p className="text-xs text-white/30 mt-1.5">NGN · One-time · No monthly fees</p>
+                    <p className="text-xs mt-1" style={{ color: GOLD }}>+ ₦12,000 instant cashback on registration</p>
                   </div>
 
                   <div className="divider mb-6" />
 
                   <ul className="space-y-3 mb-8 flex-1">
-                    {primeFeatures.map((item, i) => (
+                    {goldFeatures.map((item, i) => (
                       <li key={i} className="flex items-start gap-2.5 text-sm">
                         <CheckCircle size={13} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
                         <span className={i === 0 ? "text-white font-semibold" : "text-white/75"}>{item}</span>
@@ -863,7 +878,7 @@ export default function Home() {
                     className="btn-gold block w-full text-center py-3.5 text-[15px] font-bold"
                     style={{ borderRadius: "12px" }}
                   >
-                    Get Glam Prime — ₦20,000
+                    Join Velora Gold — ₦14,500
                   </Link>
                   <p className="text-center text-white/25 text-[10px] mt-3">Bank transfer · Receipt upload · Lifetime access</p>
                 </div>
@@ -875,7 +890,7 @@ export default function Home() {
           <Reveal delay={0.2} className="mt-14 max-w-4xl mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="rounded-2xl overflow-hidden border border-white/[0.08] shadow-lg">
-                <img src="/glam-prime-flyer.jpg" alt="Glam Prime Package Details" className="w-full h-auto object-cover" />
+                <img src="/glam-prime-flyer.jpg" alt="Velora Gold Plan Details" className="w-full h-auto object-cover" />
               </div>
               <div className="rounded-2xl overflow-hidden border border-white/[0.08] shadow-lg">
                 <img src="/glam-earning-structure.jpg" alt="Glam Earning Structure" className="w-full h-auto object-cover" />
@@ -950,7 +965,7 @@ export default function Home() {
                 Register Now — Get Started Today
                 <ArrowRight size={16} />
               </Link>
-              <p className="text-white/25 text-xs mt-4">Standard ₦14,000 · Glam Prime ₦20,000 · No monthly fees · Instant activation</p>
+              <p className="text-white/25 text-xs mt-4">Velora Platinum ₦9,000 · Velora Gold ₦14,500 · No monthly fees · Instant activation</p>
             </Reveal>
           </div>
         </div>
@@ -1164,7 +1179,7 @@ export default function Home() {
             <div>
               <h6 className="text-xs font-semibold uppercase tracking-widest text-white/30 mb-5">Join</h6>
               <p className="text-sm text-white/40 mb-5 leading-relaxed">
-                Standard ₦14,000 · Glam Prime ₦20,000 · Lifetime access · Start today.
+                Velora Platinum ₦9,000 · Velora Gold ₦14,500 · Lifetime access · Start today.
               </p>
               <Link href="/register" className="btn-gold inline-block px-5 py-2.5 text-sm">
                 Register Now

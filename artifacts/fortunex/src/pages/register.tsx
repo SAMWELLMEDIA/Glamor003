@@ -24,7 +24,7 @@ interface Country {
 
 const COUNTRIES: Country[] = [
   /* West Africa */
-  { code: "NG", name: "Nigeria",       flag: "🇳🇬", currency: "NGN", symbol: "₦",    amount: 14000, primeAmount: 20000, region: "West Africa" },
+  { code: "NG", name: "Nigeria",       flag: "🇳🇬", currency: "NGN", symbol: "₦",    amount: 9000,  primeAmount: 14500, region: "West Africa" },
   { code: "GH", name: "Ghana",         flag: "🇬🇭", currency: "GHS", symbol: "GH₵",  amount: 250,   primeAmount: 400,   region: "West Africa" },
   { code: "SN", name: "Senegal",       flag: "🇸🇳", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
   { code: "CI", name: "Ivory Coast",   flag: "🇨🇮", currency: "XOF", symbol: "CFA",  amount: 14000, region: "West Africa" },
@@ -80,9 +80,12 @@ const NIGERIA = COUNTRIES[0];
 
 /* Welcome bonus: proportional to country base amount */
 function welcomeBonus(c: Country, pkg?: string): number {
-  const base = c.primeAmount ? (pkg === "prime" ? c.primeAmount : c.amount) : c.amount;
-  const ratio = base / NIGERIA.amount;
-  const raw = Math.round(ratio * 12000);
+  const isPrime = pkg === "prime" && !!c.primeAmount;
+  const fee = isPrime ? c.primeAmount! : c.amount;
+  const nigeriaFee = isPrime ? (NIGERIA.primeAmount ?? NIGERIA.amount) : NIGERIA.amount;
+  const ratio = fee / nigeriaFee;
+  const baseBonus = isPrime ? 12000 : 8000;
+  const raw = Math.round(ratio * baseBonus);
   if (raw < 100) return Math.round(raw / 5) * 5;
   if (raw < 1000) return Math.round(raw / 10) * 10;
   if (raw < 10000) return Math.round(raw / 50) * 50;
@@ -138,9 +141,10 @@ const PAYMENT_DETAILS: Record<string, PaymentOption[]> = {
 };
 
 const benefits = [
-  "6 active income streams",
-  "GlamWorks remote job matching",
-  "SkillUp mentorship program",
+  "9 active income streams",
+  "AI Video creation training",
+  "Earn in dollars, withdraw locally",
+  "Every day is a withdrawal day",
   "Lifetime access — no renewals",
 ];
 
@@ -400,7 +404,7 @@ export default function Register() {
       }
       // Restore package selection from stored data for dual-package countries
       if (match && isDualPackage(match.code)) {
-        if (u.package === "Glam Prime" || u.amount === match.primeAmount) {
+        if (u.package === "Glam Prime" || u.package === "Velora Gold" || u.amount === match.primeAmount) {
           setSelectedPackage("prime");
         } else {
           setSelectedPackage("standard");
@@ -479,7 +483,7 @@ export default function Register() {
           countryCode: country.code,
           currency: country.currency,
           amount: effectiveAmount,
-          package: isDualPackage(country.code) ? (selectedPackage === "prime" ? "Glam Prime" : "Standard") : "Standard",
+          package: isDualPackage(country.code) ? (selectedPackage === "prime" ? "Velora Gold" : "Velora Platinum") : "Velora Platinum",
         }),
       });
       const data = await res.json();
@@ -672,7 +676,7 @@ export default function Register() {
                         : <span className="text-xs">✦</span>}
                       <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
                         {isDualPackage(country.code)
-                          ? selectedPackage === "prime" ? "Glam Prime Package" : "Standard Package"
+                          ? selectedPackage === "prime" ? "Velora Gold Plan" : "Velora Platinum Plan"
                           : "One-Time Registration Fee"}
                       </span>
                     </div>
@@ -955,9 +959,9 @@ export default function Register() {
                                     <CheckCircle size={10} style={{ color: "#08000F" }} />
                                   </div>
                                 )}
-                                <p className="text-xs font-bold text-white mb-0.5 flex items-center gap-1">Glam Prime <Crown size={11} style={{ color: GOLD }} /></p>
+                                <p className="text-xs font-bold text-white mb-0.5 flex items-center gap-1">Velora Gold <Crown size={11} style={{ color: GOLD }} /></p>
                                 <p className="text-lg font-black" style={{ color: GOLD }}>{country.symbol}{(country.primeAmount ?? country.amount).toLocaleString()}</p>
-                                <p className="text-[10px] text-white/40">3× gains + GlamAI</p>
+                                <p className="text-[10px] text-white/40">Higher cashback + priority</p>
                               </button>
                             </div>
                           </div>
@@ -1050,7 +1054,7 @@ export default function Register() {
                           <div>
                             <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-0.5">Your Package</p>
                             <p className="text-sm font-bold text-white">
-                              {selectedPackage === "prime" ? "Glam Prime ⭐" : "Standard"}
+                              {selectedPackage === "prime" ? "Velora Gold ⭐" : "Velora Platinum"}
                             </p>
                           </div>
                           <div className="text-right">
@@ -1077,14 +1081,14 @@ export default function Register() {
                         <div>
                           <p className="text-xs font-black uppercase tracking-wider" style={{ color: GOLD }}>
                             {isDualPackage(country.code)
-                              ? selectedPackage === "prime" ? "Glam Prime — Best Value Package" : "Standard Package Selected"
+                              ? selectedPackage === "prime" ? "Velora Gold — Best Value Plan" : "Velora Platinum Selected"
                               : "One-Time Payment · Lifetime Access"}
                           </p>
                           <p className="text-xs text-white/50 mt-0.5">
                             {isDualPackage(country.code)
                               ? selectedPackage === "prime"
-                                ? "3× daily gains, full GlamAI, priority support + exclusive bonuses"
-                                : "All 6 income streams, GlamWorks, Glam Fitness, GlamFaceTime, Glam Lingua + more"
+                                ? "₦12,000 cashback, priority withdrawals, higher earning rates + all 9 streams"
+                                : "₦8,000 cashback + all 9 income streams unlocked for life"
                               : `Transfer ${country.symbol}${country.amount.toLocaleString()} ${country.currency} to the account below`}
                           </p>
                           <p className="text-[10px] text-white/30 mt-1">
@@ -1148,7 +1152,7 @@ export default function Register() {
                             <Tag size={11} style={{ color: GOLD }} />
                             <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: GOLD }}>
                               {isDualPackage(country.code)
-                                ? selectedPackage === "prime" ? "Glam Prime Package ⭐" : "Standard Package"
+                                ? selectedPackage === "prime" ? "Velora Gold ⭐" : "Velora Platinum"
                                 : "Registration Fee"}
                             </span>
                           </div>
@@ -1268,7 +1272,7 @@ export default function Register() {
                       {/* WhatsApp help button */}
                       <a
                         href={`https://wa.me/2348134513137?text=${encodeURIComponent(
-                          `Hi, I'm ${form.fullName} (${form.email}) from ${country.name} and I want to complete my Glamour registration payment of ${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}${isDualPackage(country.code) ? ` (${selectedPackage === "prime" ? "Glam Prime" : "Standard"} package)` : ""}.`
+                          `Hi, I'm ${form.fullName} (${form.email}) from ${country.name} and I want to complete my Velora registration payment of ${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}${isDualPackage(country.code) ? ` (${selectedPackage === "prime" ? "Velora Gold" : "Velora Platinum"} plan)` : ""}.`
                         )}`}
                         target="_blank"
                         rel="noreferrer"
@@ -1442,7 +1446,7 @@ export default function Register() {
                             "Our team reviews your receipt (within 24 hours)",
                             "You receive your User Key via email once approved",
                             "Download the Velora app and log in with your key",
-                            "All 6 income streams unlock instantly on approval",
+                            "All 9 income streams unlock instantly on approval",
                           ].map((s, i) => (
                             <li key={i} className="flex items-center gap-3 text-sm text-white/55">
                               <span

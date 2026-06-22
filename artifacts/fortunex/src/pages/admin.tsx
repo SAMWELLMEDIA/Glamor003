@@ -769,7 +769,7 @@ export default function Admin() {
   const [search,        setSearch]        = useState("");
   const [statusFilter,  setStatusFilter]  = useState<""|"Pending"|"Paid">("");
   const [countryFilter, setCountryFilter] = useState("");
-  const [packageFilter, setPackageFilter] = useState<""|"Standard"|"Glam Prime">();
+  const [packageFilter, setPackageFilter] = useState<""|"Velora Platinum"|"Velora Gold"|"Standard"|"Glam Prime">();
   const [countries,     setCountries]     = useState<string[]>([]);
   const [showEmailer,   setShowEmailer]   = useState(false);
   const [deletingId,    setDeletingId]    = useState<string|null>(null);
@@ -1498,7 +1498,10 @@ export default function Admin() {
                   style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.07)" }}>
                   <option value="" style={{ background: "#0f172a" }}>All Packages</option>
                   <option value="Standard"   style={{ background: "#0f172a" }}>Standard</option>
-                  <option value="Glam Prime" style={{ background: "#0f172a" }}>Glam Prime</option>
+                  <option value="Velora Gold" style={{ background: "#0f172a" }}>Velora Gold</option>
+                  <option value="Velora Platinum" style={{ background: "#0f172a" }}>Velora Platinum</option>
+                  <option value="Glam Prime" style={{ background: "#0f172a" }}>Glam Prime (legacy)</option>
+                  <option value="Standard" style={{ background: "#0f172a" }}>Standard (legacy)</option>
                 </select>
                 <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
               </div>

@@ -3,9 +3,10 @@ import { useLocation } from "wouter";
 import {
   TrendingUp, Briefcase, BookOpen, Star, Globe, Award,
   Copy, Check, LogOut, Clock, MessageCircle, User,
-  ExternalLink, Lock, Mail, DollarSign, Video, Languages,
+  ExternalLink, Lock, Mail, DollarSign, Video,
   ChevronRight, PlayCircle, Wallet, Users, Zap, Ticket, KeyRound,
-  ShoppingCart, History, Bell,
+  ShoppingCart, History, Bell, Trophy, ThumbsUp, Youtube,
+  CreditCard, Newspaper,
 } from "lucide-react";
 
 const GOLD      = "#9333EA";
@@ -58,7 +59,7 @@ const tutorials = [
     Icon: Globe,
     step: "03",
     title: "Navigate Your Dashboard",
-    desc: "Your dashboard shows all 6 income streams. Each has its own tab — explore every section to see available tasks, your earnings, and your progress.",
+    desc: "Your dashboard shows all 9 income streams. Each has its own section — explore every activity to see available tasks, your earnings, and your progress.",
   },
   {
     Icon: Briefcase,
@@ -94,61 +95,91 @@ const tutorials = [
 
 const streams = [
   {
-    Icon: Briefcase,
-    name: "GlamWorks",
-    sub: "Remote Jobs",
-    desc: "Get matched to remote work opportunities with European companies. Tasks include data entry, content moderation, research, and customer support.",
-    range: "€50 – €300/month",
+    Icon: Video,
+    name: "AI Video Creation",
+    sub: "Digital Skill",
+    desc: "Learn to create faceless AI videos in as little as 10 minutes. Earn daily from Velora for each video, with no camera or experience required.",
+    range: "Daily earnings",
     color: "#60a5fa",
     bg: "rgba(96,165,250,0.07)",
     border: "rgba(96,165,250,0.18)",
   },
   {
-    Icon: TrendingUp,
-    name: "Glam Status",
-    sub: "Content Rewards",
-    desc: "Earn passive income every time someone views or engages with your posts. The more consistent your content, the higher your monthly earnings.",
-    range: "€10 – €80/month",
-    color: "#f472b6",
-    bg: "rgba(244,114,182,0.07)",
-    border: "rgba(244,114,182,0.18)",
-  },
-  {
-    Icon: Zap,
-    name: "Glam Fitness",
-    sub: "Activity Rewards",
-    desc: "Track your daily steps, workouts, and health goals in the app. Every activity you log earns points that convert to real cash at month end.",
-    range: "€15 – €60/month",
-    color: "#4ade80",
-    bg: "rgba(74,222,128,0.07)",
-    border: "rgba(74,222,128,0.18)",
-  },
-  {
-    Icon: Video,
-    name: "GlamFaceTime",
-    sub: "Virtual Calls",
-    desc: "Get paid for hosting virtual consultations, cultural exchanges, and language practice sessions with clients from Europe and North America.",
-    range: "€20 – €100/month",
-    color: "#a78bfa",
-    bg: "rgba(167,139,250,0.07)",
-    border: "rgba(167,139,250,0.18)",
-  },
-  {
-    Icon: Languages,
-    name: "Glam Lingua",
-    sub: "Language Exchange",
-    desc: "Teach African languages — Yoruba, Igbo, Hausa, Swahili, Zulu, and more — to global learners. No formal teaching experience required.",
-    range: "€30 – €150/month",
+    Icon: Star,
+    name: "Registration Cashback",
+    sub: "Instant Bonus",
+    desc: "Platinum members receive ₦8,000 and Gold members receive ₦12,000 cashback instantly upon successful registration activation.",
+    range: "₦8,000 – ₦12,000",
     color: GOLD,
     bg: "rgba(147,51,234,0.07)",
     border: "rgba(147,51,234,0.18)",
   },
   {
-    Icon: DollarSign,
-    name: "Global Access",
-    sub: "Gig Tasks",
-    desc: "Browse a marketplace of micro-tasks matched to your skills and schedule — from graphic design and writing to surveys and product testing.",
-    range: "€40 – €200/month",
+    Icon: MessageCircle,
+    name: "Rate & Comment",
+    sub: "Daily Activity",
+    desc: "Earn daily by rating and commenting on AI videos uploaded on the Velora platform. Simple, fast, and accessible from any device.",
+    range: "Daily earnings",
+    color: "#f472b6",
+    bg: "rgba(244,114,182,0.07)",
+    border: "rgba(244,114,182,0.18)",
+  },
+  {
+    Icon: Trophy,
+    name: "Football Predictions",
+    sub: "Weekly Rewards",
+    desc: "Football lovers earn weekly by answering football-related questions and participating in exciting football activities on the platform.",
+    range: "Weekly earnings",
+    color: "#4ade80",
+    bg: "rgba(74,222,128,0.07)",
+    border: "rgba(74,222,128,0.18)",
+  },
+  {
+    Icon: ThumbsUp,
+    name: "Earn by Voting",
+    sub: "Fan Competitions",
+    desc: "Vote for your favourite football fan teams during platform competitions and earn rewards every time your team performs well.",
+    range: "Per competition",
+    color: "#a78bfa",
+    bg: "rgba(167,139,250,0.07)",
+    border: "rgba(167,139,250,0.18)",
+  },
+  {
+    Icon: Youtube,
+    name: "AI Video + YouTube",
+    sub: "Double Income",
+    desc: "Upload your AI videos to YouTube and share with Velora. Earn daily from Velora and monthly from YouTube monetization — two streams from one video.",
+    range: "Daily + monthly",
+    color: "#f87171",
+    bg: "rgba(248,113,113,0.07)",
+    border: "rgba(248,113,113,0.18)",
+  },
+  {
+    Icon: Newspaper,
+    name: "Read News & Earn",
+    sub: "News Rewards",
+    desc: "Earn rewards simply by reading and engaging with news content on the Velora platform. Stay informed and get paid for it every day.",
+    range: "Daily earnings",
+    color: "#fbbf24",
+    bg: "rgba(251,191,36,0.07)",
+    border: "rgba(251,191,36,0.18)",
+  },
+  {
+    Icon: Users,
+    name: "Referral Earnings",
+    sub: "Refer & Earn",
+    desc: "Introduce others to Velora and earn daily for every successful referral. The more people you bring in, the more you earn — every single day.",
+    range: "Daily earnings",
+    color: "#34d399",
+    bg: "rgba(52,211,153,0.07)",
+    border: "rgba(52,211,153,0.18)",
+  },
+  {
+    Icon: Globe,
+    name: "Earn in Dollars",
+    sub: "Global Platform",
+    desc: "Velora is open to anyone from anywhere in the world. Earn in US dollars across all income streams and withdraw in your preferred local currency.",
+    range: "USD earnings",
     color: "#fb923c",
     bg: "rgba(251,146,60,0.07)",
     border: "rgba(251,146,60,0.18)",
@@ -520,7 +551,7 @@ export default function Dashboard() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "rgba(255,255,255,0.3)" }}>Welcome Bonus</p>
-                <p className="text-lg font-black truncate" style={{ color: GOLD }}>{user.package === "Glam Prime" ? "₦18,000 NGN" : "₦12,000 NGN"}</p>
+                <p className="text-lg font-black truncate" style={{ color: GOLD }}>{(user.package === "Glam Prime" || user.package === "Velora Gold") ? "₦12,000 NGN" : "₦8,000 NGN"}</p>
                 <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.35)" }}>Locked — available after platform launch</p>
               </div>
               <span className="text-[10px] font-bold px-2.5 py-1 rounded-full flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", color: GOLD, border: "1px solid rgba(147,51,234,0.2)" }}>
@@ -558,8 +589,8 @@ export default function Dashboard() {
               <h2 className="font-black text-sm text-white mb-4">What You Unlock at Launch</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[
-                  { Icon: TrendingUp, label: "6 Income Streams",   desc: "Active earning channels"       },
-                  { Icon: Briefcase,  label: "GlamWorks Jobs",      desc: "Remote job matching platform"  },
+                  { Icon: TrendingUp, label: "9 Income Streams",   desc: "Active earning channels"       },
+                  { Icon: Video,      label: "AI Video Earning",    desc: "Create & earn from AI videos"  },
                   { Icon: BookOpen,   label: "SkillUp Mentorship",  desc: "Expert-led learning programs"  },
                   { Icon: Star,       label: "Lifetime Access",     desc: "No renewals or hidden fees"    },
                   { Icon: Globe,      label: "Pan-African Network", desc: "Community across Africa"       },
@@ -774,7 +805,7 @@ export default function Dashboard() {
             <div>
               <h2 className="font-black text-xl text-white mb-1">How to Earn on Velora</h2>
               <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
-                You have access to all 6 income streams from day one. Here's exactly how each one works and what you can realistically earn.
+                You have access to all 9 income streams from day one. Here's exactly how each one works and what you can earn.
               </p>
             </div>
 
