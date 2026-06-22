@@ -2,1064 +2,575 @@ import { useState, useEffect, useRef } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import { Link } from "wouter";
 import {
-  Video, MessageSquare, Trophy, ThumbsUp, Youtube, CreditCard,
-  Newspaper, Users, Globe,
+  Video, MessageSquare, Trophy, ThumbsUp, Youtube,
+  Newspaper, CreditCard, Globe,
   CheckCircle, Menu, X, ArrowRight, ChevronDown,
-  DollarSign, Star, Zap, Crown,
+  DollarSign, Star, Zap, Crown, TrendingUp, Shield,
 } from "lucide-react";
 
-const GOLD = "#9333EA";
-const GOLD_LIGHT = "#A855F7";
+const PRP = "#9333EA";
+const PRP_L = "#A855F7";
+const GOLD_HEX = "#D4A017";
 
-/* ─── Data ─── */
-
-const features = [
-  {
-    icon: Video,
-    tag: "Digital Skill",
-    title: "AI Video Creation",
-    desc: "Learn to create faceless AI videos in as little as 10 minutes. Gain a valuable digital skill and turn it into a daily income source — no camera required.",
-  },
-  {
-    icon: MessageSquare,
-    tag: "Daily Earning",
-    title: "Rate & Comment",
-    desc: "Earn daily by rating and commenting on AI videos uploaded on the Velora platform. Simple, fast, and accessible from any device.",
-  },
-  {
-    icon: Trophy,
-    tag: "Football Rewards",
-    title: "Football Predictions",
-    desc: "Football lovers earn weekly by answering football-related questions and participating in exciting football activities on the platform.",
-  },
-  {
-    icon: ThumbsUp,
-    tag: "Voting",
-    title: "Earn by Voting",
-    desc: "Vote for your favourite football fan teams during platform competitions and earn rewards every time your team performs.",
-  },
-  {
-    icon: Youtube,
-    tag: "Double Income",
-    title: "AI Video + YouTube",
-    desc: "Upload your AI videos to YouTube and share with Velora. Earn daily from Velora and monthly from YouTube monetization — two streams from one video.",
-  },
-  {
-    icon: Newspaper,
-    tag: "News Rewards",
-    title: "Read News & Earn",
-    desc: "Earn rewards simply by reading and engaging with news content on the Velora platform. Stay informed and get paid for it daily.",
-  },
-  {
-    icon: CreditCard,
-    tag: "Financial Access",
-    title: "Interest-Free Loans",
-    desc: "Qualified members can apply for loans through Velora without paying interest and without providing their BVN. Financial freedom made simple.",
-  },
-  {
-    icon: Users,
-    tag: "Referral Income",
-    title: "Refer & Earn Daily",
-    desc: "Introduce others to Velora and earn daily for every successful referral. The more people you bring in, the more you earn — every single day.",
-  },
-  {
-    icon: Globe,
-    tag: "Global Platform",
-    title: "Earn in Dollars",
-    desc: "Velora is open to anyone from anywhere in the world. Earn in US dollars and withdraw in your preferred local currency with no restrictions.",
-  },
-];
-
-
-const steps = [
-  {
-    number: "01",
-    title: "Create Your Account",
-    desc: "Click the Register button, fill in your full name, email address, phone number and password. The form takes under two minutes to complete.",
-  },
-  {
-    number: "02",
-    title: "Choose Your Plan",
-    desc: "Select Velora Platinum (₦9,000) or Velora Gold (₦14,500) and transfer your fee to our account. No recurring charges — ever.",
-  },
-  {
-    number: "03",
-    title: "Activate Your Profile",
-    desc: "Log in to the Velora platform, complete your profile, choose your preferred earning activities and set up your bank details for withdrawals.",
-  },
-  {
-    number: "04",
-    title: "Start Earning",
-    desc: "Begin earning immediately — rate AI videos, make football predictions, refer friends, or learn to create AI videos. Every day is an earning day.",
-  },
-  {
-    number: "05",
-    title: "Withdraw Any Day",
-    desc: "Every day is a withdrawal day on Velora. Request a withdrawal to your bank account at any time — no waiting for special payout dates.",
-  },
-];
-
-const faqs = [
-  {
-    q: "Is Velora legit?",
-    a: "Yes — Velora is a legitimate global digital earning platform open to anyone worldwide. It offers multiple earning opportunities including AI video creation, football predictions, referral bonuses, and more. Members earn in dollars and withdraw in their local currency.",
-    tag: "Legitimacy",
-  },
-  {
-    q: "Is Velora a Ponzi scheme or pyramid scheme?",
-    a: "No. Velora is not a Ponzi or pyramid scheme. Earnings come from real activities — rating videos, making predictions, referrals, reading news, and creating AI content. The registration fee gives you lifetime access to all earning features.",
-    tag: "Legitimacy",
-  },
-  {
-    q: "How does Velora work?",
-    a: "Velora is a global digital earning platform with 9 income streams: AI Video Creation, Registration Cashback, Rating & Commenting, Football Predictions, Voting, AI Video + YouTube earnings, Interest-Free Loans, Reading News, and Referral Earnings. You choose how you want to earn — one method or all nine.",
-    tag: "How It Works",
-  },
-  {
-    q: "What are the Velora membership plans?",
-    a: "Velora currently offers two plans: Velora Platinum (₦9,000 one-time) with ₦8,000 cashback, and Velora Gold (₦14,500 one-time) with ₦12,000 cashback. Both give full lifetime access to all earning features — no monthly fees ever.",
-    tag: "How It Works",
-  },
-  {
-    q: "What is the Registration Cashback Bonus?",
-    a: "Upon successful registration, Velora Platinum members receive ₦8,000 cashback and Velora Gold members receive ₦12,000 cashback — credited instantly to their account. This alone covers a significant portion of your registration fee.",
-    tag: "Earnings",
-  },
-  {
-    q: "How much can I earn on Velora?",
-    a: "Your earnings depend on how many activities you engage in. You can earn from AI video creation, daily ratings, weekly football predictions, referrals, reading news, and YouTube monetization. The more activities you participate in, the greater your earning potential.",
-    tag: "Earnings",
-  },
-  {
-    q: "Can I withdraw money from Velora every day?",
-    a: "Yes! One of Velora's most exciting features is that every day is a withdrawal day. You don't have to wait for special payout dates — access your earnings whenever you want.",
-    tag: "Earnings",
-  },
-  {
-    q: "How do I register on Velora?",
-    a: "1) Click 'Get Started'. 2) Choose Velora Platinum (₦9,000) or Velora Gold (₦14,500). 3) Fill in your name, email, phone and password. 4) Transfer your fee to the provided bank account. 5) Upload your payment receipt. Your account is activated within 24 hours.",
-    tag: "Registration",
-  },
-  {
-    q: "Is the Velora registration fee a monthly charge?",
-    a: "No. The Velora registration fee is a one-time LIFETIME payment. Velora Platinum is ₦9,000 and Velora Gold is ₦14,500. Once paid, you never pay again — no monthly subscriptions, no hidden fees, ever.",
-    tag: "Fees",
-  },
-  {
-    q: "Does Velora work outside Nigeria?",
-    a: "Yes. Velora is a global platform open to anyone from anywhere in the world. Members earn in US dollars and can withdraw in their preferred local currency regardless of their country.",
-    tag: "Eligibility",
-  },
-  {
-    q: "What is the AI Video earning on Velora?",
-    a: "Velora teaches you how to create faceless AI videos in as little as 10 minutes. You then earn daily from Velora and can also upload those videos to YouTube for monthly YouTube monetization income — giving you two earning streams from a single video.",
-    tag: "How It Works",
-  },
-  {
-    q: "What are the interest-free loans on Velora?",
-    a: "Qualified Velora members can apply for loans without paying interest and without providing their BVN. This is one of the platform's unique financial benefits designed to support members' growth.",
-    tag: "Earnings",
-  },
-];
-
-const platinumFeatures = [
-  "₦8,000 instant cashback on registration",
-  "AI Video Creation training",
-  "Daily: Rate & Comment to earn",
-  "Weekly Football Prediction rewards",
-  "Earn by Voting on fan teams",
-  "AI Video + YouTube dual income",
-  "Read News & earn daily",
-  "Referral earnings — earn daily",
-  "Interest-Free loan access",
-  "Earn in dollars, withdraw locally",
-  "Every day is a withdrawal day",
-  "Lifetime access — no renewals",
-];
-
-const goldFeatures = [
-  "₦12,000 instant cashback on registration",
-  "Everything in Platinum",
-  "Higher referral earning rate",
-  "Priority withdrawal processing",
-  "Exclusive Gold member badge",
-  "Enhanced earning multipliers",
-  "AI Video Creation training",
-  "Football Prediction + Voting rewards",
-  "Interest-Free loan access",
-  "Earn in dollars, withdraw locally",
-  "Every day is a withdrawal day",
-  "Lifetime access — no renewals",
-];
-
-/* ─── Helpers ─── */
-
-function useReveal(delay = 0) {
+function Reveal({ children, delay = 0, className = "", y = 22 }: {
+  children: React.ReactNode; delay?: number; className?: string; y?: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
-  return { ref, inView, delay };
-}
-
-function Reveal({
-  children,
-  delay = 0,
-  className = "",
-  y = 24,
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-  y?: number;
-}) {
-  const { ref, inView } = useReveal(delay);
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
+    <motion.div ref={ref} initial={{ opacity: 0, y }} animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }} className={className}>
       {children}
     </motion.div>
   );
 }
 
-/* ─── Component ─── */
-
 function useLiveSignups() {
-  const DAY_START = 18;
-  const DAY_END   = 651;
-
-  const localDateKey = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  };
-
+  const DAY_START = 22; const DAY_END = 580;
+  const localKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
   const calcBase = () => {
     const now = new Date();
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
-    const fraction = (now.getTime() - midnight.getTime()) / 86_400_000;
-    return Math.floor(DAY_START + fraction * (DAY_END - DAY_START));
+    const mid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.floor(DAY_START + (now.getTime() - mid.getTime()) / 86_400_000 * (DAY_END - DAY_START));
   };
-
-  const todayKey = localDateKey();
-
-  const [count, setCount] = useState(() => {
-    try {
-      const raw = sessionStorage.getItem("vl_signups_" + todayKey);
-      if (raw) return parseInt(raw, 10);
-    } catch {}
-    return calcBase();
-  });
-
+  const [count, setCount] = useState(() => { try { const r = sessionStorage.getItem("vl2_" + localKey()); if (r) return parseInt(r, 10); } catch {} return calcBase(); });
   useEffect(() => {
     const id = setInterval(() => {
-      setCount((prev) => {
-        const cap = Math.min(calcBase() + 6, DAY_END);
-        const next = prev < cap ? prev + (Math.random() < 0.35 ? 2 : 1) : prev;
-        try { sessionStorage.setItem("vl_signups_" + todayKey, String(next)); } catch {}
-        return next;
-      });
-    }, 10_000 + Math.random() * 15_000);
+      setCount(p => { const cap = Math.min(calcBase() + 5, DAY_END); const n = p < cap ? p + (Math.random() < 0.4 ? 2 : 1) : p;
+        try { sessionStorage.setItem("vl2_" + localKey(), String(n)); } catch {} return n; });
+    }, 12_000 + Math.random() * 10_000);
     return () => clearInterval(id);
-  }, [todayKey]);
-
+  }, []);
   return count;
 }
+
+const streams = [
+  { icon: Video, label: "AI Video Creation", platinum: "₦1,500 / upload", gold: "₦2,000 / upload", desc: "Create short faceless AI videos — no camera needed. Upload and earn every day." },
+  { icon: MessageSquare, label: "Rate & Comment", platinum: "Daily income", gold: "Daily income", desc: "Rate and comment on AI videos on the platform. Fast, simple, done from your phone." },
+  { icon: Trophy, label: "Football Quiz", platinum: "₦4,000 / week", gold: "₦5,000 / week", desc: "Answer football questions weekly and get paid. No special knowledge required." },
+  { icon: ThumbsUp, label: "Voting Rewards", platinum: "Earn per vote", gold: "Earn per vote", desc: "Vote for fan teams in platform competitions and earn rewards as they perform." },
+  { icon: Youtube, label: "YouTube Earnings", platinum: "Up to ₦20,000", gold: "Up to ₦40,000", desc: "Upload your AI videos to YouTube — earn from Velora daily AND YouTube monthly." },
+  { icon: Newspaper, label: "Read News & Earn", platinum: "Daily income", gold: "Daily income", desc: "Read news content on the Velora platform and earn rewards every day." },
+  { icon: CreditCard, label: "Interest-Free Loans", platinum: "Available", gold: "Available", desc: "Qualify for loans without interest and without providing your BVN." },
+  { icon: Globe, label: "AI Lucky Book", platinum: "₦5,000", gold: "₦10,000", desc: "Participate in Velora's AI Lucky Book feature and earn big rewards." },
+];
+
+const steps = [
+  { n: "01", title: "Create Your Account", desc: "Fill in your name, email, phone and password. The form takes under 2 minutes." },
+  { n: "02", title: "Choose Your Plan", desc: "Select Velora Platinum (₦9,000) or Velora Gold (₦14,500). Transfer the fee to our account. One-time. No recurring charges." },
+  { n: "03", title: "Upload Your Receipt", desc: "Take a screenshot of your bank transfer and upload it on the payment page. Our team verifies it within 24 hours." },
+  { n: "04", title: "Start Earning", desc: "Your account activates. Log in, choose your income activities — AI videos, football quizzes, news reading — and start earning." },
+  { n: "05", title: "Withdraw Any Day", desc: "Every day is a withdrawal day on Velora. Request a payout to your bank account any time — no waiting." },
+];
+
+const faqs = [
+  { q: "Is Velora legit or a scam?", a: "Velora is a legitimate global digital earning platform. Earnings come from real activities — AI video creation, football predictions, reading news, and more. The registration fee gives you lifetime access to all earning streams.", tag: "Legitimacy" },
+  { q: "Is Velora a Ponzi or pyramid scheme?", a: "No. Velora's income comes from platform engagement activities — rating videos, football predictions, reading news, AI content creation. It is not a Ponzi or pyramid scheme. You earn by doing tasks, not by recruiting.", tag: "Legitimacy" },
+  { q: "How does Velora work?", a: "Velora is a global digital earning platform with 8 income streams: AI Video Creation, Rating & Commenting, Football Predictions, Voting, AI Video + YouTube earnings, Interest-Free Loans, Reading News, and the AI Lucky Book. You choose which activities suit you.", tag: "How It Works" },
+  { q: "What are the two Velora plans?", a: "Velora Platinum costs ₦9,000 (one-time) and gives you ₦8,000 instant cashback. Velora Gold costs ₦14,500 (one-time) and gives you ₦12,000 instant cashback. Both give lifetime access — no monthly fees, ever.", tag: "How It Works" },
+  { q: "What is the cashback bonus?", a: "When your registration is approved, Velora Platinum members receive ₦8,000 and Velora Gold members receive ₦12,000 — credited instantly to their platform account. It covers most of your registration fee on day one.", tag: "Earnings" },
+  { q: "How much can I earn?", a: "Platinum members can earn: ₦1,500 per AI video upload, ₦4,000 weekly from football quizzes, up to ₦20,000 from YouTube, ₦5,000 from AI Lucky Book, and daily income from news and rating activities. Gold members earn higher rates across all streams.", tag: "Earnings" },
+  { q: "Can I withdraw every day?", a: "Yes — every day is a withdrawal day on Velora. You are not locked into weekly or monthly payout dates. Withdraw whenever you want.", tag: "Earnings" },
+  { q: "How do I register?", a: "1) Click 'Get Started'. 2) Fill your details. 3) Choose Velora Platinum or Velora Gold. 4) Transfer the fee to our bank account. 5) Upload your receipt. Your account is activated within 24 hours.", tag: "Registration" },
+  { q: "Is the registration fee monthly?", a: "No. The Velora registration fee is a one-time LIFETIME payment. ₦9,000 for Platinum and ₦14,500 for Gold. Pay once — never pay again.", tag: "Fees" },
+  { q: "Does Velora work outside Nigeria?", a: "Yes. Velora is open to anyone worldwide. Members earn in US dollars and withdraw in their local currency.", tag: "Eligibility" },
+  { q: "What is AI Video Creation on Velora?", a: "Velora teaches you to create faceless AI videos in under 10 minutes — no camera required. Upload them to Velora and earn ₦1,500 per upload (Platinum) or ₦2,000 (Gold). You can also upload to YouTube for additional monthly income.", tag: "How It Works" },
+  { q: "What is the AI Lucky Book?", a: "The AI Lucky Book is a Velora feature where members earn ₦5,000 (Platinum) or ₦10,000 (Gold) by participating in the platform's lucky draw activities.", tag: "How It Works" },
+];
 
 export default function Home() {
   const [navSolid, setNavSolid] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [showStickyBtn, setShowStickyBtn] = useState(false);
+  const [showSticky, setShowSticky] = useState(false);
   const liveSignups = useLiveSignups();
 
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const imageY = useTransform(scrollYProgress, [0, 1], [0, 80]);
-  const imageOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0.3]);
+  const imgY = useTransform(scrollYProgress, [0, 1], [0, 60]);
 
   useEffect(() => {
-    const onScroll = () => {
-      setNavSolid(window.scrollY > 50);
-      setShowStickyBtn(window.scrollY > 500);
-    };
+    const onScroll = () => { setNavSolid(window.scrollY > 40); setShowSticky(window.scrollY > 600); };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollTo = (id: string) => {
-    setMobileOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
+  const scrollTo = (id: string) => { setMobileOpen(false); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); };
 
-  const navLinks: Array<{ label: string; id?: string; href?: string }> = [
+  const navLinks = [
     { label: "About", id: "about" },
-    { label: "Features", id: "features" },
-    { label: "Pricing", id: "pricing" },
-    { label: "Packages", href: "/packages" },
-    { label: "How to Register", id: "how-to-register" },
+    { label: "Earn", id: "streams" },
+    { label: "Plans", id: "pricing" },
+    { label: "How It Works", id: "how-to-register" },
     { label: "FAQ", id: "faq" },
   ];
 
   return (
     <div className="min-h-screen bg-[#08000F] text-white overflow-x-hidden">
 
-      {/* ───────────── NAVBAR ───────────── */}
-      <nav
-        style={{ transition: "background 0.4s ease, border-color 0.4s ease" }}
-        className={`fixed top-0 left-0 right-0 z-50 ${
-          navSolid
-            ? "bg-[#08000F]/90 backdrop-blur-xl border-b border-white/[0.07]"
-            : "bg-transparent border-b border-transparent"
-        }`}
-      >
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          {/* Logo */}
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex items-center gap-2.5 group"
-          >
+      {/* ── NAV ── */}
+      <nav style={{ transition: "background 0.4s, border-color 0.4s" }}
+        className={`fixed top-0 left-0 right-0 z-50 ${navSolid ? "bg-[#08000F]/92 backdrop-blur-xl border-b border-white/[0.07]" : "bg-transparent border-b border-transparent"}`}>
+        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center gap-2.5">
             <img src="/velora-logo.jpeg" alt="Velora" className="w-8 h-8 rounded-lg object-cover" />
-            <span className="text-white font-semibold text-base tracking-tight">Velora</span>
+            <span className="font-bold text-base tracking-tight">Velora</span>
           </button>
-
-          {/* Desktop links */}
-          <div className="hidden lg:flex items-center gap-8">
-            {navLinks.map((l) =>
-              l.href ? (
-                <Link key={l.href} href={l.href} className="text-[13px] text-white/60 hover:text-white font-medium transition-colors">
-                  {l.label}
-                </Link>
-              ) : (
-                <button
-                  key={l.id}
-                  onClick={() => scrollTo(l.id!)}
-                  className="text-[13px] text-white/60 hover:text-white font-medium transition-colors"
-                >
-                  {l.label}
-                </button>
-              )
-            )}
+          <div className="hidden lg:flex items-center gap-7">
+            {navLinks.map(l => (
+              <button key={l.id} onClick={() => scrollTo(l.id)}
+                className="text-[13px] text-white/55 hover:text-white font-medium transition-colors">{l.label}</button>
+            ))}
           </div>
-
           <div className="hidden lg:flex items-center gap-3">
-            <Link
-              href="/register"
-              className="btn-gold px-5 py-2 text-[13px]"
-            >
-              Get Started
-            </Link>
+            <Link href="/register" className="btn-gold px-5 py-2 text-[13px]">Get Started</Link>
           </div>
-
-          {/* Mobile */}
           <div className="lg:hidden flex items-center gap-3">
-            <Link href="/register" className="btn-gold px-4 py-1.5 text-xs">
-              Join Now
-            </Link>
-            <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="w-8 h-8 flex items-center justify-center text-white/70 hover:text-white"
-            >
+            <Link href="/register" className="btn-gold px-4 py-1.5 text-xs">Join Now</Link>
+            <button onClick={() => setMobileOpen(!mobileOpen)} className="w-8 h-8 flex items-center justify-center text-white/70">
               {mobileOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
-
-        {/* Mobile menu */}
         {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-[#08000F]/98 backdrop-blur-xl border-t border-white/[0.06] px-6 py-5 flex flex-col gap-5"
-          >
-            {navLinks.map((l) =>
-              l.href ? (
-                <Link key={l.href} href={l.href} className="text-left text-sm font-medium text-white/70 hover:text-white transition-colors">
-                  {l.label}
-                </Link>
-              ) : (
-                <button
-                  key={l.id}
-                  onClick={() => scrollTo(l.id!)}
-                  className="text-left text-sm font-medium text-white/70 hover:text-white transition-colors"
-                >
-                  {l.label}
-                </button>
-              )
-            )}
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
+            className="lg:hidden bg-[#08000F]/98 backdrop-blur-xl border-t border-white/[0.06] px-6 py-5 flex flex-col gap-5">
+            {navLinks.map(l => (
+              <button key={l.id} onClick={() => scrollTo(l.id)}
+                className="text-left text-sm font-medium text-white/65 hover:text-white transition-colors">{l.label}</button>
+            ))}
           </motion.div>
         )}
       </nav>
 
-      {/* ───────────── HERO ───────────── */}
-      <section
-        ref={heroRef}
-        id="hero"
-        className="relative min-h-screen flex items-center overflow-hidden"
-      >
-        {/* Background gradient */}
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 60% at 70% 50%, rgba(147,51,234,0.07) 0%, transparent 70%), #08000F",
-          }}
-        />
+      {/* ── HERO ── */}
+      <section ref={heroRef} id="hero" className="relative min-h-screen flex items-center overflow-hidden">
+        {/* BG mesh */}
+        <div className="absolute inset-0 z-0" style={{
+          background: "radial-gradient(ellipse 80% 70% at 60% 40%, rgba(147,51,234,0.10) 0%, transparent 65%), #08000F"
+        }} />
+        {/* Grid texture overlay */}
+        <div className="absolute inset-0 z-0 opacity-[0.025]" style={{
+          backgroundImage: "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
+          backgroundSize: "60px 60px",
+        }} />
 
-        {/* Subtle horizontal rule */}
-        <div
-          className="absolute bottom-0 left-0 right-0 h-px z-10"
-          style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent)" }}
-        />
+        <div className="relative z-10 max-w-6xl mx-auto px-5 w-full grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-12 items-center pt-28 pb-20">
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-center pt-24 pb-16">
-
-          {/* Left — Text */}
+          {/* Left */}
           <div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-            >
-              <span className="section-chip mb-7">
-                <span className="w-1.5 h-1.5 rounded-full bg-gold inline-block" style={{ background: GOLD }} />
-                Official Website
-              </span>
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.05 }}>
+              {/* Live pill */}
+              <div className="inline-flex items-center gap-2 rounded-full px-4 py-2 mb-7 border"
+                style={{ background: "rgba(8,0,15,0.7)", borderColor: "rgba(34,197,94,0.25)", backdropFilter: "blur(12px)" }}>
+                <span className="relative flex h-2 w-2 flex-shrink-0">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" style={{ animation: "ping 1.2s cubic-bezier(0,0,0.2,1) infinite" }} />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
+                </span>
+                <span className="text-[11px] text-white/65"><span className="font-bold text-white">{liveSignups.toLocaleString()}</span> people registered today</span>
+              </div>
             </motion.div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[2.6rem] sm:text-5xl md:text-[3.4rem] font-black leading-[1.06] tracking-tight mb-6"
-            >
-              Learn, Engage,{" "}
-              <span
-                className="font-display block not-italic"
-                style={{
-                  color: GOLD,
-                  fontStyle: "italic",
-                  lineHeight: 1.1,
-                }}
-              >
-                and Earn Online
+            {/* Headline */}
+            <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+              className="text-[2.8rem] sm:text-[3.6rem] md:text-[4rem] font-black leading-[1.04] tracking-tight mb-6">
+              Get{" "}
+              <span className="relative inline-block">
+                <span style={{ color: PRP_L }}>₦8,000 Back</span>
+                <svg className="absolute -bottom-1 left-0 w-full" viewBox="0 0 200 8" fill="none" preserveAspectRatio="none" style={{ height: "6px" }}>
+                  <path d="M0 6 Q100 0 200 6" stroke={PRP} strokeWidth="2.5" fill="none" strokeLinecap="round" />
+                </svg>
               </span>
-              From Anywhere in the World.
+              <br />the Day You Register.
             </motion.h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.35 }}
-              className="text-white/55 text-base leading-relaxed max-w-md mb-9"
-            >
-              Velora is a global digital earning platform with 9 income streams — AI video creation,
-              football predictions, referral earnings, daily news rewards, and more. Earn in dollars,
-              withdraw in your local currency. Every day is a withdrawal day.
+            <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.3 }}
+              className="text-white/50 text-[15px] leading-relaxed max-w-[420px] mb-9">
+              Velora is a global digital earning platform. Pay ₦9,000 once — receive ₦8,000 cashback on approval.
+              Then earn daily from AI videos, football quizzes, news reading, and more. No monthly fees. Every day is a withdrawal day.
             </motion.p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.48 }}
-              className="flex flex-wrap gap-4"
-            >
-              <Link
-                href="/register"
-                className="btn-gold inline-flex items-center gap-2 px-7 py-3.5 text-sm"
-              >
-                Start Earning Today
-                <ArrowRight size={15} />
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.42 }}
+              className="flex flex-wrap gap-3 mb-8">
+              <Link href="/register?package=standard" className="btn-gold inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold">
+                Start with Platinum — ₦9,000 <ArrowRight size={14} />
               </Link>
-              <button
-                onClick={() => scrollTo("about")}
-                className="btn-outline-gold inline-flex items-center gap-2 px-7 py-3.5 text-sm"
-              >
-                Learn More
-              </button>
+              <Link href="/register?package=prime" className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold rounded-xl border border-white/15 text-white/80 hover:text-white hover:border-white/30 transition-all">
+                Get Gold — ₦14,500
+              </Link>
             </motion.div>
 
-            {/* Trust line */}
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
-              className="text-xs text-white/30 mt-7"
-            >
-              🎉 Two Plans — Velora Platinum ₦9,000 · Velora Gold ₦14,500 · No monthly fees · Lifetime access
-            </motion.p>
-
-            {/* Live signups tracker */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.85 }}
-              className="mt-5 inline-flex items-center gap-3 rounded-full px-4 py-2 border"
-              style={{
-                background: "rgba(8,0,15,0.7)",
-                borderColor: "rgba(34,197,94,0.3)",
-                backdropFilter: "blur(12px)",
-              }}
-            >
-              {/* Blinking green dot */}
-              <span className="relative flex h-2.5 w-2.5 flex-shrink-0">
-                <span
-                  className="absolute inline-flex h-full w-full rounded-full opacity-75"
-                  style={{
-                    background: "#22c55e",
-                    animation: "ping 1.2s cubic-bezier(0,0,0.2,1) infinite",
-                  }}
-                />
-                <span
-                  className="relative inline-flex rounded-full h-2.5 w-2.5"
-                  style={{ background: "#22c55e" }}
-                />
-              </span>
-              <span className="text-xs text-white/70">
-                <span className="font-bold text-white">{liveSignups.toLocaleString()}</span>
-                {" "}people registered today
-              </span>
+            {/* Cashback pills */}
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.6 }}
+              className="flex flex-wrap gap-3">
+              {[
+                { label: "Velora Platinum", amount: "₦8,000 cashback", color: PRP },
+                { label: "Velora Gold", amount: "₦12,000 cashback", color: GOLD_HEX },
+              ].map(p => (
+                <div key={p.label} className="flex items-center gap-2 rounded-full px-4 py-2 border"
+                  style={{ background: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.1)" }}>
+                  <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: p.color }} />
+                  <span className="text-[11px] text-white/55">{p.label}</span>
+                  <span className="text-[11px] font-bold" style={{ color: p.color }}>{p.amount}</span>
+                </div>
+              ))}
+              <div className="flex items-center gap-2 rounded-full px-4 py-2 border"
+                style={{ background: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.1)" }}>
+                <Shield size={11} style={{ color: "rgba(255,255,255,0.4)" }} />
+                <span className="text-[11px] text-white/45">Lifetime access · No monthly fees</span>
+              </div>
             </motion.div>
           </div>
 
-          {/* Right — Image */}
-          <motion.div
-            style={{ y: imageY, opacity: imageOpacity }}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex items-center justify-center"
-          >
-            {/* Glow ring behind image */}
-            <div
-              className="absolute w-[340px] h-[340px] rounded-full blur-[80px] opacity-20 z-0"
-              style={{ background: `radial-gradient(circle, ${GOLD}, transparent 70%)` }}
-            />
-
-            {/* Image card */}
-            <div
-              className="relative z-10 rounded-3xl overflow-hidden border border-white/10 shadow-2xl w-full max-w-sm mx-auto"
-              style={{ boxShadow: `0 0 60px rgba(147,51,234,0.12), 0 30px 80px rgba(0,0,0,0.6)` }}
-            >
-              <img
-                src="/main.jpg"
-                alt="Velora — Global Partnership"
-                className="w-full h-auto object-cover"
-                style={{ background: "#08000F" }}
-              />
-              {/* Overlay gradient at bottom */}
-              <div
-                className="absolute inset-x-0 bottom-0 h-28"
-                style={{ background: "linear-gradient(to top, #08000F, transparent)" }}
-              />
+          {/* Right — plan images stacked */}
+          <motion.div style={{ y: imgY }} initial={{ opacity: 0, scale: 0.93 }} animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex items-center justify-center">
+            <div className="absolute w-[320px] h-[320px] rounded-full blur-[100px] opacity-15 z-0"
+              style={{ background: `radial-gradient(circle, ${PRP}, transparent 70%)` }} />
+            {/* Stacked cards */}
+            <div className="relative z-10 w-full max-w-[340px] mx-auto">
+              {/* Gold card (behind) */}
+              <div className="absolute top-6 left-4 right-4 rounded-2xl overflow-hidden border border-yellow-500/20 shadow-2xl"
+                style={{ transform: "rotate(3deg)", zIndex: 1 }}>
+                <img src="/velora-gold.jpeg" alt="Velora Gold Plan" className="w-full h-auto object-cover" />
+              </div>
+              {/* Platinum card (front) */}
+              <div className="relative rounded-2xl overflow-hidden border border-purple-500/30 shadow-2xl"
+                style={{ zIndex: 2, boxShadow: `0 0 60px rgba(147,51,234,0.18), 0 30px 60px rgba(0,0,0,0.7)` }}>
+                <img src="/velora-platinum.jpeg" alt="Velora Platinum Plan" className="w-full h-auto object-cover" />
+              </div>
             </div>
-
-            {/* Floating badge */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut" }}
-              className="absolute bottom-6 left-0 z-20 glass-card rounded-2xl px-5 py-3.5 flex items-center gap-3 border"
-              style={{ borderColor: "rgba(147,51,234,0.25)", background: "rgba(8,0,15,0.85)" }}
-            >
-              <div
-                className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{ background: "rgba(147,51,234,0.15)", border: `1px solid ${GOLD}40` }}
-              >
-                <DollarSign size={16} style={{ color: GOLD }} />
-              </div>
-              <div>
-                <p className="text-xs text-white/40 leading-none mb-0.5">Platform Earnings</p>
-                <p className="text-sm font-bold text-white leading-none">€2,000,000+ paid out</p>
-              </div>
-            </motion.div>
           </motion.div>
         </div>
 
         {/* Scroll hint */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-white/25 text-[10px] uppercase tracking-widest"
-        >
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3 }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-white/20 text-[10px] uppercase tracking-widest">
           <span>Scroll</span>
-          <motion.div
-            animate={{ y: [0, 5, 0] }}
-            transition={{ repeat: Infinity, duration: 1.5 }}
-          >
-            <ChevronDown size={14} />
-          </motion.div>
+          <motion.div animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}><ChevronDown size={13} /></motion.div>
         </motion.div>
       </section>
 
+      {/* ── STATS TICKER ── */}
+      <section className="border-y border-white/[0.06] py-5 overflow-hidden" style={{ background: "rgba(255,255,255,0.015)" }}>
+        <div className="max-w-6xl mx-auto px-5">
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
+            {[
+              { v: "50,000+", l: "Active Members" },
+              { v: "₦8,000", l: "Platinum Cashback" },
+              { v: "₦12,000", l: "Gold Cashback" },
+              { v: "₦40K", l: "YouTube Earnings (Gold)" },
+              { v: "Every Day", l: "Withdrawal Day" },
+              { v: "Zero", l: "Monthly Fees" },
+            ].map((s, i) => (
+              <div key={i} className="flex items-center gap-2.5">
+                {i > 0 && <span className="hidden sm:block w-px h-4 bg-white/10" />}
+                <div className="text-center sm:text-left">
+                  <p className="text-sm font-black" style={{ color: PRP_L }}>{s.v}</p>
+                  <p className="text-[10px] text-white/35 uppercase tracking-wider">{s.l}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-      {/* ───────────── ABOUT ───────────── */}
-      <section id="about" className="py-28 overflow-hidden">
-        <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-
-          {/* Left — text */}
+      {/* ── ABOUT ── */}
+      <section id="about" className="py-24 overflow-hidden">
+        <div className="max-w-6xl mx-auto px-5 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <Reveal>
             <span className="section-chip mb-6">Who We Are</span>
             <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-6">
-              A New Way to Earn, <br />
-              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>
-                Built for Africa.
-              </span>
+              A Platform Built to Pay You.<br />
+              <span className="font-display" style={{ color: PRP_L, fontStyle: "italic" }}>Every single day.</span>
             </h2>
-            <div className="space-y-4 text-white/55 text-[15px] leading-relaxed">
-              <p>
-                Velora is a global digital earning platform built on a simple belief: everyone
-                deserves access to real online income — regardless of location, experience,
-                or background. All you need is a phone and the drive to grow.
-              </p>
-              <p>
-                From learning AI video creation to earning through football predictions, reading
-                news, voting, and referring friends — Velora puts multiple income streams in your
-                hands from day one.
-              </p>
-              <p className="text-white/80 font-medium">
-                Earn in US dollars. Withdraw in your local currency. Every single day is a withdrawal day.
-                No waiting. No monthly fees. Just real daily income.
-              </p>
+            <div className="space-y-4 text-white/50 text-[15px] leading-relaxed">
+              <p>Velora is a global digital earning platform built on a simple belief: everyone deserves access to real online income — regardless of location, experience, or background. All you need is a phone.</p>
+              <p>From AI video creation to football predictions, reading news, voting, and AI Lucky Book — Velora gives you 8 earning methods from day one. Start one, or start them all.</p>
+              <p className="text-white/80 font-medium">Earn in US dollars. Withdraw in your local currency. No waiting. No monthly fees. Just daily income.</p>
             </div>
-
-            <div className="mt-8">
-              <Link href="/register" className="btn-gold inline-flex items-center gap-2 px-6 py-3 text-sm">
-                Join the Movement <ArrowRight size={14} />
-              </Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/register" className="btn-gold inline-flex items-center gap-2 px-6 py-3 text-sm">Join Velora <ArrowRight size={14} /></Link>
+              <button onClick={() => scrollTo("pricing")} className="btn-outline-gold inline-flex items-center gap-2 px-6 py-3 text-sm">View Plans</button>
             </div>
           </Reveal>
-
-          {/* Right — visual block */}
-          <Reveal delay={0.15} className="relative">
-            <div className="relative">
-              {/* Background glow */}
-              <div
-                className="absolute inset-0 rounded-3xl blur-3xl opacity-10"
-                style={{ background: GOLD }}
-              />
-
-              {/* Main visual card */}
-              <div
-                className="relative rounded-3xl overflow-hidden border border-white/[0.08]"
-                style={{ background: "rgba(255,255,255,0.03)" }}
-              >
-                <img
-                  src="/what.jpg"
-                  alt="What is Velora"
-                  className="w-full object-cover"
-                />
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(to top, rgba(8,0,15,0.85) 0%, rgba(8,0,15,0.2) 50%, transparent 100%)",
-                  }}
-                />
-                <div className="absolute inset-0 flex flex-col justify-end p-8">
-                  <p className="font-display text-3xl text-white font-semibold leading-tight" style={{ fontStyle: "italic" }}>
-                    "Your skills. <span style={{ color: GOLD }}>Their demand.</span> Your earnings."
-                  </p>
+          <Reveal delay={0.12} className="relative">
+            {/* Stats bento */}
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { label: "Velora Platinum Cashback", val: "₦8,000", sub: "On registration", col: PRP },
+                { label: "Velora Gold Cashback", val: "₦12,000", sub: "On registration", col: GOLD_HEX },
+                { label: "YouTube Earnings (Gold)", val: "₦40,000", sub: "Per month potential", col: PRP_L },
+                { label: "Football Quiz (Gold)", val: "₦5,000", sub: "Per week", col: GOLD_HEX },
+              ].map((s, i) => (
+                <div key={i} className="rounded-2xl p-5 border border-white/[0.07]"
+                  style={{ background: "rgba(255,255,255,0.03)" }}>
+                  <p className="text-[10px] text-white/35 uppercase tracking-wider mb-1.5">{s.label}</p>
+                  <p className="text-2xl font-black" style={{ color: s.col }}>{s.val}</p>
+                  <p className="text-[11px] text-white/35 mt-1">{s.sub}</p>
                 </div>
+              ))}
+            </div>
+            <div className="mt-3 rounded-2xl p-5 border border-white/[0.07] flex items-center gap-4"
+              style={{ background: "rgba(255,255,255,0.03)" }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{ background: "rgba(147,51,234,0.12)", border: `1px solid ${PRP}40` }}>
+                <TrendingUp size={18} style={{ color: PRP_L }} />
               </div>
-
-              {/* Small stat pill */}
-              <div
-                className="absolute -top-4 -right-4 rounded-2xl px-5 py-3 flex items-center gap-2 border"
-                style={{
-                  background: "rgba(8,0,15,0.92)",
-                  borderColor: "rgba(147,51,234,0.3)",
-                  backdropFilter: "blur(16px)",
-                }}
-              >
-                <span className="text-2xl font-black" style={{ color: GOLD }}>6</span>
-                <span className="text-xs text-white/50 leading-tight">Income<br />Streams</span>
+              <div>
+                <p className="text-white font-bold text-sm">8 income streams in one place</p>
+                <p className="text-white/40 text-[12px] mt-0.5">Choose the activities that suit you — earn more from all of them</p>
               </div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* ───────────── FEATURES ───────────── */}
-      <section id="features" className="py-28 border-t border-white/[0.06]">
-        <div className="max-w-6xl mx-auto px-6">
-
-          <Reveal className="mb-16 max-w-2xl">
-            <span className="section-chip mb-6">The Ecosystem</span>
-            <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-4">
-              Nine Ways to Earn —{" "}
-              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>All on One Platform.</span>
+      {/* ── EARNING STREAMS ── */}
+      <section id="streams" className="py-24 border-t border-white/[0.06]">
+        <div className="max-w-6xl mx-auto px-5">
+          <Reveal className="mb-14">
+            <span className="section-chip mb-5">How You Earn</span>
+            <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-3">
+              8 Ways to Make Money —{" "}
+              <span className="font-display" style={{ color: PRP_L, fontStyle: "italic" }}>Pick What Suits You.</span>
             </h2>
-            <p className="text-white/45 text-[15px] leading-relaxed">
-              You are not required to do everything — choose what suits you. The more activities you engage in, the greater your earning potential.
+            <p className="text-white/40 text-[15px] max-w-xl leading-relaxed">
+              You don't have to do everything. Choose the activities that match your lifestyle. The more you engage, the more you earn.
             </p>
           </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {features.map((f, i) => (
-              <Reveal key={i} delay={i * 0.07}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {streams.map((s, i) => (
+              <Reveal key={i} delay={i * 0.06}>
                 <Link href="/register" className="block h-full">
-                  <div className="glass-card rounded-2xl p-7 h-full cursor-pointer group">
-                    {/* Number + icon row */}
-                    <div className="flex items-center justify-between mb-6">
-                      <span className="text-[11px] font-bold text-white/20 tracking-widest uppercase">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110"
-                        style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.2)" }}
-                      >
-                        <f.icon size={18} style={{ color: GOLD }} />
+                  <div className="group relative rounded-2xl p-6 h-full cursor-pointer border border-white/[0.06] transition-all duration-300 hover:border-purple-500/30"
+                    style={{ background: "rgba(255,255,255,0.025)" }}>
+                    {/* Hover glow */}
+                    <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      style={{ background: "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(147,51,234,0.06), transparent)" }} />
+
+                    <div className="relative z-10">
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="w-9 h-9 rounded-xl flex items-center justify-center"
+                          style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.2)" }}>
+                          <s.icon size={16} style={{ color: PRP_L }} />
+                        </div>
+                        <span className="text-[10px] font-bold text-white/15 tracking-widest">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
                       </div>
-                    </div>
-
-                    {/* Tag */}
-                    <span className="text-[10px] font-semibold uppercase tracking-widest text-white/30 mb-2 block">
-                      {f.tag}
-                    </span>
-
-                    <h3 className="text-lg font-bold text-white mb-3">{f.title}</h3>
-                    <p className="text-sm text-white/45 leading-relaxed">{f.desc}</p>
-
-                    {/* CTA link */}
-                    <div
-                      className="mt-6 flex items-center gap-1.5 text-xs font-semibold transition-all duration-200 group-hover:gap-2.5"
-                      style={{ color: GOLD }}
-                    >
-                      Start earning
-                      <ArrowRight size={12} />
+                      <h3 className="text-sm font-bold text-white mb-2">{s.label}</h3>
+                      <p className="text-[12px] text-white/40 leading-relaxed mb-4">{s.desc}</p>
+                      <div className="pt-3 border-t border-white/[0.06] space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] text-white/30">Platinum</span>
+                          <span className="text-[11px] font-bold" style={{ color: PRP_L }}>{s.platinum}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] text-white/30">Gold</span>
+                          <span className="text-[11px] font-bold" style={{ color: GOLD_HEX }}>{s.gold}</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </Link>
               </Reveal>
             ))}
           </div>
+
+          <Reveal delay={0.3} className="mt-8 text-center">
+            <Link href="/register" className="btn-gold inline-flex items-center gap-2 px-8 py-3.5 text-sm font-bold" style={{ borderRadius: "12px" }}>
+              Unlock All 8 Streams — Register Now <ArrowRight size={14} />
+            </Link>
+          </Reveal>
         </div>
       </section>
 
-      {/* ───────────── PRICING ───────────── */}
-      <section id="pricing" className="py-28 border-t border-white/[0.06]">
-        <div className="max-w-6xl mx-auto px-6">
-          <Reveal className="text-center mb-5">
-            <span className="section-chip mb-6">Choose Your Package</span>
+      {/* ── PRICING ── */}
+      <section id="pricing" className="py-24 border-t border-white/[0.06]">
+        <div className="max-w-6xl mx-auto px-5">
+          <Reveal className="text-center mb-14">
+            <span className="section-chip mb-5">Choose Your Plan</span>
             <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-4">
-              One Fee. Lifetime{" "}
-              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Access.</span>
+              One Payment.{" "}
+              <span className="font-display" style={{ color: PRP_L, fontStyle: "italic" }}>Lifetime Earnings.</span>
             </h2>
-            <p className="text-white/45 text-[15px] max-w-lg mx-auto leading-relaxed">
-              Pay once and unlock your income streams — forever. No subscriptions, no monthly charges ever. Pick the package that matches your goals.
+            <p className="text-white/40 text-[15px] max-w-md mx-auto leading-relaxed">
+              Pay once. Get your cashback. Start earning every day. No subscriptions, no hidden fees.
             </p>
           </Reveal>
 
-          {/* Live social proof */}
-          <Reveal delay={0.05} className="flex items-center justify-center gap-3 mb-12">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" style={{ animation: "ping 1.2s cubic-bezier(0,0,0.2,1) infinite" }} />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400" />
-            </span>
-            <p className="text-sm text-white/50"><span className="font-bold text-white">2,400+</span> members joined this month · <span className="font-bold text-white">€2M+</span> paid out to members</p>
-          </Reveal>
-
-          {/* Two package cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-
-            {/* Velora Platinum Card */}
-            <Reveal delay={0.1}>
-              <div
-                className="relative rounded-3xl overflow-hidden border h-full flex flex-col"
-                style={{
-                  borderColor: "rgba(255,255,255,0.1)",
-                  background: "rgba(255,255,255,0.03)",
-                }}
-              >
-                <div className="p-8 flex flex-col flex-1">
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.2)" }}>
-                      <Zap size={16} style={{ color: GOLD }} />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-bold text-white leading-none">Velora Platinum</h3>
-                      <p className="text-[10px] text-white/30 mt-0.5">Starter plan · All 9 income streams</p>
-                    </div>
+          {/* Plan image showcase */}
+          <Reveal delay={0.1} className="mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+              {/* Platinum */}
+              <div className="relative group">
+                <div className="absolute -inset-1 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm"
+                  style={{ background: `linear-gradient(135deg, ${PRP}60, transparent)` }} />
+                <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+                  <img src="/velora-platinum.jpeg" alt="Velora Platinum" className="w-full h-auto object-cover" />
+                  <div className="absolute inset-x-0 bottom-0 p-5" style={{ background: "linear-gradient(to top, rgba(8,0,15,0.9) 0%, transparent 100%)" }}>
+                    <Link href="/register?package=standard" className="btn-gold block w-full text-center py-3 text-sm font-bold" style={{ borderRadius: "10px" }}>
+                      Join Velora Platinum — ₦9,000
+                    </Link>
                   </div>
-
-                  <div className="mt-6 mb-6">
-                    <div className="flex items-end gap-1">
-                      <span className="text-xl font-bold mb-1.5" style={{ color: GOLD }}>₦</span>
-                      <span className="text-5xl font-black text-white leading-none">9,000</span>
-                    </div>
-                    <p className="text-xs text-white/30 mt-1.5">NGN · One-time · No monthly fees</p>
-                    <p className="text-xs mt-1" style={{ color: GOLD }}>+ ₦8,000 instant cashback on registration</p>
-                  </div>
-
-                  <div className="divider mb-6" />
-
-                  <ul className="space-y-3 mb-8 flex-1">
-                    {platinumFeatures.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-sm">
-                        <CheckCircle size={13} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
-                        <span className="text-white/65">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Link
-                    href="/register?package=standard"
-                    className="btn-outline-gold block w-full text-center py-3.5 text-[14px] font-bold"
-                    style={{ borderRadius: "12px" }}
-                  >
-                    Join Velora Platinum
-                  </Link>
-                  <p className="text-center text-white/20 text-[10px] mt-3">Bank transfer · Receipt upload · Lifetime access</p>
                 </div>
               </div>
-            </Reveal>
 
-            {/* Velora Gold Card — highlighted */}
-            <Reveal delay={0.15}>
-              <div
-                className="relative rounded-3xl overflow-hidden border h-full flex flex-col"
-                style={{
-                  borderColor: "rgba(147,51,234,0.5)",
-                  background: "linear-gradient(145deg, rgba(147,51,234,0.09) 0%, rgba(255,255,255,0.02) 100%)",
-                  boxShadow: "0 0 60px rgba(147,51,234,0.1), 0 30px 60px rgba(0,0,0,0.5)",
-                }}
-              >
-                {/* Most Popular badge */}
-                <div
-                  className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest"
-                  style={{ background: GOLD, color: "#fff" }}
-                >
-                  <Crown size={10} className="inline-block mr-1 -mt-0.5" /> Best Value
+              {/* Gold */}
+              <div className="relative group">
+                <div className="absolute -inset-1 rounded-3xl opacity-60 blur-sm"
+                  style={{ background: `linear-gradient(135deg, ${GOLD_HEX}40, transparent)` }} />
+                <div className="relative rounded-2xl overflow-hidden shadow-2xl"
+                  style={{ border: `1.5px solid ${GOLD_HEX}50`, boxShadow: `0 0 40px rgba(212,160,23,0.15)` }}>
+                  {/* Best value badge */}
+                  <div className="absolute top-3 right-3 z-10 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest"
+                    style={{ background: GOLD_HEX, color: "#000" }}>
+                    ⭐ Best Value
+                  </div>
+                  <img src="/velora-gold.jpeg" alt="Velora Gold" className="w-full h-auto object-cover" />
+                  <div className="absolute inset-x-0 bottom-0 p-5" style={{ background: "linear-gradient(to top, rgba(8,0,15,0.9) 0%, transparent 100%)" }}>
+                    <Link href="/register?package=prime" className="block w-full text-center py-3 text-sm font-bold rounded-[10px]"
+                      style={{ background: GOLD_HEX, color: "#000" }}>
+                      Join Velora Gold — ₦14,500
+                    </Link>
+                  </div>
                 </div>
-
-                <div className="p-8 pt-10 flex flex-col flex-1">
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.2)", border: `1px solid ${GOLD}50` }}>
-                      <Crown size={16} style={{ color: GOLD }} />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-bold text-white leading-none">Velora Gold</h3>
-                      <p className="text-[10px] text-white/40 mt-0.5">Premium plan · Higher earnings</p>
-                    </div>
-                  </div>
-
-                  {/* Cashback banner */}
-                  <div className="mt-3 mb-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full w-fit" style={{ background: "rgba(147,51,234,0.15)", border: "1px solid rgba(147,51,234,0.4)" }}>
-                    <Star size={11} style={{ color: GOLD }} />
-                    <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: GOLD }}>₦12,000 Instant Cashback · Priority Withdrawals</span>
-                  </div>
-
-                  <div className="mt-4 mb-6">
-                    <div className="flex items-end gap-1">
-                      <span className="text-xl font-bold mb-1.5" style={{ color: GOLD }}>₦</span>
-                      <span className="text-5xl font-black text-white leading-none">14,500</span>
-                    </div>
-                    <p className="text-xs text-white/30 mt-1.5">NGN · One-time · No monthly fees</p>
-                    <p className="text-xs mt-1" style={{ color: GOLD }}>+ ₦12,000 instant cashback on registration</p>
-                  </div>
-
-                  <div className="divider mb-6" />
-
-                  <ul className="space-y-3 mb-8 flex-1">
-                    {goldFeatures.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-sm">
-                        <CheckCircle size={13} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
-                        <span className={i === 0 ? "text-white font-semibold" : "text-white/75"}>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Link
-                    href="/register?package=prime"
-                    className="btn-gold block w-full text-center py-3.5 text-[15px] font-bold"
-                    style={{ borderRadius: "12px" }}
-                  >
-                    Join Velora Gold — ₦14,500
-                  </Link>
-                  <p className="text-center text-white/25 text-[10px] mt-3">Bank transfer · Receipt upload · Lifetime access</p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Flyer images for social proof */}
-          <Reveal delay={0.2} className="mt-14 max-w-4xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="rounded-2xl overflow-hidden border border-white/[0.08] shadow-lg">
-                <img src="/glam-prime-flyer.jpg" alt="Velora Gold Plan Details" className="w-full h-auto object-cover" />
-              </div>
-              <div className="rounded-2xl overflow-hidden border border-white/[0.08] shadow-lg">
-                <img src="/glam-earning-structure.jpg" alt="Glam Earning Structure" className="w-full h-auto object-cover" />
               </div>
             </div>
           </Reveal>
 
-          {/* Bottom assurance row */}
-          <Reveal delay={0.25} className="text-center mt-10">
-            <p className="text-white/30 text-xs">🔒 Secure bank transfer · Manual receipt verification · 100% lifetime access guaranteed</p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ───────────── HOW TO REGISTER ───────────── */}
-      <section id="how-to-register" className="py-28 border-t border-white/[0.06]">
-        <div className="max-w-6xl mx-auto px-6">
-          <Reveal className="text-center mb-16">
-            <span className="section-chip mb-6">Step-by-Step Guide</span>
-            <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-4">
-              How to Register on{" "}
-              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Velora</span>
-            </h2>
-            <p className="text-white/45 text-[15px] max-w-md mx-auto leading-relaxed">
-              Getting started takes less than five minutes. Follow these steps and your account will be live today.
-            </p>
-          </Reveal>
-
-          <div className="relative max-w-2xl mx-auto">
-            {/* Vertical connecting line */}
-            <div
-              className="absolute left-[27px] top-0 bottom-0 w-px hidden sm:block"
-              style={{ background: "linear-gradient(to bottom, rgba(147,51,234,0.4), transparent)" }}
-            />
-
-            <div className="space-y-6">
-              {steps.map((step, i) => (
-                <Reveal key={i} delay={i * 0.09}>
-                  <div className="flex gap-6 items-start">
-                    {/* Number circle */}
-                    <div
-                      className="w-14 h-14 rounded-full flex-shrink-0 flex items-center justify-center text-base font-black z-10 border"
-                      style={{
-                        background: "linear-gradient(135deg, rgba(147,51,234,0.15), rgba(147,51,234,0.05))",
-                        borderColor: "rgba(147,51,234,0.35)",
-                        color: GOLD,
-                      }}
-                    >
-                      {step.number}
-                    </div>
-
-                    {/* Content */}
-                    <div
-                      className="flex-1 rounded-2xl p-6 border border-white/[0.07]"
-                      style={{ background: "rgba(255,255,255,0.03)" }}
-                    >
-                      <h3 className="text-base font-bold text-white mb-2">{step.title}</h3>
-                      <p className="text-sm text-white/50 leading-relaxed">{step.desc}</p>
-                    </div>
+          {/* Quick compare */}
+          <Reveal delay={0.2} className="max-w-4xl mx-auto">
+            <div className="rounded-2xl border border-white/[0.07] overflow-hidden" style={{ background: "rgba(255,255,255,0.025)" }}>
+              <div className="grid grid-cols-3 text-center">
+                <div className="p-4 border-b border-white/[0.07]" />
+                <div className="p-4 border-b border-white/[0.07] border-l border-white/[0.07]">
+                  <p className="text-[11px] font-black uppercase tracking-widest" style={{ color: PRP_L }}>Velora Platinum</p>
+                  <p className="text-xs text-white/35 mt-0.5">₦9,000 one-time</p>
+                </div>
+                <div className="p-4 border-b border-white/[0.07] border-l border-white/[0.07]">
+                  <p className="text-[11px] font-black uppercase tracking-widest" style={{ color: GOLD_HEX }}>Velora Gold</p>
+                  <p className="text-xs text-white/35 mt-0.5">₦14,500 one-time</p>
+                </div>
+              </div>
+              {[
+                { label: "Instant Cashback", platinum: "₦8,000", gold: "₦12,000" },
+                { label: "AI Upload Reward", platinum: "₦1,500 / upload", gold: "₦2,000 / upload" },
+                { label: "Football Quiz", platinum: "₦4,000 / week", gold: "₦5,000 / week" },
+                { label: "AI Lucky Book", platinum: "₦5,000", gold: "₦10,000" },
+                { label: "YouTube Earnings", platinum: "Up to ₦20K", gold: "Up to ₦40K" },
+                { label: "Monthly Fees", platinum: "₦0", gold: "₦0" },
+                { label: "Withdrawal Days", platinum: "Every day", gold: "Every day" },
+                { label: "Access Duration", platinum: "Lifetime", gold: "Lifetime" },
+              ].map((r, i) => (
+                <div key={i} className="grid grid-cols-3 text-center border-b border-white/[0.05] last:border-b-0">
+                  <div className="p-3.5 text-left">
+                    <span className="text-[12px] text-white/45">{r.label}</span>
                   </div>
-                </Reveal>
+                  <div className="p-3.5 border-l border-white/[0.05]">
+                    <span className="text-[12px] font-bold" style={{ color: PRP_L }}>{r.platinum}</span>
+                  </div>
+                  <div className="p-3.5 border-l border-white/[0.05]">
+                    <span className="text-[12px] font-bold" style={{ color: GOLD_HEX }}>{r.gold}</span>
+                  </div>
+                </div>
               ))}
             </div>
+          </Reveal>
 
-            {/* CTA after steps */}
-            <Reveal delay={0.3} className="mt-10 text-center">
-              <Link
-                href="/register"
-                className="btn-gold inline-flex items-center gap-2 px-8 py-4 text-base font-bold"
-                style={{ borderRadius: "14px" }}
-              >
-                Register Now — Get Started Today
-                <ArrowRight size={16} />
-              </Link>
-              <p className="text-white/25 text-xs mt-4">Velora Platinum ₦9,000 · Velora Gold ₦14,500 · No monthly fees · Instant activation</p>
-            </Reveal>
-          </div>
+          <Reveal delay={0.25} className="text-center mt-8">
+            <p className="text-white/25 text-xs">🔒 Secure bank transfer · Manual receipt verification · Lifetime access guaranteed</p>
+          </Reveal>
         </div>
       </section>
 
-      {/* ───────────── FAQ ───────────── */}
-      <section
-        id="faq"
-        className="py-28 border-t border-white/[0.06]"
-        itemScope
-        itemType="https://schema.org/FAQPage"
-      >
-        <div className="max-w-3xl mx-auto px-6">
+      {/* ── HOW TO REGISTER ── */}
+      <section id="how-to-register" className="py-24 border-t border-white/[0.06]">
+        <div className="max-w-6xl mx-auto px-5">
           <Reveal className="text-center mb-14">
-            <span className="section-chip mb-6">Frequently Asked Questions</span>
-            <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight">
-              Velora Nigeria —{" "}
-              <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>Your Questions Answered.</span>
+            <span className="section-chip mb-5">Step-by-Step</span>
+            <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight mb-4">
+              How to Register on{" "}
+              <span className="font-display" style={{ color: PRP_L, fontStyle: "italic" }}>Velora</span>
             </h2>
-            <p className="text-white/40 text-sm mt-4 max-w-md mx-auto leading-relaxed">
-              Honest, clear answers about whether Velora is legit, how it works, and what to expect.
+            <p className="text-white/40 text-[15px] max-w-sm mx-auto leading-relaxed">
+              Takes less than 5 minutes. Your account is live within 24 hours.
             </p>
           </Reveal>
 
-          {/* Category filter row */}
-          <div className="flex flex-wrap gap-2 justify-center mb-8">
-            {["All", "Legitimacy", "How It Works", "Earnings", "Fees", "Registration", "Eligibility", "Reviews"].map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setOpenFaq(null)}
-                className="px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wide transition-all hover:opacity-90"
-                style={{
-                  background: cat === "All" ? `rgba(147,51,234,0.15)` : "rgba(255,255,255,0.04)",
-                  border: cat === "All" ? `1px solid rgba(147,51,234,0.3)` : "1px solid rgba(255,255,255,0.07)",
-                  color: cat === "All" ? GOLD : "rgba(255,255,255,0.4)",
-                }}
-              >
-                {cat}
-              </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 max-w-5xl mx-auto">
+            {steps.map((step, i) => (
+              <Reveal key={i} delay={i * 0.08}>
+                <div className="relative rounded-2xl p-5 border border-white/[0.07] h-full"
+                  style={{ background: "rgba(255,255,255,0.025)" }}>
+                  {/* Arrow connector */}
+                  {i < steps.length - 1 && (
+                    <div className="absolute top-8 -right-2 z-10 hidden lg:block text-white/15">
+                      <ArrowRight size={14} />
+                    </div>
+                  )}
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-4 text-sm font-black"
+                    style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.25)", color: PRP_L }}>
+                    {step.n}
+                  </div>
+                  <h3 className="text-sm font-bold text-white mb-2">{step.title}</h3>
+                  <p className="text-[12px] text-white/40 leading-relaxed">{step.desc}</p>
+                </div>
+              </Reveal>
             ))}
           </div>
 
-          <div className="space-y-2.5">
+          <Reveal delay={0.35} className="mt-10 text-center">
+            <Link href="/register" className="btn-gold inline-flex items-center gap-2 px-8 py-4 text-base font-bold" style={{ borderRadius: "14px" }}>
+              Register Now — Get Started Today <ArrowRight size={16} />
+            </Link>
+            <p className="text-white/20 text-xs mt-4">Velora Platinum ₦9,000 · Velora Gold ₦14,500 · Lifetime access</p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section id="faq" className="py-24 border-t border-white/[0.06]" itemScope itemType="https://schema.org/FAQPage">
+        <div className="max-w-3xl mx-auto px-5">
+          <Reveal className="text-center mb-12">
+            <span className="section-chip mb-5">FAQ</span>
+            <h2 className="text-3xl md:text-4xl font-black leading-tight tracking-tight">
+              Your Questions —{" "}
+              <span className="font-display" style={{ color: PRP_L, fontStyle: "italic" }}>Answered Honestly.</span>
+            </h2>
+          </Reveal>
+
+          <div className="space-y-2">
             {faqs.map((faq, i) => (
-              <Reveal key={i} delay={Math.min(i * 0.04, 0.3)}>
-                <div
-                  className="rounded-2xl overflow-hidden border cursor-pointer transition-all duration-200"
-                  style={{
-                    borderColor: openFaq === i ? "rgba(147,51,234,0.3)" : "rgba(255,255,255,0.06)",
-                    background: openFaq === i ? "rgba(147,51,234,0.04)" : "rgba(255,255,255,0.025)",
-                  }}
+              <Reveal key={i} delay={Math.min(i * 0.04, 0.25)}>
+                <div className="rounded-2xl overflow-hidden border cursor-pointer transition-all duration-200"
+                  style={{ borderColor: openFaq === i ? "rgba(147,51,234,0.3)" : "rgba(255,255,255,0.06)", background: openFaq === i ? "rgba(147,51,234,0.04)" : "rgba(255,255,255,0.025)" }}
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  itemScope
-                  itemProp="mainEntity"
-                  itemType="https://schema.org/Question"
-                >
-                  <div className="flex items-center justify-between px-6 py-5 gap-4">
+                  itemScope itemProp="mainEntity" itemType="https://schema.org/Question">
+                  <div className="flex items-center justify-between px-5 py-4 gap-4">
                     <div className="flex-1 min-w-0">
                       {faq.tag && (
-                        <span
-                          className="inline-block text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full mb-2"
-                          style={{ background: "rgba(147,51,234,0.1)", color: GOLD, border: "1px solid rgba(147,51,234,0.2)" }}
-                        >
+                        <span className="inline-block text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full mb-1.5"
+                          style={{ background: "rgba(147,51,234,0.1)", color: PRP_L, border: "1px solid rgba(147,51,234,0.2)" }}>
                           {faq.tag}
                         </span>
                       )}
-                      <h3
-                        className="text-sm font-semibold text-white leading-snug text-left"
-                        itemProp="name"
-                      >
-                        {faq.q}
-                      </h3>
+                      <h3 className="text-sm font-semibold text-white leading-snug text-left" itemProp="name">{faq.q}</h3>
                     </div>
-                    <span className="flex-shrink-0 transition-transform duration-200" style={{
-                      color: openFaq === i ? GOLD : "rgba(255,255,255,0.3)",
-                      transform: openFaq === i ? "rotate(180deg)" : "rotate(0deg)",
-                    }}>
-                      <ChevronDown size={16} />
+                    <span className="flex-shrink-0 transition-transform duration-200"
+                      style={{ color: openFaq === i ? PRP_L : "rgba(255,255,255,0.3)", transform: openFaq === i ? "rotate(180deg)" : "rotate(0deg)" }}>
+                      <ChevronDown size={15} />
                     </span>
                   </div>
                   {openFaq === i && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      transition={{ duration: 0.25 }}
-                      itemScope
-                      itemProp="acceptedAnswer"
-                      itemType="https://schema.org/Answer"
-                    >
-                      <div
-                        className="px-6 pb-5 text-sm text-white/60 leading-relaxed border-t"
-                        style={{ borderColor: "rgba(147,51,234,0.12)" }}
-                      >
-                        <p className="pt-4" itemProp="text">{faq.a}</p>
+                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.22 }}
+                      itemScope itemProp="acceptedAnswer" itemType="https://schema.org/Answer">
+                      <div className="px-5 pb-4 border-t border-white/[0.05]" itemProp="text">
+                        <p className="text-sm text-white/50 leading-relaxed pt-3">{faq.a}</p>
                       </div>
                     </motion.div>
                   )}
@@ -1067,159 +578,67 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
-
-          {/* Bottom note */}
-          <Reveal className="text-center mt-10">
-            <p className="text-white/25 text-xs">
-              Have more questions?{" "}
-              <a
-                href="mailto:support@glamour.com"
-                className="font-bold hover:opacity-80 transition-opacity"
-                style={{ color: GOLD }}
-              >
-                Email us
-              </a>
-            </p>
-          </Reveal>
         </div>
       </section>
 
-      {/* ───────────── FINAL CTA ───────────── */}
-      <section className="py-28 border-t border-white/[0.06]">
-        <div className="max-w-6xl mx-auto px-6">
+      {/* ── FINAL CTA ── */}
+      <section className="py-24 border-t border-white/[0.06] overflow-hidden">
+        <div className="max-w-4xl mx-auto px-5 text-center relative">
+          <div className="absolute inset-0 rounded-3xl blur-3xl opacity-8" style={{ background: PRP }} />
           <Reveal>
-            <div
-              className="relative rounded-3xl overflow-hidden p-14 md:p-20 text-center"
-              style={{
-                background: "linear-gradient(135deg, rgba(147,51,234,0.1) 0%, rgba(255,255,255,0.03) 50%, rgba(147,51,234,0.06) 100%)",
-                border: "1px solid rgba(147,51,234,0.2)",
-                boxShadow: "0 0 80px rgba(147,51,234,0.06)",
-              }}
-            >
-              {/* Background image */}
-              <div className="absolute inset-0 overflow-hidden rounded-3xl">
-                <img
-                  src="/world.jpg"
-                  alt=""
-                  className="w-full h-full object-cover object-center opacity-[0.18]"
-                  style={{ mixBlendMode: "luminosity" }}
-                />
-              </div>
-
-              <div className="relative z-10">
-                <span className="section-chip mb-7">Ready to Begin?</span>
-                <h2 className="text-3xl md:text-5xl font-black leading-tight tracking-tight mb-6">
-                  Your Income Journey <br />
-                  <span className="font-display" style={{ color: GOLD, fontStyle: "italic" }}>
-                    Starts with One Step.
-                  </span>
-                </h2>
-                <p className="text-white/45 text-base max-w-md mx-auto mb-10 leading-relaxed">
-                  Thousands of people are already earning through Velora. Register now and unlock all six income streams — today.
-                </p>
-                <Link
-                  href="/register"
-                  className="btn-gold inline-flex items-center gap-2 px-9 py-4 text-base"
-                >
-                  Choose Your Package — Join Today
-                  <ArrowRight size={16} />
+            <div className="relative z-10 rounded-3xl border border-white/[0.07] p-12 sm:p-16"
+              style={{ background: "rgba(255,255,255,0.02)", boxShadow: `0 0 80px rgba(147,51,234,0.06)` }}>
+              <span className="section-chip mb-6">Limited Spots Available</span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight mb-6">
+                Start Earning Today.<br />
+                <span className="font-display" style={{ color: PRP_L, fontStyle: "italic" }}>Get Your Cashback Tomorrow.</span>
+              </h2>
+              <p className="text-white/45 text-[15px] max-w-lg mx-auto leading-relaxed mb-10">
+                Register now and receive ₦8,000 (Platinum) or ₦12,000 (Gold) cashback the moment your account is approved.
+                Then earn daily — AI videos, football quizzes, news reading, and more.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/register?package=standard" className="btn-gold inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-bold" style={{ borderRadius: "14px" }}>
+                  Join Platinum — ₦9,000 <ArrowRight size={16} />
                 </Link>
-                <p className="text-white/25 text-xs mt-5">Secure · One-time fee · Instant access</p>
+                <Link href="/register?package=prime" className="inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-bold rounded-[14px] border border-white/15 text-white/80 hover:text-white hover:border-white/30 transition-all">
+                  Join Gold — ₦14,500 <Star size={15} style={{ color: GOLD_HEX }} />
+                </Link>
               </div>
+              <p className="text-white/20 text-xs mt-6">No monthly fees · Lifetime access · Instant cashback on approval</p>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* ───────────── FOOTER ───────────── */}
-      <footer className="border-t border-white/[0.06] py-14">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
-            {/* Brand */}
-            <div className="md:col-span-2">
-              <div className="flex items-center gap-2.5 mb-4">
-                <img src="/velora-logo.jpeg" alt="Velora" className="w-8 h-8 rounded-lg object-cover" />
-                <span className="font-semibold text-base text-white">Velora</span>
-              </div>
-              <p className="text-sm text-white/35 leading-relaxed max-w-xs">
-                A digital ecosystem connecting African talent to global opportunity — through media, work, fitness, and skills.
-              </p>
+      {/* ── FOOTER ── */}
+      <footer className="border-t border-white/[0.06] py-10">
+        <div className="max-w-6xl mx-auto px-5">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div className="flex items-center gap-2.5">
+              <img src="/velora-logo.jpeg" alt="Velora" className="w-7 h-7 rounded-lg object-cover" />
+              <span className="font-bold text-sm">Velora</span>
             </div>
-
-            {/* Platform */}
-            <div>
-              <h6 className="text-xs font-semibold uppercase tracking-widest text-white/30 mb-5">Platform</h6>
-              <ul className="space-y-3.5">
-                {[
-                  { label: "About", id: "about" },
-                  { label: "Features", id: "features" },
-                  { label: "Pricing", id: "pricing" },
-                  { label: "Packages", href: "/packages" },
-                  { label: "FAQ", id: "faq" },
-                ].map((l) => (
-                  <li key={l.id || l.href}>
-                    {l.href ? (
-                      <Link href={l.href} className="text-sm text-white/40 hover:text-white transition-colors">
-                        {l.label}
-                      </Link>
-                    ) : (
-                      <button
-                        onClick={() => scrollTo(l.id!)}
-                        className="text-sm text-white/40 hover:text-white transition-colors"
-                      >
-                        {l.label}
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Join */}
-            <div>
-              <h6 className="text-xs font-semibold uppercase tracking-widest text-white/30 mb-5">Join</h6>
-              <p className="text-sm text-white/40 mb-5 leading-relaxed">
-                Velora Platinum ₦9,000 · Velora Gold ₦14,500 · Lifetime access · Start today.
-              </p>
-              <Link href="/register" className="btn-gold inline-block px-5 py-2.5 text-sm">
-                Register Now
-              </Link>
-            </div>
-          </div>
-
-          <div className="divider mb-8" />
-
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 text-[11px] text-white/25">
-            <p>© {new Date().getFullYear()} Velora. All rights reserved.</p>
-            <p className="max-w-md text-center md:text-right leading-relaxed">
-              Velora is a legitimate digital engagement and gig platform. Earnings depend on individual activity and task completion. Results are not guaranteed.
+            <p className="text-[12px] text-white/25 text-center">
+              © {new Date().getFullYear()} Velora. Global Digital Earning Platform. · Velora Platinum ₦9,000 · Velora Gold ₦14,500
             </p>
+            <Link href="/register" className="btn-gold px-5 py-2 text-[13px]">Get Started</Link>
           </div>
         </div>
       </footer>
 
-      {/* ───────────── STICKY REGISTER BUTTON ───────────── */}
-      <motion.div
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: showStickyBtn ? 0 : 100, opacity: showStickyBtn ? 1 : 0 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed bottom-0 left-0 right-0 z-40 flex justify-center pb-5 px-5 pointer-events-none"
-      >
-        <Link
-          href="/register"
-          className="pointer-events-auto inline-flex items-center gap-2 px-8 py-3.5 font-bold text-sm"
-          style={{
-            background: GOLD,
-            color: "#08000F",
-            borderRadius: "100px",
-            boxShadow: "0 8px 40px rgba(147,51,234,0.45), 0 2px 8px rgba(0,0,0,0.6)",
-          }}
-        >
-          Get Started — Join Velora Today
-          <ArrowRight size={15} />
-        </Link>
-      </motion.div>
-
+      {/* ── STICKY CTA ── */}
+      {showSticky && (
+        <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.4 }}
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl px-5 py-3 border shadow-2xl"
+          style={{ background: "rgba(8,0,15,0.92)", borderColor: "rgba(147,51,234,0.3)", backdropFilter: "blur(20px)" }}>
+          <div>
+            <p className="text-[11px] text-white/50">Join now · Get cashback on day 1</p>
+            <p className="text-xs font-bold" style={{ color: PRP_L }}>Velora Platinum ₦9,000 · Gold ₦14,500</p>
+          </div>
+          <Link href="/register" className="btn-gold px-5 py-2 text-xs font-bold flex-shrink-0">Register →</Link>
+        </motion.div>
+      )}
     </div>
   );
 }

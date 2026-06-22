@@ -108,7 +108,7 @@ export default function ThankYou() {
               <Star size={15} style={{ color: GOLD, flexShrink: 0, marginTop: 2 }} />
               <p className="text-sm text-white/65 leading-relaxed">
                 You've successfully registered for the <span className="text-white font-semibold">Velora Affiliate Platform</span>. 
-                You now have lifetime access to all 9 income streams — AI video creation, football predictions, referral earnings, daily news rewards, voting, and more.
+                You now have lifetime access to all 8 income streams — AI video creation, football predictions, AI Lucky Book, YouTube earnings, daily news rewards, voting, and more.
               </p>
             </div>
 

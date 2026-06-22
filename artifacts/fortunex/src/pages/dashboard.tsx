@@ -82,8 +82,8 @@ const tutorials = [
   {
     Icon: Users,
     step: "07",
-    title: "Refer Friends & Earn",
-    desc: "Find your unique referral link on your dashboard. Share it with friends — you earn a bonus each time someone you referred activates their account.",
+    title: "Join the Community",
+    desc: "Connect with other Velora members. Share tips, strategies, and stay motivated with thousands of active earners on the platform.",
   },
   {
     Icon: MessageCircle,
@@ -165,11 +165,11 @@ const streams = [
     border: "rgba(251,191,36,0.18)",
   },
   {
-    Icon: Users,
-    name: "Referral Earnings",
-    sub: "Refer & Earn",
-    desc: "Introduce others to Velora and earn daily for every successful referral. The more people you bring in, the more you earn — every single day.",
-    range: "Daily earnings",
+    Icon: Globe,
+    name: "AI Lucky Book",
+    sub: "Lucky Book Rewards",
+    desc: "Participate in Velora's AI Lucky Book feature and earn big rewards. Platinum members earn ₦5,000 and Gold members earn ₦10,000 per cycle.",
+    range: "₦5K – ₦10K",
     color: "#34d399",
     bg: "rgba(52,211,153,0.07)",
     border: "rgba(52,211,153,0.18)",
@@ -454,30 +454,6 @@ export default function Dashboard() {
               </div>
             )}
 
-            {/* ── Buy Glam Keys CTA (always visible on Overview) ── */}
-            <div
-              className="rounded-3xl p-5 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99]"
-              style={{ background: "linear-gradient(135deg, rgba(12,2,25,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(147,51,234,0.3)", boxShadow: "0 8px 32px rgba(147,51,234,0.06)" }}
-              onClick={() => setTab("purchase")}
-            >
-              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(147,51,234,0.12), transparent 70%)" }} />
-              <div className="relative flex items-center gap-4">
-                <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)" }}>
-                  <KeyRound size={20} style={{ color: GOLD }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="font-black text-sm text-white">Buy Glam Keys</p>
-                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(147,51,234,0.15)", color: GOLD, border: "1px solid rgba(147,51,234,0.3)" }}>NEW</span>
-                  </div>
-                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>
-                    Purchase Glam Keys to share with referrals. <strong style={{ color: GOLD }}>₦14,000</strong> per key via Opay.
-                  </p>
-                </div>
-                <ChevronRight size={16} style={{ color: GOLD, flexShrink: 0 }} />
-              </div>
-            </div>
-
             {/* ── Welcome Banner ── */}
             <div
               className="rounded-3xl p-6 sm:p-8 relative overflow-hidden"
@@ -683,28 +659,6 @@ export default function Dashboard() {
               <ChevronRight size={16} style={{ color: GOLD, flexShrink: 0 }} />
             </a>
 
-            {/* Buy Glam Keys CTA in tutorials */}
-            <div
-              className="rounded-3xl p-5 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99]"
-              style={{ background: "linear-gradient(135deg, rgba(12,2,25,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(147,51,234,0.3)", boxShadow: "0 8px 32px rgba(147,51,234,0.06)" }}
-              onClick={() => window.location.href = `${(import.meta as any).env?.BASE_URL ?? "/"}coupons`}
-            >
-              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(147,51,234,0.12), transparent 70%)" }} />
-              <div className="relative flex items-center gap-4">
-                <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)" }}>
-                  <KeyRound size={20} style={{ color: GOLD }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="font-black text-sm text-white">Buy Glam Keys</p>
-                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: "rgba(147,51,234,0.15)", color: GOLD, border: "1px solid rgba(147,51,234,0.3)" }}>NEW</span>
-                  </div>
-                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.45)" }}>Get Glam Keys to share with your referrals during registration. 1 key = ₦14,000 via Opay.</p>
-                </div>
-                <ChevronRight size={16} style={{ color: GOLD, flexShrink: 0 }} />
-              </div>
-            </div>
-
             <div className="grid sm:grid-cols-2 gap-4">
               {tutorials.map(({ Icon, step, title, desc }) => (
                 <div
@@ -732,80 +686,13 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* ════════════════════════════════ PURCHASE GLAM KEY TAB ════════════════════════════════ */}
-        {tab === "purchase" && (
-          <div className="space-y-6">
-            {/* Hero heading */}
-            <div>
-              <h2 className="font-black text-xl text-white mb-1">Purchase Glam Key</h2>
-              <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
-                Buy Glam Keys to share with your referrals during registration. Each key costs <strong style={{ color: GOLD }}>₦14,000</strong>.
-              </p>
-            </div>
-
-            {/* Price card */}
-            <div className="rounded-3xl p-6 relative overflow-hidden"
-              style={{ background: "linear-gradient(135deg, rgba(12,2,25,0.95), rgba(30,16,0,0.95))", border: "1px solid rgba(147,51,234,0.3)", boxShadow: "0 8px 32px rgba(147,51,234,0.06)" }}>
-              <div className="absolute top-0 right-0 w-48 h-48 pointer-events-none" style={{ background: "radial-gradient(circle at top right, rgba(147,51,234,0.12), transparent 70%)" }} />
-              <div className="relative flex items-center gap-5">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)" }}>
-                  <KeyRound size={26} style={{ color: GOLD }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-black text-lg text-white">Buy Glam Keys</p>
-                  <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>
-                    1 Key = <strong style={{ color: GOLD }}>₦14,000</strong> · Pay via Opay to <strong style={{ color: GOLD }}>8134513137</strong> (Samuel Dumkwu)
-                  </p>
-                </div>
-                <button
-                  onClick={() => window.location.href = `${(import.meta as any).env?.BASE_URL ?? "/"}coupons`}
-                  className="px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all hover:scale-105 active:scale-95 flex-shrink-0"
-                  style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG }}>
-                  <ShoppingCart size={13} /> Buy Now
-                </button>
-              </div>
-            </div>
-
-            {/* How it works */}
-            <div className="space-y-3">
-              {[
-                { num: "1", title: "Choose quantity", desc: "Select how many Glam Keys you want to buy. Each one costs ₦14,000." },
-                { num: "2", title: "Make payment", desc: "Transfer ₦14,000 per key to Opay 8134513137 (Samuel Dumkwu)." },
-                { num: "3", title: "Upload receipt", desc: "Submit your payment screenshot or receipt on the purchase page." },
-                { num: "4", title: "Receive your keys", desc: "Admin will verify your payment and send the Glam Keys to your WhatsApp — then you can also find them here!" },
-              ].map(({ num, title, desc }) => (
-                <div key={num} className="rounded-2xl p-4 flex items-start gap-4"
-                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(147,51,234,0.07)" }}
-                  onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(147,51,234,0.2)"}
-                  onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(147,51,234,0.07)"}>
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(147,51,234,0.1)", border: "1px solid rgba(147,51,234,0.2)" }}>
-                    <span className="text-xs font-black" style={{ color: GOLD }}>{num}</span>
-                  </div>
-                  <div>
-                    <p className="font-black text-sm text-white mb-0.5">{title}</p>
-                    <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>{desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* My keys link */}
-            <button
-              onClick={() => window.location.href = `${(import.meta as any).env?.BASE_URL ?? "/"}my-keys`}
-              className="w-full py-3 rounded-xl text-sm font-bold transition-all hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-2"
-              style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.6)" }}>
-              <History size={15} /> View My Glam Key History
-            </button>
-          </div>
-        )}
-
         {/* ════════════════════════════════ HOW TO EARN TAB ════════════════════════════════ */}
         {tab === "earn" && (
           <div className="space-y-5">
             <div>
               <h2 className="font-black text-xl text-white mb-1">How to Earn on Velora</h2>
               <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
-                You have access to all 9 income streams from day one. Here's exactly how each one works and what you can earn.
+                You have access to all 8 income streams from day one. Here's exactly how each one works and what you can earn.
               </p>
             </div>
 
