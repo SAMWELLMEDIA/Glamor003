@@ -398,13 +398,14 @@ export default function Register() {
         email:    u.email    || "",
         phone:    u.phone    || "",
       }));
+      let match: Country | undefined;
       if (u.country) {
-        const match = COUNTRIES.find((c) => c.name.toLowerCase() === u.country!.toLowerCase());
+        match = COUNTRIES.find((c) => c.name.toLowerCase() === u.country!.toLowerCase());
         if (match) setCountry(match);
       }
       // Restore package selection from stored data for dual-package countries
       if (match && isDualPackage(match.code)) {
-        if (u.package === "Glam Prime" || u.package === "Velora Gold" || u.amount === match.primeAmount) {
+        if (u.package === "Velora Gold" || u.amount === match.primeAmount) {
           setSelectedPackage("prime");
         } else {
           setSelectedPackage("standard");
@@ -543,8 +544,8 @@ export default function Register() {
   };
 
   const inputCls = (k: keyof typeof errors) =>
-    `w-full bg-white/[0.04] border rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none transition-all
-     focus:bg-white/[0.07] ${errors[k] ? "border-red-500/50 focus:border-red-500/70" : "border-white/[0.08] focus:border-yellow-500/50"}`;
+    `w-full bg-white/[0.03] border rounded-xl px-4 py-3 text-white text-sm placeholder-white/15 outline-none transition-all
+     focus:bg-white/[0.05] focus:border-purple-500/40 ${errors[k] ? "border-red-500/40" : "border-white/[0.06]"}`;
 
   const feeLabel = `${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}`;
 
@@ -557,20 +558,25 @@ export default function Register() {
         />
       )}
 
-      <div className="min-h-screen bg-[#08000F] text-white font-sans flex flex-col overflow-x-hidden">
+      <div className="min-h-screen bg-[#0a0312] text-white font-sans flex flex-col overflow-x-hidden relative">
+        {/* Subtle background glow */}
+        <div className="fixed inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full opacity-[0.04]" style={{ background: "radial-gradient(circle, #9333EA, transparent 70%)" }} />
+          <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] rounded-full opacity-[0.03]" style={{ background: "radial-gradient(circle, #9333EA, transparent 70%)" }} />
+        </div>
 
         {/* Header */}
-        <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#08000F]/95 backdrop-blur-xl">
-          <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 text-white/45 hover:text-white transition-colors text-sm">
+        <header className="sticky top-0 z-50 bg-[#0a0312]/80 backdrop-blur-xl border-b border-white/[0.04]">
+          <div className="max-w-3xl mx-auto px-6 h-14 flex items-center justify-between">
+            <Link href="/" className="flex items-center gap-2 text-white/40 hover:text-white transition-colors text-sm">
               <ArrowLeft size={15} />
               <span>Back</span>
             </Link>
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0">
+              <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 ring-1 ring-white/10">
                 <img src="/velora-logo.jpeg" alt="Velora" className="w-full h-full object-cover" />
               </div>
-              <span className="font-semibold text-sm text-white">Velora</span>
+              <span className="font-semibold text-sm text-white/90">Velora</span>
             </div>
             <div className="w-16" />
           </div>
@@ -578,36 +584,37 @@ export default function Register() {
 
         {/* Progress bar */}
         {step !== "success" && (
-          <div className="border-b border-white/[0.05] bg-white/[0.015]">
-            <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center gap-0">
-              {["Your Details", "Payment", "Receipt"].map((label, i) => {
+          <div className="border-b border-white/[0.03] bg-white/[0.01]">
+            <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-center gap-3">
+              {["Details", "Payment", "Receipt"].map((label, i) => {
                 const stepOrder = ["form", "payment", "receipt"];
                 const currentIdx = stepOrder.indexOf(step);
                 const done = currentIdx > i;
                 const active = currentIdx === i;
                 return (
-                  <div key={i} className="flex items-center gap-0 flex-1 last:flex-none">
+                  <div key={i} className="flex items-center gap-3">
                     <div className="flex items-center gap-2">
                       <div
-                        className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                        className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 transition-all"
                         style={{
-                          background: done || active ? GOLD : "rgba(255,255,255,0.07)",
-                          color: done || active ? "#08000F" : "rgba(255,255,255,0.3)",
+                          background: done ? "rgba(147,51,234,0.2)" : active ? "#9333EA" : "rgba(255,255,255,0.05)",
+                          color: done ? "#9333EA" : active ? "#fff" : "rgba(255,255,255,0.3)",
+                          border: active ? "1px solid rgba(147,51,234,0.5)" : "1px solid rgba(255,255,255,0.08)",
                         }}
                       >
                         {done ? <CheckCircle size={12} /> : i + 1}
                       </div>
                       <span
-                        className="text-xs font-medium hidden sm:block"
-                        style={{ color: active ? "#fff" : done ? GOLD : "rgba(255,255,255,0.3)" }}
+                        className="text-xs font-medium"
+                        style={{ color: active ? "#fff" : done ? "rgba(147,51,234,0.7)" : "rgba(255,255,255,0.25)" }}
                       >
                         {label}
                       </span>
                     </div>
                     {i < 2 && (
                       <div
-                        className="flex-1 h-px mx-4"
-                        style={{ background: done ? GOLD : "rgba(255,255,255,0.07)" }}
+                        className="w-8 h-px"
+                        style={{ background: done ? "rgba(147,51,234,0.3)" : "rgba(255,255,255,0.06)" }}
                       />
                     )}
                   </div>
@@ -618,387 +625,255 @@ export default function Register() {
         )}
 
         {/* Body */}
-        <div className="flex-1 flex items-start justify-center px-5 py-10">
-          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
-
-            {/* ── Left sidebar ── */}
-            {step !== "success" && (
-              <div className="hidden lg:flex lg:col-span-2 flex-col gap-5">
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.55 }}
-                >
-                  {/* Image */}
-                  <div
-                    className="relative rounded-2xl overflow-hidden border border-white/[0.07] mb-5"
-                    style={{ boxShadow: "0 20px 50px rgba(0,0,0,0.5)" }}
-                  >
-                    <img
-                      src="/main.jpg"
-                      alt="Velora"
-                      className="w-full object-cover opacity-85"
-                      style={{ mixBlendMode: "luminosity" }}
-                    />
+        <div className="flex-1 flex items-start justify-center px-5 py-8 relative z-10">
+          <div className="w-full max-w-2xl">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {/* ── Mobile: Country switcher ── */}
+                {step !== "success" && (
+                  <div className="mb-5">
                     <div
-                      className="absolute inset-0"
+                      className="rounded-2xl p-4 border flex items-center justify-between"
                       style={{
-                        background:
-                          "linear-gradient(to top, #08000F 10%, rgba(8,0,15,0.4) 55%, transparent 100%)",
+                        borderColor: "rgba(147,51,234,0.15)",
+                        background: "rgba(147,51,234,0.03)",
+                        backdropFilter: "blur(10px)",
                       }}
-                    />
-                    <div className="absolute bottom-0 left-0 right-0 p-6">
-                      <p className="text-xl font-black text-white leading-snug">
-                        Start Earning <span style={{ color: GOLD }}>Today.</span>
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Country fee card */}
-                  <div
-                    className="rounded-2xl p-5 border"
-                    style={{
-                      borderColor: "rgba(147,51,234,0.2)",
-                      background: "linear-gradient(135deg, rgba(147,51,234,0.06), rgba(255,255,255,0.02))",
-                    }}
-                  >
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-4">
-                      Registration Fee
-                    </p>
-
-                    {/* Package badge */}
-                    <div
-                      className="flex items-center gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg w-fit"
-                      style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)" }}
                     >
-                      {isDualPackage(country.code) && selectedPackage === "prime"
-                        ? <Crown size={12} style={{ color: GOLD }} />
-                        : <span className="text-xs">✦</span>}
-                      <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-                        {isDualPackage(country.code)
-                          ? selectedPackage === "prime" ? "Velora Gold Plan" : "Velora Platinum Plan"
-                          : "One-Time Registration Fee"}
-                      </span>
-                    </div>
-
-                    {/* Current country */}
-                    <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-3">
-                        <span className="text-3xl leading-none">{country.flag}</span>
+                        <span className="text-2xl">{country.flag}</span>
                         <div>
-                          <p className="font-bold text-white text-sm">{country.name}</p>
-                          <p className="text-xs text-white/35">{country.region}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-2xl font-black" style={{ color: GOLD }}>
-                          {`${country.symbol}${effectiveAmount.toLocaleString()}`}
-                        </p>
-                        <p className="text-[10px] text-white/30">{country.currency} · One-time</p>
-                      </div>
-                    </div>
-
-                    {/* Change country button */}
-                    <button
-                      onClick={() => setShowModal(true)}
-                      className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all hover:-translate-y-0.5"
-                      style={{
-                        background: "rgba(147,51,234,0.12)",
-                        border: "1px solid rgba(147,51,234,0.25)",
-                        color: GOLD,
-                      }}
-                    >
-                      <Globe size={13} />
-                      Change Country
-                    </button>
-                  </div>
-
-                  {/* Benefits */}
-                  <div
-                    className="rounded-2xl p-5 border border-white/[0.06] mt-5"
-                    style={{ background: "rgba(255,255,255,0.025)" }}
-                  >
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-4">What's Included</p>
-                    <ul className="space-y-3.5">
-                      {benefits.map((b, i) => (
-                        <li key={i} className="flex items-center gap-2.5 text-sm text-white/60">
-                          <span
-                            className="w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center"
-                            style={{ background: "rgba(147,51,234,0.12)" }}
-                          >
-                            <CheckCircle size={11} style={{ color: GOLD }} />
-                          </span>
-                          {b}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </motion.div>
-              </div>
-            )}
-
-            {/* ── Right panel ── */}
-            <div className={step === "success" ? "lg:col-span-5" : "lg:col-span-3"}>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={step}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.45 }}
-                >
-
-                  {/* ── Mobile: Country switcher ── */}
-                  {step !== "success" && (
-                    <div className="lg:hidden mb-6">
-                      <div
-                        className="rounded-2xl p-4 border flex items-center justify-between"
-                        style={{
-                          borderColor: "rgba(147,51,234,0.2)",
-                          background: "rgba(147,51,234,0.04)",
-                        }}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="text-2xl">{country.flag}</span>
-                          <div>
-                            <p className="font-semibold text-white text-sm">{country.name}</p>
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <p className="text-xs font-bold" style={{ color: GOLD }}>
-                                {`${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}`}
-                              </p>
-                              {isDualPackage(country.code) && (
-                                <span className="text-[9px] font-bold px-1 py-0.5 rounded" style={{ background: "rgba(147,51,234,0.15)", color: GOLD }}>
-                                  {selectedPackage === "prime" ? <span className="flex items-center gap-1">Velora Gold <Crown size={9} style={{ color: GOLD }} /></span> : "Velora Platinum"}
-                                </span>
-                              )}
-                            </div>
+                          <p className="font-semibold text-white text-sm">{country.name}</p>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <p className="text-xs font-bold" style={{ color: GOLD }}>
+                              {`${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}`}
+                            </p>
+                            {isDualPackage(country.code) && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md" style={{ background: "rgba(147,51,234,0.15)", color: GOLD }}>
+                                {selectedPackage === "prime" ? <span className="flex items-center gap-1">Velora Gold <Crown size={9} style={{ color: GOLD }} /></span> : "Velora Platinum"}
+                              </span>
+                            )}
                           </div>
                         </div>
-                        <button
-                          onClick={() => setShowModal(true)}
-                          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider py-2 px-3 rounded-lg"
-                          style={{
-                            background: "rgba(147,51,234,0.15)",
-                            border: "1px solid rgba(147,51,234,0.3)",
-                            color: GOLD,
-                          }}
-                        >
-                          <Globe size={12} />
-                          Change
-                        </button>
                       </div>
+                      <button
+                        onClick={() => setShowModal(true)}
+                        className="flex items-center gap-1.5 text-xs font-bold py-2 px-3 rounded-lg transition-all hover:bg-white/5"
+                        style={{
+                          background: "rgba(147,51,234,0.1)",
+                          border: "1px solid rgba(147,51,234,0.2)",
+                          color: GOLD,
+                        }}
+                      >
+                        <Globe size={12} />
+                        Change
+                      </button>
                     </div>
-                  )}
+                  </div>
+                )}
 
-                  {/* ── STEP 1: FORM ── */}
-                  {step === "form" && (
-                    <>
-                      <div className="mb-6">
-                        <h1 className="text-2xl font-black text-white mb-1.5">Create your account</h1>
-                        <p className="text-sm text-white/40">
-                          Fill in your details to get started on Velora.
-                        </p>
-                        <p className="text-sm text-white/40 mt-2">
-                          Already have an account?{" "}
-                          <a
-                            href="/login"
-                            className="font-bold hover:opacity-80 transition-opacity"
-                            style={{ color: "#9333EA" }}
-                          >
-                            Sign in here
-                          </a>
-                        </p>
-                        {/* Welcome bonus badge */}
-                        <div
-                          className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
-                          style={{
-                            background: "rgba(34,197,94,0.08)",
-                            border: "1px solid rgba(34,197,94,0.2)",
-                          }}
-                        >
-                          <Gift size={13} style={{ color: "#86efac" }} />
-                          <span className="text-[11px] font-bold text-green-300">
-                            Welcome Bonus: {country.symbol}{welcomeBonus(country, selectedPackage).toLocaleString()} {country.currency}
-                          </span>
+                {/* ── STEP 1: FORM ── */}
+                {step === "form" && (
+                  <div className="rounded-3xl border border-white/[0.06] overflow-hidden" style={{ background: "rgba(255,255,255,0.02)", backdropFilter: "blur(20px)" }}>
+                    {/* Header */}
+                    <div className="px-6 pt-7 pb-5 border-b border-white/[0.05]">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "rgba(147,51,234,0.12)" }}>
+                          <Sparkles size={16} style={{ color: GOLD }} />
+                        </div>
+                        <div>
+                          <h1 className="text-xl font-black text-white">Create your account</h1>
                         </div>
                       </div>
+                      <p className="text-sm text-white/40 leading-relaxed">
+                        Join thousands earning daily on Velora. One-time fee, lifetime access.
+                      </p>
+                      <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
+                        style={{ background: "rgba(34,197,94,0.06)", border: "1px solid rgba(34,197,94,0.15)" }}>
+                        <Gift size={13} style={{ color: "#86efac" }} />
+                        <span className="text-[11px] font-bold text-green-300">
+                          Welcome Bonus: {country.symbol}{welcomeBonus(country, selectedPackage).toLocaleString()} {country.currency}
+                        </span>
+                      </div>
+                    </div>
 
+                    <div className="px-6 py-6">
                       <form onSubmit={handleSubmit} className="space-y-5">
-
                         {/* Full Name */}
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1.5 block">Full Name</label>
+                          <label className="text-[11px] font-semibold uppercase tracking-wider text-white/40 mb-2 block">Full Name</label>
                           <div className="relative">
-                            <User size={13} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" />
+                            <User size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/15" />
                             <input
                               type="text"
                               placeholder="e.g. Chiamaka Obi"
                               value={form.fullName}
                               onChange={(e) => set("fullName", e.target.value)}
-                              className={`${inputCls("fullName")} pl-10`}
+                              className={`${inputCls("fullName")} pl-11`}
                               autoComplete="name"
                             />
                           </div>
-                          {errors.fullName && <p className="text-red-400 text-xs mt-1">{errors.fullName}</p>}
+                          {errors.fullName && <p className="text-red-400 text-xs mt-1.5">{errors.fullName}</p>}
                         </div>
 
                         {/* Email */}
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1.5 block">Email Address</label>
+                          <label className="text-[11px] font-semibold uppercase tracking-wider text-white/40 mb-2 block">Email Address</label>
                           <div className="relative">
-                            <Mail size={13} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" />
+                            <Mail size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/15" />
                             <input
                               type="email"
                               placeholder="you@example.com"
                               value={form.email}
                               onChange={(e) => set("email", e.target.value)}
-                              className={`${inputCls("email")} pl-10`}
+                              className={`${inputCls("email")} pl-11`}
                               autoComplete="email"
                             />
                           </div>
-                          {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email}</p>}
+                          {errors.email && <p className="text-red-400 text-xs mt-1.5">{errors.email}</p>}
                         </div>
 
                         {/* Phone */}
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1.5 block">Phone Number</label>
+                          <label className="text-[11px] font-semibold uppercase tracking-wider text-white/40 mb-2 block">Phone Number</label>
                           <div className="relative">
-                            <Phone size={13} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" />
+                            <Phone size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/15" />
                             <input
                               type="tel"
                               placeholder={country.code === "NG" ? "08012345678" : "Your phone number"}
                               value={form.phone}
                               onChange={(e) => set("phone", e.target.value)}
-                              className={`${inputCls("phone")} pl-10`}
+                              className={`${inputCls("phone")} pl-11`}
                               autoComplete="tel"
                             />
                           </div>
-                          {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone}</p>}
+                          {errors.phone && <p className="text-red-400 text-xs mt-1.5">{errors.phone}</p>}
                         </div>
 
                         {/* Password */}
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1.5 block">Password</label>
+                          <label className="text-[11px] font-semibold uppercase tracking-wider text-white/40 mb-2 block">Password</label>
                           <div className="relative">
-                            <Lock size={13} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" />
+                            <Lock size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/15" />
                             <input
                               type={showPw ? "text" : "password"}
                               placeholder="Minimum 6 characters"
                               value={form.password}
                               onChange={(e) => set("password", e.target.value)}
-                              className={`${inputCls("password")} pl-10 pr-11`}
+                              className={`${inputCls("password")} pl-11 pr-12`}
                               autoComplete="new-password"
                             />
                             <button
                               type="button"
                               onClick={() => setShowPw(!showPw)}
-                              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/50 transition-colors"
+                              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/15 hover:text-white/40 transition-colors"
                             >
-                              {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
+                              {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
                             </button>
                           </div>
-                          {errors.password && <p className="text-red-400 text-xs mt-1">{errors.password}</p>}
+                          {errors.password && <p className="text-red-400 text-xs mt-1.5">{errors.password}</p>}
                         </div>
 
                         {/* Confirm Password */}
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1.5 block">Confirm Password</label>
+                          <label className="text-[11px] font-semibold uppercase tracking-wider text-white/40 mb-2 block">Confirm Password</label>
                           <div className="relative">
-                            <Lock size={13} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20" />
+                            <Lock size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/15" />
                             <input
                               type={showCpw ? "text" : "password"}
                               placeholder="Re-enter your password"
                               value={form.confirmPassword}
                               onChange={(e) => set("confirmPassword", e.target.value)}
-                              className={`${inputCls("confirmPassword")} pl-10 pr-11`}
+                              className={`${inputCls("confirmPassword")} pl-11 pr-12`}
                               autoComplete="new-password"
                             />
                             <button
                               type="button"
                               onClick={() => setShowCpw(!showCpw)}
-                              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/50 transition-colors"
+                              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/15 hover:text-white/40 transition-colors"
                             >
-                              {showCpw ? <EyeOff size={14} /> : <Eye size={14} />}
+                              {showCpw ? <EyeOff size={15} /> : <Eye size={15} />}
                             </button>
                           </div>
-                          {errors.confirmPassword && <p className="text-red-400 text-xs mt-1">{errors.confirmPassword}</p>}
+                          {errors.confirmPassword && <p className="text-red-400 text-xs mt-1.5">{errors.confirmPassword}</p>}
                         </div>
 
-                        {/* Terms */}
-                        {/* Package selector — Nigeria users, BEFORE form submit so DB gets correct amount */}
+                        {/* Package selector */}
                         {isDualPackage(country.code) && (
-                          <div className="rounded-2xl p-4 border" style={{ borderColor: "rgba(147,51,234,0.25)", background: "rgba(147,51,234,0.04)" }}>
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-3">Choose Your Package</p>
+                          <div className="rounded-2xl p-4 border" style={{ borderColor: "rgba(147,51,234,0.2)", background: "rgba(147,51,234,0.03)" }}>
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35 mb-3">Choose Your Plan</p>
                             <div className="grid grid-cols-2 gap-3">
                               <button
                                 type="button"
                                 onClick={() => setSelectedPackage("standard")}
-                                className="rounded-xl p-3 border text-left transition-all"
+                                className="rounded-xl p-3.5 border text-left transition-all"
                                 style={{
-                                  borderColor: selectedPackage === "standard" ? GOLD : "rgba(255,255,255,0.08)",
-                                  background: selectedPackage === "standard" ? "rgba(147,51,234,0.15)" : "rgba(255,255,255,0.02)",
-                                  boxShadow: selectedPackage === "standard" ? `0 0 14px rgba(147,51,234,0.2)` : "none",
+                                  borderColor: selectedPackage === "standard" ? "rgba(147,51,234,0.5)" : "rgba(255,255,255,0.06)",
+                                  background: selectedPackage === "standard" ? "rgba(147,51,234,0.1)" : "rgba(255,255,255,0.02)",
                                 }}
                               >
-                                <p className="text-xs font-bold text-white mb-0.5">Velora Platinum</p>
-                                <p className="text-lg font-black" style={{ color: GOLD }}>{country.symbol}{country.amount.toLocaleString()}</p>
-                                <p className="text-[10px] text-white/40">All 8 streams</p>
+                                <p className="text-xs font-bold text-white mb-1">Velora Platinum</p>
+                                <p className="text-xl font-black" style={{ color: GOLD }}>{country.symbol}{country.amount.toLocaleString()}</p>
+                                <p className="text-[10px] text-white/35 mt-1">All 8 income streams</p>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setSelectedPackage("prime")}
-                                className="rounded-xl p-3 border text-left transition-all relative overflow-hidden"
+                                className="rounded-xl p-3.5 border text-left transition-all relative"
                                 style={{
-                                  borderColor: selectedPackage === "prime" ? GOLD : "rgba(147,51,234,0.2)",
-                                  background: selectedPackage === "prime" ? "rgba(147,51,234,0.18)" : "rgba(147,51,234,0.05)",
-                                  boxShadow: selectedPackage === "prime" ? `0 0 18px rgba(147,51,234,0.25)` : "none",
+                                  borderColor: selectedPackage === "prime" ? "rgba(147,51,234,0.5)" : "rgba(255,255,255,0.06)",
+                                  background: selectedPackage === "prime" ? "rgba(147,51,234,0.12)" : "rgba(255,255,255,0.02)",
                                 }}
                               >
                                 {selectedPackage === "prime" && (
-                                  <div className="absolute top-2 right-2 w-4 h-4 rounded-full flex items-center justify-center" style={{ background: GOLD }}>
-                                    <CheckCircle size={10} style={{ color: "#08000F" }} />
+                                  <div className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center" style={{ background: GOLD }}>
+                                    <CheckCircle size={12} style={{ color: "#0a0312" }} />
                                   </div>
                                 )}
-                                <p className="text-xs font-bold text-white mb-0.5 flex items-center gap-1">Velora Gold <Crown size={11} style={{ color: GOLD }} /></p>
-                                <p className="text-lg font-black" style={{ color: GOLD }}>{country.symbol}{(country.primeAmount ?? country.amount).toLocaleString()}</p>
-                                <p className="text-[10px] text-white/40">Higher cashback + priority</p>
+                                <p className="text-xs font-bold text-white mb-1 flex items-center gap-1">Velora Gold <Crown size={12} style={{ color: GOLD }} /></p>
+                                <p className="text-xl font-black" style={{ color: GOLD }}>{country.symbol}{(country.primeAmount ?? country.amount).toLocaleString()}</p>
+                                <p className="text-[10px] text-white/35 mt-1">Higher cashback + priority</p>
                               </button>
                             </div>
                           </div>
                         )}
 
+                        {/* Terms */}
                         <label className="flex items-start gap-3 cursor-pointer">
                           <div
-                            className="relative mt-0.5 flex-shrink-0 w-4 h-4 rounded border flex items-center justify-center transition-all"
+                            className="relative mt-0.5 flex-shrink-0 w-4 h-4 rounded flex items-center justify-center transition-all"
                             style={{
-                              borderColor: form.agreedToTerms ? GOLD : "rgba(255,255,255,0.15)",
+                              borderColor: form.agreedToTerms ? GOLD : "rgba(255,255,255,0.12)",
                               background: form.agreedToTerms ? GOLD : "transparent",
+                              border: `1px solid ${form.agreedToTerms ? GOLD : "rgba(255,255,255,0.12)"}`,
                             }}
                             onClick={() => set("agreedToTerms", !form.agreedToTerms)}
                           >
-                            {form.agreedToTerms && <CheckCircle size={10} style={{ color: "#08000F" }} />}
+                            {form.agreedToTerms && <CheckCircle size={10} style={{ color: "#0a0312" }} />}
                           </div>
-                          <span className="text-xs text-white/40 leading-relaxed">
+                          <span className="text-xs text-white/35 leading-relaxed">
                             I understand that {feeLabel} is a one-time fee for lifetime access to Velora and I agree to the Terms of Service.
                           </span>
                         </label>
                         {errors.submit && <p className="text-red-400 text-xs">{errors.submit}</p>}
 
-                        {/* Existing pending user — offer to continue */}
+                        {/* Existing pending user */}
                         {existingUser && (
-                          <div className="rounded-xl border p-4 mb-2" style={{ background: "rgba(96,165,250,0.06)", borderColor: "rgba(96,165,250,0.2)" }}>
+                          <div className="rounded-xl border p-4 mb-2" style={{ background: "rgba(96,165,250,0.04)", borderColor: "rgba(96,165,250,0.15)" }}>
                             <div className="flex items-start gap-3 mb-3">
-                              <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "rgba(96,165,250,0.15)" }}>
+                              <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "rgba(96,165,250,0.1)" }}>
                                 <Clock size={14} className="text-blue-400" />
                               </div>
                               <div>
                                 <p className="text-sm font-bold text-white">Registration already started</p>
-                                <p className="text-xs text-white/40 mt-0.5">
-                                  {existingUser.fullName} · {existingUser.email}
-                                </p>
-                                <p className="text-xs text-white/30 mt-0.5">
-                                  Status: <span className="text-yellow-400">Pending Payment</span> · Amount: {existingUser.currency} {existingUser.amount.toLocaleString()}
-                                </p>
+                                <p className="text-xs text-white/35 mt-0.5">{existingUser.fullName} · {existingUser.email}</p>
+                                <p className="text-xs text-white/25 mt-0.5">Status: <span className="text-yellow-400">Pending Payment</span> · {existingUser.currency} {existingUser.amount.toLocaleString()}</p>
                               </div>
                             </div>
                             <button
@@ -1006,7 +881,6 @@ export default function Register() {
                                 setForm((p) => ({ ...p, fullName: existingUser.fullName, email: existingUser.email, phone: existingUser.phone }));
                                 const match = COUNTRIES.find((c) => c.name.toLowerCase() === existingUser.country.toLowerCase());
                                 if (match) setCountry(match);
-                                // Restore package selection from stored account data
                                 if (isDualPackage(match?.code ?? "")) {
                                   setSelectedPackage(existingUser.amount === match?.primeAmount ? "prime" : "standard");
                                 }
@@ -1019,10 +893,7 @@ export default function Register() {
                             >
                               <ArrowRight size={14} /> Continue to Payment
                             </button>
-                            <button
-                              onClick={() => { setExistingUser(null); setErrors({}); }}
-                              className="w-full mt-2 py-2 rounded-xl text-xs font-semibold text-white/30 hover:text-white/50 transition-colors"
-                            >
+                            <button onClick={() => { setExistingUser(null); setErrors({}); }} className="w-full mt-2 py-2 rounded-xl text-xs font-semibold text-white/25 hover:text-white/45 transition-colors">
                               Start fresh registration instead
                             </button>
                           </div>
@@ -1032,352 +903,240 @@ export default function Register() {
                           <button
                             type="submit"
                             disabled={loading}
-                            className="btn-gold w-full py-3.5 text-[14px] font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                            style={{ borderRadius: "12px" }}
+                            className="w-full py-3.5 text-[14px] font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:brightness-110"
+                            style={{ borderRadius: "14px", background: "#9333EA", color: "#fff", boxShadow: "0 4px 20px rgba(147,51,234,0.3)" }}
                           >
-                            {loading
-                              ? <Loader2 size={17} className="animate-spin" />
-                              : <>Continue to Payment <ArrowRight size={14} /></>}
+                            {loading ? <Loader2 size={17} className="animate-spin" /> : <>Continue to Payment <ArrowRight size={14} /></>}
                           </button>
                         )}
+
+                        <p className="text-center text-xs text-white/20">
+                          Already have an account? <a href="/login" className="font-semibold hover:opacity-80 transition-opacity" style={{ color: GOLD }}>Sign in</a>
+                        </p>
                       </form>
-                    </>
-                  )}
+                    </div>
+                  </div>
+                )}
 
-                  {/* ── STEP 2: PAYMENT ── */}
-                  {step === "payment" && (
-                    <>
-                      {/* Package confirmation display — Nigeria users (read-only; selection was made in Step 1) */}
-                      {isDualPackage(country.code) && (
-                        <div className="rounded-2xl px-5 py-3 mb-6 flex items-center justify-between border"
-                          style={{ borderColor: "rgba(147,51,234,0.3)", background: "rgba(147,51,234,0.05)" }}>
-                          <div>
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-0.5">Your Package</p>
-                            <p className="text-sm font-bold text-white">
-                              {selectedPackage === "prime" ? "Velora Gold ⭐" : "Velora Platinum"}
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-xl font-black" style={{ color: GOLD }}>
-                              {country.symbol}{effectiveAmount.toLocaleString()}
-                            </p>
-                            <p className="text-[10px] text-white/30">{country.currency} · One-time</p>
-                          </div>
+                {/* ── STEP 2: PAYMENT ── */}
+                {step === "payment" && (
+                  <div className="space-y-5">
+                    {/* Package confirmation */}
+                    {isDualPackage(country.code) && (
+                      <div className="rounded-2xl px-5 py-3 flex items-center justify-between border"
+                        style={{ borderColor: "rgba(147,51,234,0.2)", background: "rgba(147,51,234,0.04)" }}>
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-white/25 mb-0.5">Selected Plan</p>
+                          <p className="text-sm font-bold text-white">{selectedPackage === "prime" ? "Velora Gold ⭐" : "Velora Platinum"}</p>
                         </div>
-                      )}
+                        <div className="text-right">
+                          <p className="text-xl font-black" style={{ color: GOLD }}>{country.symbol}{effectiveAmount.toLocaleString()}</p>
+                          <p className="text-[10px] text-white/25">{country.currency} · One-time</p>
+                        </div>
+                      </div>
+                    )}
 
-                      {/* Welcome bonus banner */}
-                      <div
-                        className="rounded-2xl p-4 mb-6 flex items-center gap-3"
-                        style={{
-                          background: "linear-gradient(135deg, rgba(147,51,234,0.1), rgba(147,51,234,0.04))",
-                          border: "1px solid rgba(147,51,234,0.3)",
-                        }}
-                      >
-                        <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center"
-                          style={{ background: "rgba(147,51,234,0.15)", border: "1px solid rgba(147,51,234,0.35)" }}>
-                          <Sparkles size={16} style={{ color: GOLD }} />
+                    {/* User card */}
+                    <div className="rounded-2xl p-5 border border-white/[0.05]" style={{ background: "rgba(255,255,255,0.02)" }}>
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black" style={{ background: "rgba(147,51,234,0.12)", color: GOLD }}>
+                          {form.fullName.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <p className="text-xs font-black uppercase tracking-wider" style={{ color: GOLD }}>
-                            {isDualPackage(country.code)
-                              ? selectedPackage === "prime" ? "Velora Gold — Best Value Plan" : "Velora Platinum Selected"
-                              : "One-Time Payment · Lifetime Access"}
-                          </p>
-                          <p className="text-xs text-white/50 mt-0.5">
-                            {isDualPackage(country.code)
-                              ? selectedPackage === "prime"
-                                ? "₦12,000 cashback, priority withdrawals, higher earning rates + all 8 streams"
-                                : "₦8,000 cashback + all 8 income streams unlocked for life"
-                              : `Transfer ${country.symbol}${country.amount.toLocaleString()} ${country.currency} to the account below`}
-                          </p>
-                          <p className="text-[10px] text-white/30 mt-1">
-                            Welcome Bonus: {country.symbol}{welcomeBonus(country, selectedPackage).toLocaleString()} {country.currency} credited on activation · No monthly fees ever
-                          </p>
+                          <p className="font-semibold text-white text-sm">{form.fullName}</p>
+                          <p className="text-xs text-white/30">{form.email}</p>
+                        </div>
+                        <div className="ml-auto flex items-center gap-2">
+                          <span className="text-xl">{country.flag}</span>
                         </div>
                       </div>
+                    </div>
 
-                      <div className="mb-8">
-                        <h1 className="text-2xl font-black text-white mb-1.5">Complete your payment</h1>
-                        <p className="text-sm text-white/40">You're one step away from full platform access.</p>
-                      </div>
+                    {/* Amount card */}
+                    <div className="rounded-3xl p-8 border relative overflow-hidden text-center"
+                      style={{
+                        borderColor: "rgba(147,51,234,0.3)",
+                        background: "linear-gradient(180deg, rgba(147,51,234,0.08), rgba(255,255,255,0.01))",
+                      }}>
+                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 rounded-full opacity-20" style={{ background: "radial-gradient(circle, #9333EA, transparent 70%)" }} />
 
-                      {/* Account summary */}
-                      <div
-                        className="rounded-2xl p-5 mb-5 border border-white/[0.07]"
-                        style={{ background: "rgba(255,255,255,0.03)" }}
-                      >
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-3">Registering As</p>
-                        <div className="flex items-center gap-3">
-                          <div
-                            className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0"
-                            style={{ background: "rgba(147,51,234,0.12)", color: GOLD }}
-                          >
-                            {form.fullName.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <p className="font-semibold text-white text-sm">{form.fullName}</p>
-                            <p className="text-xs text-white/40">{form.email}</p>
-                          </div>
-                          <div className="ml-auto flex items-center gap-2">
-                            <span className="text-xl">{country.flag}</span>
-                            <span className="text-xs text-white/40">{country.name}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Social proof bar */}
-                      <div className="flex items-center gap-2 mb-4 px-1">
-                        <span className="relative flex h-2.5 w-2.5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-90" style={{ animationDuration: "1.2s" }}></span>
-                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400"></span>
-                        </span>
-                        <p className="text-xs text-white/50">
-                          <span className="text-white font-semibold">{liveSignups.toLocaleString()}</span> people registered today
-                        </p>
-                      </div>
-
-                      {/* Amount block */}
-                      <div
-                        className="rounded-2xl p-6 mb-5 border relative overflow-hidden"
-                        style={{
-                          borderColor: "rgba(147,51,234,0.35)",
-                          background: "linear-gradient(135deg, rgba(147,51,234,0.09), rgba(255,255,255,0.02))",
-                        }}
-                      >
-                        {/* Package badge */}
-                        <div className="flex items-center justify-center gap-2 mb-4">
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full"
-                            style={{ background: "rgba(147,51,234,0.15)", border: "1px solid rgba(147,51,234,0.45)" }}>
-                            <Tag size={11} style={{ color: GOLD }} />
-                            <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: GOLD }}>
-                              {isDualPackage(country.code)
-                                ? selectedPackage === "prime" ? "Velora Gold ⭐" : "Velora Platinum"
-                                : "Registration Fee"}
-                            </span>
-                          </div>
-                          <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full"
-                            style={{ background: "rgba(251,191,36,0.08)", border: "1px solid rgba(251,191,36,0.25)" }}>
-                            <Clock size={10} className="text-amber-400 animate-pulse" />
-                            <span className="text-[10px] font-bold text-amber-400">One-time only</span>
-                          </div>
+                      <div className="relative z-10">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full mb-4"
+                          style={{ background: "rgba(147,51,234,0.12)", border: "1px solid rgba(147,51,234,0.3)" }}>
+                          <Tag size={11} style={{ color: GOLD }} />
+                          <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: GOLD }}>
+                            {isDualPackage(country.code) ? (selectedPackage === "prime" ? "Velora Gold" : "Velora Platinum") : "Registration Fee"}
+                          </span>
                         </div>
 
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-2 text-center">Amount to Transfer</p>
-
-                        {/* Clean price display */}
-                        <div className="flex flex-col items-center mb-1">
-                          <div className="flex items-end gap-1">
-                            <span className="text-2xl font-bold mb-1.5" style={{ color: GOLD }}>{country.symbol}</span>
-                            <span className="text-7xl font-black text-white leading-none tracking-tight">{effectiveAmount.toLocaleString()}</span>
-                          </div>
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-white/25 mb-3">Amount to Transfer</p>
+                        <div className="flex items-end justify-center gap-1 mb-2">
+                          <span className="text-3xl font-bold mb-2" style={{ color: GOLD }}>{country.symbol}</span>
+                          <span className="text-8xl font-black text-white leading-none tracking-tight">{effectiveAmount.toLocaleString()}</span>
                         </div>
-
-                        <p className="text-xs text-white/25 text-center mb-4">{country.currency} · One-time payment · Lifetime access</p>
+                        <p className="text-xs text-white/20 mb-5">{country.currency} · One-time payment · Lifetime access</p>
 
                         {/* Welcome bonus */}
-                        <div className="flex justify-center mb-2.5">
-                          <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl w-full max-w-sm justify-center"
-                            style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
-                            <Gift size={13} style={{ color: "#86efac" }} />
-                            <span className="text-[11px] font-bold text-green-300">
-                              Welcome Bonus: {country.symbol}{welcomeBonus(country, selectedPackage).toLocaleString()} {country.currency} after activation
-                            </span>
-                          </div>
+                        <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl mb-3"
+                          style={{ background: "rgba(34,197,94,0.06)", border: "1px solid rgba(34,197,94,0.15)" }}>
+                          <Gift size={14} style={{ color: "#86efac" }} />
+                          <span className="text-xs font-bold text-green-300">
+                            Welcome Bonus: {country.symbol}{welcomeBonus(country, selectedPackage).toLocaleString()} {country.currency}
+                          </span>
                         </div>
 
-                        {/* Fee increase urgency */}
-                        <div className="flex justify-center mb-4">
-                          <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl w-full max-w-sm justify-center"
-                            style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)" }}>
-                            <TrendingUp size={13} className="text-red-400 flex-shrink-0" />
-                            <span className="text-[11px] font-bold uppercase tracking-wide text-red-300">
-                              Glam fee increases to {country.symbol}{(country.primeAmount ? Math.round(country.primeAmount * 1.05) : Math.round(country.amount * 1.5)).toLocaleString()} {country.currency} soon
-                            </span>
-                          </div>
+                        {/* Urgency */}
+                        <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl"
+                          style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)" }}>
+                          <TrendingUp size={14} className="text-red-400 flex-shrink-0" />
+                          <span className="text-[11px] font-bold uppercase tracking-wide text-red-300">
+                            Velora fee increases to {country.symbol}{(country.primeAmount ? Math.round(country.primeAmount * 1.05) : Math.round(country.amount * 1.5)).toLocaleString()} {country.currency} soon
+                          </span>
                         </div>
-
-                        <button
-                          onClick={() => setStep("form")}
-                          className="flex items-center gap-1.5 text-xs font-semibold transition-colors hover:opacity-80 mx-auto"
-                          style={{ color: "rgba(255,255,255,0.25)" }}
-                        >
-                          ← Wrong country? Go back to edit details
-                        </button>
                       </div>
+                    </div>
 
-                      {/* ── Bank Transfer Details (country-specific) ── */}
-                      {(() => {
-                        const options = PAYMENT_DETAILS[country.code] || PAYMENT_DETAILS["NG"];
-                        if (!options) return (
-                          <div className="rounded-2xl p-5 mb-5 border border-white/[0.07] text-center"
-                            style={{ background: "rgba(255,255,255,0.02)" }}>
-                            <p className="text-xs text-white/40 mb-2">No direct transfer details yet for {country.name}.</p>
-                            <p className="text-xs text-white/40">Contact support via the chat bubble →</p>
-                          </div>
-                        );
-                        return (
-                          <div className="rounded-2xl mb-5 border overflow-hidden"
-                            style={{ borderColor: "rgba(147,51,234,0.2)", background: "rgba(147,51,234,0.03)" }}>
-                            {/* Header */}
-                            <div className="px-5 py-3 border-b flex items-center justify-between"
-                              style={{ borderColor: "rgba(147,51,234,0.15)", background: "rgba(147,51,234,0.07)" }}>
-                              <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-                                Bank Transfer Details
-                              </span>
-                              <span className="text-[10px] text-white/35">{country.flag} {country.name}</span>
-                            </div>
-                            {/* Options */}
-                            <div className="divide-y" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
-                              {options.map((opt, idx) => (
-                                <PaymentOptionRow key={idx} opt={opt} idx={idx} total={options.length} />
-                              ))}
-                            </div>
-                            {/* Footer instruction */}
-                            <div className="px-5 py-3 border-t text-center"
-                              style={{ borderColor: "rgba(147,51,234,0.15)", background: "rgba(147,51,234,0.04)" }}>
-                              <p className="text-[11px] text-white/40 leading-relaxed">
-                                Transfer exactly <strong style={{ color: GOLD }}>{feeLabel}</strong> to the account above, then tap <strong className="text-white/60">"Upload Payment Receipt"</strong> and send your screenshot.
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })()}
-
-                      {/* Benefits grid */}
-                      <div className="grid grid-cols-2 gap-3 mb-5">
-                        {benefits.map((b, i) => (
-                          <div key={i} className="flex items-center gap-2 text-xs text-white/50">
-                            <CheckCircle size={11} style={{ color: GOLD, flexShrink: 0 }} />
-                            {b}
-                          </div>
-                        ))}
-                      </div>
-
-
-                      {/* All users — unified receipt upload CTA */}
-                      <button
-                        onClick={() => setStep("receipt")}
-                        className="btn-gold w-full py-4 text-[15px] font-bold flex items-center justify-center gap-2 mb-3"
-                        style={{ borderRadius: "12px" }}
-                      >
-                        <Upload size={16} />
-                        I've Paid — Upload My Receipt
-                      </button>
-                      <p className="text-center text-[11px] text-white/30 mb-3 leading-relaxed">
-                        Transfer <strong style={{ color: GOLD }}>{feeLabel}</strong> to the account above, upload your payment screenshot, and your account will be activated within 24 hours.
+                    {/* Social proof */}
+                    <div className="flex items-center gap-2 px-1">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" style={{ animationDuration: "1.2s" }} />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
+                      </span>
+                      <p className="text-xs text-white/40">
+                        <span className="text-white font-semibold">{liveSignups.toLocaleString()}</span> people registered today
                       </p>
+                    </div>
 
+                    {/* Bank Transfer Details */}
+                    {(() => {
+                      const options = PAYMENT_DETAILS[country.code] || PAYMENT_DETAILS["NG"];
+                      if (!options) return (
+                        <div className="rounded-2xl p-5 border border-white/[0.05] text-center" style={{ background: "rgba(255,255,255,0.02)" }}>
+                          <p className="text-xs text-white/35 mb-2">No direct transfer details yet for {country.name}.</p>
+                          <p className="text-xs text-white/35">Contact support via WhatsApp below</p>
+                        </div>
+                      );
+                      return (
+                        <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "rgba(147,51,234,0.15)", background: "rgba(147,51,234,0.02)" }}>
+                          <div className="px-5 py-3 border-b flex items-center justify-between" style={{ borderColor: "rgba(147,51,234,0.1)", background: "rgba(147,51,234,0.05)" }}>
+                            <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>Bank Transfer Details</span>
+                            <span className="text-[10px] text-white/30">{country.flag} {country.name}</span>
+                          </div>
+                          <div className="divide-y" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
+                            {options.map((opt, idx) => (
+                              <PaymentOptionRow key={idx} opt={opt} idx={idx} total={options.length} />
+                            ))}
+                          </div>
+                          <div className="px-5 py-3 border-t text-center" style={{ borderColor: "rgba(147,51,234,0.1)", background: "rgba(147,51,234,0.03)" }}>
+                            <p className="text-[11px] text-white/30 leading-relaxed">
+                              Transfer exactly <strong style={{ color: GOLD }}>{feeLabel}</strong> to the account above, then upload your receipt.
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })()}
 
-                      {/* WhatsApp help button */}
-                      <a
-                        href={`https://wa.me/2348134513137?text=${encodeURIComponent(
-                          `Hi, I'm ${form.fullName} (${form.email}) from ${country.name} and I want to complete my Velora registration payment of ${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}${isDualPackage(country.code) ? ` (${selectedPackage === "prime" ? "Velora Gold" : "Velora Platinum"} plan)` : ""}.`
-                        )}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-full py-3 text-sm font-bold flex items-center justify-center gap-2 mb-3 transition-transform hover:scale-[1.02]"
+                    {/* Benefits */}
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {benefits.map((b, i) => (
+                        <div key={i} className="flex items-center gap-2 text-xs text-white/40 py-1">
+                          <CheckCircle size={12} style={{ color: GOLD, flexShrink: 0 }} />
+                          {b}
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* CTA */}
+                    <button
+                      onClick={() => setStep("receipt")}
+                      className="w-full py-4 text-[15px] font-bold flex items-center justify-center gap-2 transition-all hover:brightness-110"
+                      style={{ borderRadius: "14px", background: "#9333EA", color: "#fff", boxShadow: "0 4px 20px rgba(147,51,234,0.3)" }}
+                    >
+                      <Upload size={16} />
+                      I've Paid — Upload My Receipt
+                    </button>
+
+                    {/* WhatsApp */}
+                    <a
+                      href={`https://wa.me/2348134513137?text=${encodeURIComponent(
+                        `Hi, I'm ${form.fullName} (${form.email}) from ${country.name} and I want to complete my Velora registration payment of ${country.symbol}${effectiveAmount.toLocaleString()} ${country.currency}${isDualPackage(country.code) ? ` (${selectedPackage === "prime" ? "Velora Gold" : "Velora Platinum"} plan)` : ""}.`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full py-3 text-sm font-bold flex items-center justify-center gap-2 transition-transform hover:scale-[1.02]"
+                      style={{ borderRadius: "14px", background: "#25D366", color: "#fff", boxShadow: "0 4px 14px rgba(37,211,102,0.3)" }}
+                    >
+                      <MessageCircle size={16} />
+                      Message Us on WhatsApp
+                    </a>
+
+                    <button onClick={() => setStep("form")} className="w-full text-center text-xs text-white/20 hover:text-white/40 transition-colors">
+                      ← Edit your details
+                    </button>
+                  </div>
+                )}
+
+                {/* ── STEP 3: RECEIPT UPLOAD ── */}
+                {step === "receipt" && (
+                  <div className="rounded-3xl border border-white/[0.06] overflow-hidden" style={{ background: "rgba(255,255,255,0.02)", backdropFilter: "blur(20px)" }}>
+                    <div className="px-6 pt-7 pb-5 border-b border-white/[0.05]">
+                      <h1 className="text-xl font-black text-white mb-1">Upload your receipt</h1>
+                      <p className="text-sm text-white/35">Take a clear photo or screenshot of your bank transfer confirmation.</p>
+                    </div>
+                    <div className="px-6 py-6">
+                      {/* Dropzone */}
+                      <label className="block rounded-2xl border-2 border-dashed cursor-pointer transition-all mb-5"
                         style={{
-                          borderRadius: "12px",
-                          background: "#25D366",
-                          color: "#fff",
-                          boxShadow: "0 4px 14px rgba(37,211,102,0.35)",
-                        }}
-                      >
-                        <MessageCircle size={16} />
-                        Message Us on WhatsApp
-                      </a>
-
-                      <button
-                        onClick={() => setStep("form")}
-                        className="w-full text-center text-xs text-white/25 hover:text-white/55 transition-colors"
-                      >
-                        ← Edit your details
-                      </button>
-                    </>
-                  )}
-
-                  {/* ── STEP 3: RECEIPT UPLOAD ── */}
-                  {step === "receipt" && (
-                    <>
-                      <div className="mb-8">
-                        <h1 className="text-2xl font-black text-white mb-1.5">Upload your receipt</h1>
-                        <p className="text-sm text-white/40">Take a clear photo or screenshot of your bank transfer confirmation.</p>
-                      </div>
-
-                      {/* Receipt upload dropzone */}
-                      <label
-                        className="block rounded-2xl border-2 border-dashed cursor-pointer transition-all mb-5"
-                        style={{
-                          borderColor: receiptDataUrl ? GOLD : "rgba(255,255,255,0.12)",
-                          background: receiptDataUrl ? "rgba(147,51,234,0.04)" : "rgba(255,255,255,0.02)",
-                        }}
-                      >
-                        <input
-                          type="file"
-                          accept="image/*,application/pdf"
-                          className="sr-only"
-                          onChange={handleFileChange}
-                        />
+                          borderColor: receiptDataUrl ? "rgba(147,51,234,0.4)" : "rgba(255,255,255,0.08)",
+                          background: receiptDataUrl ? "rgba(147,51,234,0.03)" : "rgba(255,255,255,0.01)",
+                        }}>
+                        <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={handleFileChange} />
                         {receiptDataUrl ? (
                           <div className="p-4">
                             {receiptDataUrl.startsWith("data:image") ? (
-                              <img
-                                src={receiptDataUrl}
-                                alt="Receipt preview"
-                                className="w-full max-h-52 object-contain rounded-xl"
-                              />
+                              <img src={receiptDataUrl} alt="Receipt preview" className="w-full max-h-52 object-contain rounded-xl" />
                             ) : (
                               <div className="flex flex-col items-center py-8 text-center">
                                 <Image size={36} style={{ color: GOLD }} className="mb-3" />
                                 <p className="text-sm font-semibold text-white">File uploaded</p>
-                                <p className="text-xs text-white/35 mt-1">PDF document</p>
+                                <p className="text-xs text-white/30 mt-1">PDF document</p>
                               </div>
                             )}
-                            <p className="text-center text-xs mt-3" style={{ color: GOLD }}>
-                              Tap to change receipt
-                            </p>
+                            <p className="text-center text-xs mt-3" style={{ color: GOLD }}>Tap to change receipt</p>
                           </div>
                         ) : (
-                          <div className="flex flex-col items-center py-12 px-6 text-center">
-                            <div
-                              className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
-                              style={{ background: "rgba(147,51,234,0.08)" }}
-                            >
-                              <Upload size={24} style={{ color: GOLD }} />
+                          <div className="flex flex-col items-center py-14 px-6 text-center">
+                            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style={{ background: "rgba(147,51,234,0.08)" }}>
+                              <Upload size={28} style={{ color: GOLD }} />
                             </div>
                             <p className="font-semibold text-white text-sm mb-1">Tap to upload receipt</p>
-                            <p className="text-xs text-white/30">JPG, PNG, or PDF · Max 8 MB</p>
+                            <p className="text-xs text-white/25">JPG, PNG, or PDF · Max 8 MB</p>
                           </div>
                         )}
                       </label>
 
-                      {/* Sender name — required */}
+                      {/* Sender name */}
                       <div className="mb-5">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1.5 block">
-                          Sender Name (Required)
-                        </label>
+                        <label className="text-[11px] font-semibold uppercase tracking-wider text-white/35 mb-2 block">Sender Name (Required)</label>
                         <input
                           type="text"
                           placeholder="Enter the name on the bank transfer receipt"
                           value={senderName}
                           onChange={(e) => setSenderName(e.target.value)}
-                          className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none focus:border-yellow-500/40 transition-all"
+                          className="w-full bg-white/[0.03] border border-white/[0.06] rounded-xl px-4 py-3 text-white text-sm placeholder-white/15 outline-none focus:border-purple-500/40 transition-all"
                         />
-                        <p className="text-[10px] text-white/25 mt-1.5">This is the name that appears on the bank transfer receipt — it helps the admin verify your payment.</p>
+                        <p className="text-[10px] text-white/20 mt-1.5">This is the name on the bank transfer receipt — it helps the admin verify your payment.</p>
                       </div>
 
-                      {/* Optional note */}
+                      {/* Note */}
                       <div className="mb-5">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-1.5 block">
-                          Note to Admin (optional)
-                        </label>
+                        <label className="text-[11px] font-semibold uppercase tracking-wider text-white/35 mb-2 block">Note to Admin (optional)</label>
                         <textarea
                           rows={2}
-                          placeholder="e.g. I transferred ₦14,000 on 11 Apr, 2026 at 3pm"
+                          placeholder="e.g. I transferred ₦9,000 on 22 Jun, 2026 at 3pm"
                           value={receiptNote}
                           onChange={(e) => setReceiptNote(e.target.value)}
-                          className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 outline-none focus:border-yellow-500/40 transition-all resize-none"
+                          className="w-full bg-white/[0.03] border border-white/[0.06] rounded-xl px-4 py-3 text-white text-sm placeholder-white/15 outline-none focus:border-purple-500/40 transition-all resize-none"
                         />
                       </div>
 
@@ -1391,90 +1150,71 @@ export default function Register() {
                       <button
                         onClick={handleReceiptSubmit}
                         disabled={loading || !receiptDataUrl}
-                        className="btn-gold w-full py-4 text-[14px] font-bold flex items-center justify-center gap-2 mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
-                        style={{ borderRadius: "12px" }}
+                        className="w-full py-4 text-[14px] font-bold flex items-center justify-center gap-2 mb-3 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:brightness-110"
+                        style={{ borderRadius: "14px", background: "#9333EA", color: "#fff", boxShadow: "0 4px 20px rgba(147,51,234,0.3)" }}
                       >
                         {loading ? <Loader2 size={17} className="animate-spin" /> : <>Submit Receipt <ArrowRight size={14} /></>}
                       </button>
 
-                      <button
-                        onClick={() => setStep("payment")}
-                        className="w-full text-center text-xs text-white/25 hover:text-white/55 transition-colors"
-                      >
+                      <button onClick={() => setStep("payment")} className="w-full text-center text-xs text-white/20 hover:text-white/40 transition-colors">
                         ← Back to payment details
                       </button>
-                    </>
-                  )}
+                    </div>
+                  </div>
+                )}
 
-                  {/* ── STEP 4: SUCCESS / PENDING ── */}
-                  {step === "success" && (
+                {/* ── STEP 4: SUCCESS ── */}
+                {step === "success" && (
+                  <div className="flex flex-col items-center text-center py-10 max-w-lg mx-auto">
                     <motion.div
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="flex flex-col items-center text-center py-8 max-w-lg mx-auto"
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: "spring", stiffness: 160, delay: 0.15 }}
+                      className="w-20 h-20 rounded-2xl flex items-center justify-center mb-7"
+                      style={{ background: "rgba(147,51,234,0.08)", border: "1px solid rgba(147,51,234,0.3)" }}
                     >
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ type: "spring", stiffness: 160, delay: 0.15 }}
-                        className="w-20 h-20 rounded-full flex items-center justify-center mb-7"
-                        style={{
-                          background: "rgba(147,51,234,0.08)",
-                          border: `2px solid ${GOLD}`,
-                          boxShadow: `0 0 40px rgba(147,51,234,0.18)`,
-                        }}
-                      >
-                        <Clock size={38} style={{ color: GOLD }} />
-                      </motion.div>
-
-                      <h2 className="text-3xl font-black text-white mb-3">Receipt Submitted!</h2>
-                      <p className="text-white/50 text-sm leading-relaxed mb-2 max-w-xs">
-                        Your payment receipt is now under review. We'll verify and activate your account within <strong className="text-white/70">24 hours.</strong>
-                      </p>
-                      <p className="text-white/30 text-xs mb-10">
-                        Confirmation will be sent to{" "}
-                        <span className="text-white/60 font-medium">{form.email}</span>
-                      </p>
-
-                      <div
-                        className="w-full rounded-2xl p-6 border border-white/[0.07] mb-8 text-left"
-                        style={{ background: "rgba(255,255,255,0.025)" }}
-                      >
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/25 mb-4">What happens next</p>
-                        <ul className="space-y-4">
-                          {[
-                            "Our team reviews your receipt (within 24 hours)",
-                            "You receive your User Key via email once approved",
-                            "Download the Velora app and log in with your key",
-                            "All 8 income streams unlock instantly on approval",
-                          ].map((s, i) => (
-                            <li key={i} className="flex items-center gap-3 text-sm text-white/55">
-                              <span
-                                className="w-5 h-5 rounded-full flex-shrink-0 text-[10px] font-bold flex items-center justify-center"
-                                style={{ background: "rgba(147,51,234,0.15)", color: GOLD }}
-                              >
-                                {i + 1}
-                              </span>
-                              {s}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <Link
-                        href="/"
-                        className="btn-gold inline-flex items-center gap-2 px-8 py-3.5 text-sm"
-                        style={{ borderRadius: "12px" }}
-                      >
-                        Back to Home <ArrowRight size={14} />
-                      </Link>
+                      <Clock size={38} style={{ color: GOLD }} />
                     </motion.div>
-                  )}
 
-                </motion.div>
-              </AnimatePresence>
-            </div>
+                    <h2 className="text-3xl font-black text-white mb-3">Receipt Submitted!</h2>
+                    <p className="text-white/40 text-sm leading-relaxed mb-2 max-w-xs">
+                      Your payment receipt is now under review. We'll verify and activate your account within <strong className="text-white/60">24 hours.</strong>
+                    </p>
+                    <p className="text-white/25 text-xs mb-10">
+                      Confirmation will be sent to <span className="text-white/50 font-medium">{form.email}</span>
+                    </p>
 
+                    <div className="w-full rounded-2xl p-6 border border-white/[0.06] mb-8 text-left" style={{ background: "rgba(255,255,255,0.02)" }}>
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-white/20 mb-4">What happens next</p>
+                      <ul className="space-y-4">
+                        {[
+                          "Our team reviews your receipt (within 24 hours)",
+                          "You receive your User Key via email once approved",
+                          "Download the Velora app and log in with your key",
+                          "All 8 income streams unlock instantly on approval",
+                        ].map((s, i) => (
+                          <li key={i} className="flex items-center gap-3 text-sm text-white/45">
+                            <span className="w-6 h-6 rounded-full flex-shrink-0 text-[10px] font-bold flex items-center justify-center" style={{ background: "rgba(147,51,234,0.12)", color: GOLD }}>
+                              {i + 1}
+                            </span>
+                            {s}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <Link
+                      href="/"
+                      className="inline-flex items-center gap-2 px-8 py-3.5 text-sm font-bold transition-all hover:brightness-110"
+                      style={{ borderRadius: "14px", background: "#9333EA", color: "#fff", boxShadow: "0 4px 20px rgba(147,51,234,0.3)" }}
+                    >
+                      Back to Home <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                )}
+
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>

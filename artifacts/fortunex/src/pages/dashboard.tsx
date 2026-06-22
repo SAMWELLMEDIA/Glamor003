@@ -222,7 +222,7 @@ export default function Dashboard() {
       .catch(() => {});
   }, []);
 
-  /* ── Poll for delivered Glam Keys ── */
+  /* ── Poll for delivered Velora Keys ── */
   useEffect(() => {
     const phone = user?.phone;
     if (!phone) return;
@@ -284,7 +284,7 @@ export default function Dashboard() {
     { id: "overview"  as const, label: "Overview"        },
     { id: "tutorials" as const, label: "Tutorials"       },
     { id: "earn"      as const, label: "How to Earn"     },
-    { id: "purchase"  as const, label: "Purchase Glam Key" },
+    { id: "purchase"  as const, label: "Purchase Velora Key" },
   ];
 
   return (
@@ -307,7 +307,7 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center gap-3">
-            {/* ── Glam Key notification bell ── */}
+            {/* ── Velora Key notification bell ── */}
             <button
               onClick={handleBellClick}
               className="relative flex items-center justify-center w-9 h-9 rounded-xl transition-all"
@@ -527,7 +527,7 @@ export default function Dashboard() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "rgba(255,255,255,0.3)" }}>Welcome Bonus</p>
-                <p className="text-lg font-black truncate" style={{ color: GOLD }}>{(user.package === "Glam Prime" || user.package === "Velora Gold") ? "₦12,000 NGN" : "₦8,000 NGN"}</p>
+                <p className="text-lg font-black truncate" style={{ color: GOLD }}>{(user.package === "Velora Gold") ? "₦12,000 NGN" : "₦8,000 NGN"}</p>
                 <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.35)" }}>Locked — available after platform launch</p>
               </div>
               <span className="text-[10px] font-bold px-2.5 py-1 rounded-full flex-shrink-0" style={{ background: "rgba(147,51,234,0.12)", color: GOLD, border: "1px solid rgba(147,51,234,0.2)" }}>
@@ -550,7 +550,7 @@ export default function Dashboard() {
                   { label: "Email",     value: user.email    },
                   { label: "Phone",     value: user.phone    },
                   { label: "Country",   value: user.country  },
-                  { label: "Package",   value: `${user.package ?? "Standard"} — Lifetime Access` },
+                  { label: "Package",   value: `${user.package ?? "Velora Platinum"} — Lifetime Access` },
                 ].map((r) => (
                   <div key={r.label} className="flex items-center justify-between px-6 py-3.5" style={{ borderColor: "rgba(255,255,255,0.04)" }}>
                     <span className="text-xs w-28 flex-shrink-0" style={{ color: "rgba(255,255,255,0.3)" }}>{r.label}</span>

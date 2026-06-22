@@ -129,8 +129,8 @@ export async function importMongoToPostgres(
     if (mongoUsers.length === 0) return { imported: 0, skipped: 0 };
 
     const mapped = mongoUsers.map((u) => {
-      const amountVal = u.amount || u.amount === 0 ? u.amount : 14000;
-      const parsedAmount = typeof amountVal === "string" ? parseInt(amountVal, 10) || 14000 : (typeof amountVal === "number" ? amountVal : 14000);
+      const amountVal = u.amount || u.amount === 0 ? u.amount : 9000;
+      const parsedAmount = typeof amountVal === "string" ? parseInt(amountVal, 10) || 9000 : (typeof amountVal === "number" ? amountVal : 9000);
       const created = u.createdAt || u.created_at || new Date().toISOString();
       const updated = u.updatedAt || u.updated_at || new Date().toISOString();
       return {
@@ -142,7 +142,7 @@ export async function importMongoToPostgres(
         countryCode: u.countryCode || u.country_code || "NG",
         currency: u.currency || "NGN",
         amount: parsedAmount,
-        package: u.package || "Standard",
+        package: u.package || "Velora Platinum",
         paymentStatus: u.paymentStatus || u.payment_status || "Pending",
         userKey: u.userKey || u.user_key || null,
         receiptUrl: u.receiptUrl || u.receipt_url || null,

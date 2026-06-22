@@ -33,27 +33,27 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
   <url>
-    <loc>https://glamour-site.com.ng/</loc>
+    <loc>https://velora.com/</loc>
     <priority>1.0</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/login</loc>
+    <loc>https://velora.com/login</loc>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/register</loc>
+    <loc>https://velora.com/register</loc>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/coming-soon</loc>
+    <loc>https://velora.com/coming-soon</loc>
     <priority>0.6</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/dashboard</loc>
+    <loc>https://velora.com/dashboard</loc>
     <priority>0.7</priority>
   </url>
 
@@ -67,7 +67,7 @@ Disallow: /payment-callback
 Disallow: /payment-pending
 Disallow: /thank-you
 
-Sitemap: https://glamour-site.com.ng/sitemap.xml
+Sitemap: https://velora.com/sitemap.xml
 `;
 
 app.get("/sitemap.xml", (_req, res) => {
@@ -83,7 +83,7 @@ app.get("/robots.txt", (_req, res) => {
 });
 
 app.get("/api", (_req, res) => {
-  res.json({ status: "ok", service: "Glamour API" });
+  res.json({ status: "ok", service: "Velora API" });
 });
 
 app.use("/api", router);

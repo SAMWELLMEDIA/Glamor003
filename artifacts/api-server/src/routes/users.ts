@@ -17,15 +17,15 @@ router.post("/register", async (req, res) => {
     }
 
     // Validate and bind NGN package amounts to package names
-    const VALID_NGN_AMOUNTS = [14000, 20000] as const;
-    let validatedAmount = amount || 14000;
-    let validatedPackage = pkg || "Standard";
+    const VALID_NGN_AMOUNTS = [9000, 14500] as const;
+    let validatedAmount = amount || 9000;
+    let validatedPackage = pkg || "Velora Platinum";
     if (currency === "NGN" || countryCode === "NG") {
-      if (!VALID_NGN_AMOUNTS.includes(validatedAmount as 14000 | 20000)) {
-        return res.status(400).json({ error: "Invalid amount for Nigerian registration. Must be ₦14,000 (Standard) or ₦20,000 (Glam Prime)." });
+      if (!VALID_NGN_AMOUNTS.includes(validatedAmount as 9000 | 14500)) {
+        return res.status(400).json({ error: "Invalid amount for Nigerian registration. Must be ₦9,000 (Velora Platinum) or ₦14,500 (Velora Gold)." });
       }
       // Enforce package/amount binding
-      validatedPackage = validatedAmount === 20000 ? "Glam Prime" : "Standard";
+      validatedPackage = validatedAmount === 14500 ? "Velora Gold" : "Velora Platinum";
     }
 
     const existing = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);

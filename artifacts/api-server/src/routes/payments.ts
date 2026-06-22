@@ -10,7 +10,7 @@ const router = Router();
 
 /* Korapay payment initiation is no longer used (all payments are manual bank transfer).
    Routes kept for webhook/verify compatibility but initiate will log a deprecation warning. */
-const VALID_NGN_AMOUNTS = new Set([14000, 20000]); // Standard and Glam Prime
+const VALID_NGN_AMOUNTS = new Set([9000, 14500]); // Velora Platinum and Velora Gold
 const USD_FALLBACK_AMOUNT = 10;
 
 function generateUserKey(): string {
@@ -31,9 +31,9 @@ router.post("/initiate", async (req: Request, res: Response) => {
     const secretKey = process.env["KORAPAY_SECRET_KEY"];
     if (!secretKey) return res.status(500).json({ error: "Payment provider not configured." });
 
-    const reference = `GLM-${Date.now()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+    const reference = `VLR-${Date.now()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
-    const appUrl = process.env["APP_URL"] || "https://glamour-site.com.ng";
+    const appUrl = process.env["APP_URL"] || "https://velora.com";
 
     // Korapay initiate is deprecated — all new registrations use manual bank transfer.
     // Kept for any legacy Korapay flows (webhook/verify still active).
@@ -41,10 +41,10 @@ router.post("/initiate", async (req: Request, res: Response) => {
 
     const chargeSupported = user.currency === "NGN" || user.currency === "USD";
     const chargeCurrency = chargeSupported ? user.currency : "USD";
-    // For NGN: use the user's stored package amount (14000 or 20000), validated on registration
+    // For NGN: use the user's stored package amount (9000 or 14500), validated on registration
     const chargeAmount = chargeSupported
       ? (user.currency === "NGN"
-          ? (VALID_NGN_AMOUNTS.has(user.amount) ? user.amount : 14000)
+          ? (VALID_NGN_AMOUNTS.has(user.amount) ? user.amount : 9000)
           : user.amount)
       : USD_FALLBACK_AMOUNT;
     // Do NOT overwrite the stored amount — it reflects the user's chosen package

@@ -51,8 +51,8 @@ router.post("/users/import", async (req, res) => {
           country: u.country,
           countryCode: u.countryCode || "NG",
           currency: u.currency || "NGN",
-          amount: u.amount || 14000,
-          package: "Standard",
+          amount: u.amount || 9000,
+          package: "Velora Platinum",
           paymentStatus: "Pending",
         });
         inserted.push(u.email);
@@ -80,7 +80,7 @@ router.get("/users", async (req, res) => {
     if (country) {
       conditions.push(ilike(usersTable.country, `%${country}%`));
     }
-    if (pkg === "Standard" || pkg === "Glam Prime") {
+    if (pkg === "Velora Platinum" || pkg === "Velora Gold") {
       conditions.push(eq(usersTable.package, pkg));
     }
     if (search) {
@@ -394,7 +394,7 @@ router.post("/email/test", async (req, res) => {
     else if (!template) return res.status(400).json({ error: "Missing 'template'" });
     else return res.status(400).json({ error: `Unknown template: ${template}` });
 
-    const emailSubject = subject || "Test Email from Glamour Platform";
+    const emailSubject = subject || "Test Email from Velora";
     const { sent, failed, byProvider } = await sendBatchEmails([{ to, subject: emailSubject, html: emailHtml! }]);
     return res.json({ sent, failed, byProvider, to, template });
   } catch (err) {
@@ -438,7 +438,7 @@ router.post("/email/send", async (req, res) => {
       return res.json({ sent: 0, failed: 0, skipped: 0, total: 0, message: "No recipients found" });
     }
 
-    const emailSubject = subject || "Message from Glamour Platform";
+    const emailSubject = subject || "Message from Velora";
     const batch: { to: string; subject: string; html: string }[] = [];
     let skipped = 0;
 
@@ -541,7 +541,7 @@ router.post("/launch-email", async (req, res) => {
       const password = u.userKey.replace(/^FX-/, "fx-");
       batch.push({
         to: u.email,
-        subject: "🎉 Glamour is Now Live — Your Access Credentials Inside",
+        subject: "🎉 Velora is Now Live — Your Access Credentials Inside",
         html: launchEmailHtml(u.fullName, u.email, password, officialUrl),
       });
     }
@@ -583,7 +583,7 @@ router.post("/coupons/:id/deliver", async (req, res) => {
       return res.status(400).json({ error: "couponCodes array is required" });
     }
     const trimmed = couponCodes.map((c: string) => String(c).trim()).filter(Boolean);
-    if (trimmed.length === 0) return res.status(400).json({ error: "At least one Glam Key code is required" });
+    if (trimmed.length === 0) return res.status(400).json({ error: "At least one Velora Key code is required" });
 
     const [order] = await db
       .update(couponOrdersTable)
@@ -593,7 +593,7 @@ router.post("/coupons/:id/deliver", async (req, res) => {
 
     if (!order) return res.status(404).json({ error: "Order not found" });
 
-    logger.info({ id: order.id, whatsapp: order.whatsapp, count: trimmed.length }, "Glam Key marked delivered — deliver via WhatsApp");
+    logger.info({ id: order.id, whatsapp: order.whatsapp, count: trimmed.length }, "Velora Key marked delivered — deliver via WhatsApp");
     return res.json({ success: true, order });
   } catch (err) {
     logger.error({ err }, "Admin deliver coupon error");
@@ -749,8 +749,8 @@ router.post("/mongo/import", async (_req, res) => {
             country: u.country,
             countryCode: u.countryCode || "NG",
             currency: u.currency || "NGN",
-            amount: u.amount || 14000,
-            package: u.package || "Standard",
+            amount: u.amount || 9000,
+            package: u.package || "Velora Platinum",
             paymentStatus: u.paymentStatus || "Pending",
             userKey: u.userKey || null,
             receiptUrl: u.receiptUrl || null,

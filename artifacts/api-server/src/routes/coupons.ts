@@ -21,10 +21,10 @@ router.post("/order", async (req, res) => {
 
     try { await sendAdminCouponAlert(fullName.trim(), whatsapp.trim(), qty); } catch {}
 
-    logger.info({ id: order.id, whatsapp, qty }, "Glam Key order submitted");
+    logger.info({ id: order.id, whatsapp, qty }, "Velora Key order submitted");
     return res.json({ success: true, id: order.id });
   } catch (err) {
-    logger.error({ err }, "Glam Key order error");
+    logger.error({ err }, "Velora Key order error");
     return res.status(500).json({ error: "Server error" });
   }
 });
@@ -44,7 +44,7 @@ router.get("/orders", async (req, res) => {
       .orderBy(couponOrdersTable.createdAt);
     return res.json({ orders });
   } catch (err) {
-    logger.error({ err }, "Glam Key orders fetch error");
+    logger.error({ err }, "Velora Key orders fetch error");
     return res.status(500).json({ error: "Server error" });
   }
 });

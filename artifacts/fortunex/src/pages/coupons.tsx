@@ -9,7 +9,7 @@ const GOLD    = "#9333EA";
 const BG      = "#08000F";
 const BASE    = (import.meta as any).env?.BASE_URL ?? "/";
 const API_URL = `${BASE}api/coupons/order`;
-const PRICE   = 14000;
+const PRICE   = 9000;
 
 const OPAY_DETAILS = [
   { label: "Bank",           value: "Opay"          },
@@ -102,9 +102,9 @@ export default function CouponsPage() {
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(147,51,234,0.1)", border: "1px solid rgba(147,51,234,0.25)" }}>
             <KeyRound size={28} style={{ color: GOLD }} />
           </div>
-          <h1 className="text-2xl font-black text-white mb-2">Buy Glam Keys</h1>
+          <h1 className="text-2xl font-black text-white mb-2">Buy Velora Keys</h1>
           <p className="text-sm" style={{ color: "rgba(255,255,255,0.45)" }}>
-            Share your Glam Key with new members during registration. They get a discount — you earn a referral bonus.
+            Share your Velora Key with new members during registration. They get a discount — you earn a referral bonus.
           </p>
         </div>
 
@@ -119,7 +119,7 @@ export default function CouponsPage() {
               </div>
               <h2 className="text-xl font-black mb-2" style={{ color: "#4ade80" }}>Order Received!</h2>
               <p className="text-sm mb-1" style={{ color: "rgba(255,255,255,0.5)" }}>
-                Your payment receipt has been submitted. We'll deliver your <strong className="text-white">{quantity} Glam Key{quantity > 1 ? "s" : ""}</strong> to you on WhatsApp shortly.
+                Your payment receipt has been submitted. We'll deliver your <strong className="text-white">{quantity} Velora Key{quantity > 1 ? "s" : ""}</strong> to you on WhatsApp shortly.
               </p>
               <p className="text-xs mb-6" style={{ color: "rgba(255,255,255,0.3)" }}>WhatsApp: {whatsapp}</p>
               <button onClick={() => navigate("/dashboard")}
@@ -164,7 +164,7 @@ export default function CouponsPage() {
 
                     {/* Quantity + price picker */}
                     <div className="rounded-2xl p-4" style={{ background: "rgba(147,51,234,0.05)", border: "1px solid rgba(147,51,234,0.15)" }}>
-                      <p className="text-[9px] font-bold uppercase tracking-widest mb-3" style={{ color: "rgba(255,255,255,0.3)" }}>How many Glam Keys?</p>
+                      <p className="text-[9px] font-bold uppercase tracking-widest mb-3" style={{ color: "rgba(255,255,255,0.3)" }}>How many Velora Keys?</p>
                       <div className="flex items-center gap-4">
                         <button onClick={() => setQuantity(q => Math.max(1, q - 1))}
                           className="w-9 h-9 rounded-xl flex items-center justify-center transition-all hover:scale-110 active:scale-95"
@@ -230,7 +230,7 @@ export default function CouponsPage() {
                           className={inputCls} style={{ border: `1px solid ${errors.whatsapp ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.09)"}`, paddingLeft: 36 }} />
                       </div>
                       {errors.whatsapp && <p className="text-[11px] mt-1" style={{ color: "#f87171" }}>{errors.whatsapp}</p>}
-                      <p className="text-[11px] mt-1.5" style={{ color: "rgba(255,255,255,0.25)" }}>We'll deliver your Glam Key(s) to this WhatsApp number</p>
+                      <p className="text-[11px] mt-1.5" style={{ color: "rgba(255,255,255,0.25)" }}>We'll deliver your Velora Key(s) to this WhatsApp number</p>
                     </div>
                   </div>
                 </div>
@@ -250,7 +250,7 @@ export default function CouponsPage() {
                 <div className="rounded-2xl px-5 py-4 flex items-center justify-between" style={{ background: "rgba(147,51,234,0.06)", border: "1px solid rgba(147,51,234,0.2)" }}>
                   <div>
                     <p className="text-[9px] font-black uppercase tracking-widest mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>Your Order</p>
-                    <p className="text-sm font-black text-white">{quantity} Glam Key{quantity > 1 ? "s" : ""}</p>
+                    <p className="text-sm font-black text-white">{quantity} Velora Key{quantity > 1 ? "s" : ""}</p>
                   </div>
                   <p className="text-xl font-black" style={{ color: GOLD }}>{totalFmt}</p>
                 </div>
@@ -261,7 +261,7 @@ export default function CouponsPage() {
                   </div>
                   <div className="p-5 space-y-4">
                     <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
-                      Upload a screenshot or photo of your Opay transfer receipt. We'll confirm and send your Glam Key(s) via WhatsApp.
+                      Upload a screenshot or photo of your Opay transfer receipt. We'll confirm and send your Velora Key(s) via WhatsApp.
                     </p>
 
                     <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={handleFile} />
@@ -319,7 +319,7 @@ export default function CouponsPage() {
         <button onClick={() => navigate("/my-keys")}
           className="w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all hover:opacity-80"
           style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.5)" }}>
-          <Package size={14} /> View My Glam Key History
+          <Package size={14} /> View My Velora Key History
         </button>
 
         <p className="text-center text-xs pb-4" style={{ color: "rgba(255,255,255,0.15)" }}>

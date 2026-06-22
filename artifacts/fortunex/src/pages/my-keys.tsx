@@ -79,9 +79,9 @@ export default function MyKeysPage() {
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(147,51,234,0.1)", border: "1px solid rgba(147,51,234,0.25)" }}>
             <KeyRound size={28} style={{ color: GOLD }} />
           </div>
-          <h1 className="text-2xl font-black text-white mb-2">My Glam Keys</h1>
+          <h1 className="text-2xl font-black text-white mb-2">My Velora Keys</h1>
           <p className="text-sm" style={{ color: "rgba(255,255,255,0.45)" }}>
-            Enter your WhatsApp number to see all your Glam Key orders and deliveries.
+            Enter your WhatsApp number to see all your Velora Key orders and deliveries.
           </p>
         </div>
 
@@ -107,7 +107,7 @@ export default function MyKeysPage() {
               </button>
             </div>
             <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.25)" }}>
-              Use the same WhatsApp number you used when buying your Glam Keys.
+              Use the same WhatsApp number you used when buying your Velora Keys.
             </p>
           </div>
         </div>
@@ -131,11 +131,11 @@ export default function MyKeysPage() {
           <div className="text-center py-14" style={{ color: "rgba(255,255,255,0.2)" }}>
             <ShoppingBag size={40} className="mx-auto mb-3 opacity-30" />
             <p className="text-sm">No orders found</p>
-            <p className="text-xs mt-1 text-white/15">No Glam Key orders for {lastWa}</p>
+            <p className="text-xs mt-1 text-white/15">No Velora Key orders for {lastWa}</p>
             <button onClick={() => navigate("/coupons")}
               className="mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl font-black text-xs transition-all hover:opacity-90"
               style={{ background: `linear-gradient(135deg, ${GOLD}, #b8911f)`, color: BG }}>
-              <Plus size={13} /> Buy Your First Glam Key
+              <Plus size={13} /> Buy Your First Velora Key
             </button>
           </div>
         )}
@@ -181,7 +181,7 @@ export default function MyKeysPage() {
                       <div className="px-5 py-4">
                         <div className="flex items-center gap-3 mb-2">
                           <ShoppingBag size={14} style={{ color: GOLD, flexShrink: 0 }} />
-                          <p className="text-sm font-bold text-white">{o.quantity} Glam Key{o.quantity > 1 ? "s" : ""}</p>
+                          <p className="text-sm font-bold text-white">{o.quantity} Velora Key{o.quantity > 1 ? "s" : ""}</p>
                         </div>
                         <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.35)" }}>
                           Waiting for admin confirmation. You will receive your key(s) on WhatsApp at <span style={{ color: GOLD }}>{o.whatsapp}</span>.
@@ -214,7 +214,7 @@ export default function MyKeysPage() {
                         <div className="px-5 py-4 space-y-3">
                           <div className="flex items-center gap-3">
                             <KeyRound size={14} style={{ color: GOLD, flexShrink: 0 }} />
-                            <p className="text-sm font-bold text-white">{o.quantity} Glam Key{o.quantity > 1 ? "s" : ""}</p>
+                            <p className="text-sm font-bold text-white">{o.quantity} Velora Key{o.quantity > 1 ? "s" : ""}</p>
                           </div>
 
                           {/* Codes display — each key with copy */}
@@ -259,7 +259,7 @@ export default function MyKeysPage() {
         <button onClick={() => navigate("/coupons")}
           className="w-full py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98]"
           style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(147,51,234,0.25)", color: GOLD }}>
-          <ShoppingBag size={16} /> Buy More Glam Keys
+          <ShoppingBag size={16} /> Buy More Velora Keys
         </button>
 
         <p className="text-center text-xs pb-4" style={{ color: "rgba(255,255,255,0.15)" }}>

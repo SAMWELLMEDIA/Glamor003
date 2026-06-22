@@ -769,7 +769,7 @@ export default function Admin() {
   const [search,        setSearch]        = useState("");
   const [statusFilter,  setStatusFilter]  = useState<""|"Pending"|"Paid">("");
   const [countryFilter, setCountryFilter] = useState("");
-  const [packageFilter, setPackageFilter] = useState<""|"Velora Platinum"|"Velora Gold"|"Standard"|"Glam Prime">();
+  const [packageFilter, setPackageFilter] = useState<""|"Velora Platinum"|"Velora Gold">();
   const [countries,     setCountries]     = useState<string[]>([]);
   const [showEmailer,   setShowEmailer]   = useState(false);
   const [deletingId,    setDeletingId]    = useState<string|null>(null);
@@ -992,7 +992,7 @@ export default function Admin() {
     const codes = (couponInputs[id] || []).map(c => c.trim()).filter(Boolean);
     if (codes.length === 0) return;
     if (codes.length < qty) {
-      alert(`This order requires ${qty} Glam Key${qty > 1 ? "s" : ""}. You filled ${codes.length}. Please fill all ${qty} fields.`);
+      alert(`This order requires ${qty} Velora Key${qty > 1 ? "s" : ""}. You filled ${codes.length}. Please fill all ${qty} fields.`);
       return;
     }
     setCouponDelivering(id);
@@ -1497,11 +1497,8 @@ export default function Admin() {
                   className="border rounded-xl pl-9 pr-8 py-2.5 text-sm text-white outline-none appearance-none"
                   style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.07)" }}>
                   <option value="" style={{ background: "#0f172a" }}>All Packages</option>
-                  <option value="Standard"   style={{ background: "#0f172a" }}>Standard</option>
-                  <option value="Velora Gold" style={{ background: "#0f172a" }}>Velora Gold</option>
                   <option value="Velora Platinum" style={{ background: "#0f172a" }}>Velora Platinum</option>
-                  <option value="Glam Prime" style={{ background: "#0f172a" }}>Glam Prime (legacy)</option>
-                  <option value="Standard" style={{ background: "#0f172a" }}>Standard (legacy)</option>
+                  <option value="Velora Gold" style={{ background: "#0f172a" }}>Velora Gold</option>
                 </select>
                 <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
               </div>
@@ -1566,7 +1563,7 @@ export default function Admin() {
                                 <div>
                                   <p className="font-semibold text-white text-xs leading-none mb-0.5">{user.fullName}</p>
                                   <p className="text-white/30 text-[10px]">{user.country}</p>
-                                  {user.package === "Glam Prime" && (
+                                  {user.package === "Velora Gold" && (
                                     <span className="inline-flex items-center gap-0.5 text-[8px] font-bold px-1 py-0.5 rounded mt-0.5" style={{ background: "rgba(147,51,234,0.15)", color: "#9333EA", border: "1px solid rgba(147,51,234,0.3)" }}>
                                       <Crown size={7} /> PRIME
                                     </span>
@@ -1606,12 +1603,12 @@ export default function Admin() {
                             <td className="px-4 py-3 whitespace-nowrap">
                               <span
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"
-                                style={user.package === "Glam Prime"
+                                style={user.package === "Velora Gold"
                                   ? { background: "rgba(147,51,234,0.14)", color: GOLD, border: "1px solid rgba(147,51,234,0.3)" }
                                   : { background: "rgba(148,163,184,0.1)", color: "#94a3b8", border: "1px solid rgba(148,163,184,0.2)" }
                                 }>
                                 <Package size={8} />
-                                {user.package || "Standard"}
+                                {user.package || "Velora Platinum"}
                               </span>
                             </td>
 
@@ -2111,7 +2108,7 @@ export default function Admin() {
                   <Ticket size={18} style={{ color: GOLD }} />
                 </div>
                 <div>
-                  <h2 className="font-black text-white text-base">Glam Key Orders</h2>
+                  <h2 className="font-black text-white text-base">Velora Key Orders</h2>
                   <p className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>{couponOrders.filter(o=>o.status==="pending").length} pending · {couponOrders.filter(o=>o.status==="delivered").length} delivered</p>
                 </div>
               </div>
@@ -2134,7 +2131,7 @@ export default function Admin() {
               <div className="text-center py-24" style={{ color: "rgba(255,255,255,0.2)" }}>
                 <Package size={40} className="mx-auto mb-3 opacity-30" />
                 <p className="text-sm">No coupon orders yet</p>
-                <p className="text-xs mt-1 text-white/15">Orders appear here when members purchase Glam Keys</p>
+                <p className="text-xs mt-1 text-white/15">Orders appear here when members purchase Velora Keys</p>
               </div>
             )}
 
@@ -2173,7 +2170,7 @@ export default function Admin() {
                         {[
                           { label: "Name",      value: order.fullName                    },
                           { label: "WhatsApp",  value: order.whatsapp                    },
-                          { label: "Qty / Total", value: `${order.quantity} key${order.quantity > 1 ? "s" : ""} — ₦${(order.quantity * 14000).toLocaleString("en-NG")}` },
+                          { label: "Qty / Total", value: `${order.quantity} key${order.quantity > 1 ? "s" : ""} — ₦${(order.quantity * 9000).toLocaleString("en-NG")}` },
                         ].map(({ label, value }) => (
                           <div key={label}>
                             <p className="text-[9px] font-bold uppercase tracking-widest mb-0.5" style={{ color: "rgba(255,255,255,0.25)" }}>{label}</p>
@@ -2254,7 +2251,7 @@ export default function Admin() {
                                       newVals[activeIdx] = e.target.value;
                                       setCouponInputs(p => ({ ...p, [order.id]: newVals }));
                                     }}
-                                    placeholder="Enter Glam Key code"
+                                    placeholder="Enter Velora Key code"
                                     className="w-full px-4 py-2.5 pl-14 rounded-xl text-sm outline-none transition-colors"
                                     style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.9)", fontFamily: "Courier New, monospace", letterSpacing: 1 }}
                                     onFocus={e => (e.currentTarget.style.borderColor = "rgba(147,51,234,0.4)")}
@@ -2276,7 +2273,7 @@ export default function Admin() {
                             </button>
                           </div>
                           <p className="text-[10px] mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>
-                            Mark delivered then send {order.quantity} Glam Key{order.quantity > 1 ? "s" : ""} to <span style={{ color: GOLD }}>{order.whatsapp}</span> on WhatsApp.
+                            Mark delivered then send {order.quantity} Velora Key{order.quantity > 1 ? "s" : ""} to <span style={{ color: GOLD }}>{order.whatsapp}</span> on WhatsApp.
                           </p>
                         </div>
                       )}
@@ -2587,8 +2584,8 @@ export default function Admin() {
                         <td className="px-4 py-3" style={{ color: "rgba(255,255,255,0.5)" }}>{u.country || "—"}</td>
                         <td className="px-4 py-3">
                           <span className="px-2 py-0.5 rounded-full text-[9px] font-black"
-                            style={{ background: (u.package === "Glam Prime" || u.package === "prime") ? "rgba(147,51,234,0.15)" : "rgba(255,255,255,0.08)", color: (u.package === "Glam Prime" || u.package === "prime") ? GOLD : "rgba(255,255,255,0.5)" }}>
-                            {u.package || "Standard"}
+                            style={{ background: (u.package === "Velora Gold" || u.package === "prime") ? "rgba(147,51,234,0.15)" : "rgba(255,255,255,0.08)", color: (u.package === "Velora Gold" || u.package === "prime") ? GOLD : "rgba(255,255,255,0.5)" }}>
+                            {u.package || "Velora Platinum"}
                           </span>
                         </td>
                         <td className="px-4 py-3">

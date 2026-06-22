@@ -11,8 +11,8 @@ function getClient() {
 }
 
 const ADMIN_EMAIL = process.env["ADMIN_EMAIL"] || "";
-const FROM_NAME   = process.env["FROM_NAME"]   || "Glamour Platform";
-const FROM_EMAIL  = process.env["FROM_EMAIL"]  || "noreply@glamourplatform.ng";
+const FROM_NAME   = process.env["FROM_NAME"]   || "Velora";
+const FROM_EMAIL  = process.env["FROM_EMAIL"]  || "noreply@velora.com";
 
 function from() { return `${FROM_NAME} <${FROM_EMAIL}>`; }
 
@@ -113,8 +113,8 @@ const DIVIDER   = "#1f2937";
 const WA_GREEN  = "#16a34a";
 const WA_LINK   = "https://chat.whatsapp.com/FTpOMYepTw73wgyJ4cjwMC?mode=gi_t";
 
-/* Inline "G" logo SVG as base64 data URI */
-const LOGO_SVG      = `<svg width="120" height="40" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="${GOLD}"/><text x="20" y="27" font-family="Georgia,serif" font-size="20" font-weight="900" text-anchor="middle" fill="#020617">G</text><text x="50" y="26" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="${GOLD}">GLAMOUR</text></svg>`;
+/* Inline "V" logo SVG as base64 data URI */
+const LOGO_SVG      = `<svg width="120" height="40" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#9333EA"/><text x="20" y="27" font-family="Georgia,serif" font-size="20" font-weight="900" text-anchor="middle" fill="#ffffff">V</text><text x="50" y="26" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#9333EA">VELORA</text></svg>`;
 const LOGO_URI      = `data:image/svg+xml;base64,${Buffer.from(LOGO_SVG).toString("base64")}`;
 
 /* ══════════════════════════════════════════════════════
@@ -129,7 +129,7 @@ function shell(inner: string): string {
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <meta name="x-apple-disable-message-reformatting"/>
-  <title>Glamour Platform</title>
+  <title>Velora</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 </head>
 <body style="margin:0;padding:0;background-color:${BG};font-family:Inter,Arial,sans-serif;">
@@ -145,7 +145,7 @@ function shell(inner: string): string {
         <!-- FOOTER -->
         <tr>
           <td style="text-align:center;padding:18px;font-size:11px;color:${T5};">
-            © 2026 Glamour Platform. All rights reserved.
+            © 2026 Velora. All rights reserved.
           </td>
         </tr>
 
@@ -164,7 +164,7 @@ function header(): string {
   return `
   <tr>
     <td style="text-align:center;padding:25px;background-color:${CARD_HDR};">
-      <img src="${LOGO_URI}" width="120" height="40" alt="Glamour" style="display:inline-block;border:0;"/>
+      <img src="${LOGO_URI}" width="120" height="40" alt="Velora" style="display:inline-block;border:0;"/>
     </td>
   </tr>`;
 }
@@ -310,10 +310,10 @@ function divRow(): string {
 ══════════════════════════════════════════════════════ */
 
 export function welcomeEmailHtml(fullName: string, email: string): string {
-  const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
+  const resumeLink = `https://velora.com/register?resume=1&email=${encodeURIComponent(email)}`;
   return shell(`
     ${header()}
-    ${titleRow("Activate Your Account", "Complete setup to unlock your Glamour dashboard")}
+    ${titleRow("Activate Your Account", "Complete setup to unlock your Velora dashboard")}
     ${bodyRow(`
       <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
       <p>Your account has been successfully created. To access your full dashboard and activate all earning features, complete your one-time payment using the bank transfer details on the next page.</p>
@@ -321,15 +321,15 @@ export function welcomeEmailHtml(fullName: string, email: string): string {
     `)}
     ${benefitCard("What you unlock after activation:", [
       "Full dashboard access",
-      "All 6 income streams activated",
-      "GlamWorks remote job matching",
-      "Glam Status — earn per post view",
-      "Glam Fitness daily activity rewards",
+      "All 8 income streams activated",
+      "AI Video creation training",
+      "Earn in dollars, withdraw locally",
+      "Every day is a withdrawal day",
       "Priority community support",
     ])}
     ${infoCard(
       "One-time activation fee",
-      "Glamour Access Activation",
+      "Velora Access Activation",
       "Secure one-time payment. No recurring charges."
     )}
     ${ctaRow("Activate My Account", resumeLink, "Tap the button to continue right where you left off.")}
@@ -339,37 +339,39 @@ export function welcomeEmailHtml(fullName: string, email: string): string {
 }
 
 export function paymentConfirmationEmailHtml(fullName: string, userKey: string, packageName?: string): string {
-  const isGlamPrime = packageName === "Glam Prime";
+  const isVeloraGold = packageName === "Velora Gold";
   return shell(`
     ${header()}
-    ${titleRow("Payment Confirmed ✓", "Your Glamour account is now fully active")}
+    ${titleRow("Payment Confirmed ✓", "Your Velora account is now fully active")}
     ${bodyRow(`
       <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
-      <p>Your payment has been verified and your account is now <strong style="color:${GOLD};">live and active</strong>. Welcome to the Glamour family — your earning journey starts today.</p>
+      <p>Your payment has been verified and your account is now <strong style="color:${GOLD};">live and active</strong>. Welcome to the Velora family — your earning journey starts today.</p>
     `)}
     <tr>
       <td style="padding:6px 25px 4px;">
-        <div style="text-align:center;padding:10px 18px;border-radius:10px;${isGlamPrime ? `background:linear-gradient(90deg,rgba(201,162,39,0.18),rgba(201,162,39,0.08));border:1px solid rgba(201,162,39,0.4);` : `background:rgba(148,163,184,0.08);border:1px solid rgba(148,163,184,0.2);`}">
-          <p style="margin:0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:${isGlamPrime ? GOLD : T4};">
-            ${isGlamPrime ? "✦ Glam Prime Member" : "Standard Member"}
+        <div style="text-align:center;padding:10px 18px;border-radius:10px;${isVeloraGold ? `background:linear-gradient(90deg,rgba(147,51,234,0.18),rgba(147,51,234,0.08));border:1px solid rgba(147,51,234,0.4);` : `background:rgba(148,163,184,0.08);border:1px solid rgba(148,163,184,0.2);`}">
+          <p style="margin:0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:${isVeloraGold ? "#9333EA" : T4};">
+            ${isVeloraGold ? "✦ Velora Gold Member" : "Velora Platinum Member"}
           </p>
         </div>
       </td>
     </tr>
     ${keyCard(userKey)}
     ${stepsCard("Get started in 4 easy steps:", [
-      "Download the Glamour app on your phone",
+      "Download the Velora app on your phone",
       "Log in using your email address and the User Key above",
-      "Complete your profile to unlock all 6 income streams",
+      "Complete your profile to unlock all 8 income streams",
       "Start your first task and earn today",
     ])}
     ${benefitCard("What's now available to you:", [
-      "GlamWorks — Remote jobs with European companies",
-      "Glam Status — Earn per view on your posts",
-      "Glam Fitness — Daily activity rewards",
-      "GlamFaceTime — Earn for virtual calls",
-      "Glam Lingua — Teach African languages online",
-      "Global Access — Gig tasks for all skill levels",
+      "AI Video Creation — Learn to create viral videos with AI",
+      "Dollar Earnings — Earn in USD, withdraw in local currency",
+      "Daily Withdrawals — Every day is a payday",
+      "Remote Gigs — Tasks matched to your skills",
+      "Content Monetization — Earn from your posts",
+      "Global Access — Work from anywhere in Africa",
+      "Fitness Rewards — Daily activity earnings",
+      "Language Tutoring — Teach African languages globally",
     ])}
     ${divRow()}
 
@@ -388,7 +390,7 @@ export function paymentConfirmationEmailHtml(fullName: string, userKey: string, 
 }
 
 export function paymentReminderEmailHtml(fullName: string, email: string): string {
-  const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
+  const resumeLink = `https://velora.com/register?resume=1&email=${encodeURIComponent(email)}`;
   return shell(`
     ${header()}
 
@@ -400,9 +402,9 @@ export function paymentReminderEmailHtml(fullName: string, email: string): strin
             ⚠️ PRICE INCREASE NOTICE
           </p>
           <p style="margin:0;font-size:15px;color:#fca5a5;line-height:1.6;">
-            The Glamour registration fee will soon be increased from
-            <strong style="color:#ffffff;">₦14,000</strong> to
-            <strong style="color:#fbbf24;font-size:17px;">₦21,000.</strong><br/>
+            The Velora registration fee will soon be increased from
+            <strong style="color:#ffffff;">₦9,000</strong> to
+            <strong style="color:#fbbf24;font-size:17px;">₦14,000.</strong><br/>
             <span style="color:#fca5a5;">Register NOW at the current price before it goes up!</span>
           </p>
         </div>
@@ -412,19 +414,19 @@ export function paymentReminderEmailHtml(fullName: string, email: string): strin
     ${titleRow("Complete Your Activation", "Your spot is reserved — don't miss out")}
     ${bodyRow(`
       <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
-      <p>You registered on Glamour Platform — great first step! However, your account is still <strong style="color:${GOLD};">pending activation</strong> because your payment hasn't been confirmed yet.</p>
-      <p>Complete your one-time bank transfer now to unlock your full dashboard and all 6 income streams.</p>
+      <p>You registered on Velora — great first step! However, your account is still <strong style="color:${GOLD};">pending activation</strong> because your payment hasn't been confirmed yet.</p>
+      <p>Complete your one-time bank transfer now to unlock your full dashboard and all 8 income streams.</p>
     `)}
     ${infoCard(
       "One-time activation fee",
-      "Glamour Access Activation",
+      "Velora Access Activation",
       "Secure one-time payment. No recurring charges."
     )}
     ${benefitCard("What you're missing out on:", [
-      "GlamWorks — Remote jobs paying in Euros",
-      "Glam Status — Passive income per post view",
-      "Glam Fitness — Daily activity earnings",
-      "GlamFaceTime, Glam Lingua & Global Access",
+      "AI Video Creation — Learn viral content with AI",
+      "Dollar Earnings — Earn in USD, withdraw locally",
+      "Daily Withdrawals — Every day is payday",
+      "Remote Gigs, Content & Global Access",
       "Priority support and VIP community access",
     ])}
     ${ctaRow("Activate My Account Now", resumeLink, "Tap to continue right where you left off — your details are already saved.")}
@@ -439,24 +441,24 @@ export function motivationEmailHtml(fullName: string): string {
     ${titleRow("Keep Going — You're Building Something Real 🔥", "Stay consistent and watch your income grow")}
     ${bodyRow(`
       <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
-      <p>Success on Glamour comes to those who show up every single day. Every task you complete, every post you share, every step you log — <strong style="color:${GOLD};">it all adds up.</strong></p>
+      <p>Success on Velora comes to those who show up every single day. Every task you complete, every post you share, every step you log — <strong style="color:${GOLD};">it all adds up.</strong></p>
     `)}
     ${benefitCard("Today's focus areas:", [
-      "Complete your daily GlamWorks task for consistent income",
-      "Post one update to grow your Glam Status audience",
+      "Complete your daily remote gig for consistent income",
+      "Post one update to grow your content audience",
       "Log your fitness activity — every step earns",
-      "Check Global Access for new gig opportunities",
-      "Refer a friend and earn a bonus on their activation",
+      "Check Global Access for new opportunities",
+      "Invite a friend and earn a bonus on their activation",
     ])}
     <tr>
       <td style="padding:10px 25px;">
         <div style="text-align:center;padding:22px;background-color:${CARD_HDR};border-radius:14px;border:1px solid rgba(201,162,39,0.2);">
           <p style="color:${T1};font-size:17px;font-weight:600;font-style:italic;margin:0 0 8px;line-height:1.5;">"Small daily improvements are the key to staggering long-term results."</p>
-          <p style="color:${T4};font-size:12px;margin:0;">The Glamour Platform Philosophy</p>
+          <p style="color:${T4};font-size:12px;margin:0;">The Velora Philosophy</p>
         </div>
       </td>
     </tr>
-    ${bodyRow(`<p>The entire Glamour community is rooting for you. Keep going — your breakthrough is closer than you think.</p>`)}
+    ${bodyRow(`<p>The entire Velora community is rooting for you. Keep going — your breakthrough is closer than you think.</p>`)}
     ${divRow()}
     ${waRow("Stay connected with your community")}
   `);
@@ -467,15 +469,15 @@ export function motivationEmailHtml(fullName: string): string {
 ══════════════════════════════════════════════════════ */
 
 export function happyNewMonthEmailHtml(fullName: string, email: string): string {
-  const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
+  const resumeLink = `https://velora.com/register?resume=1&email=${encodeURIComponent(email)}`;
 
   const month = new Date().toLocaleString("en-US", { month: "long" });
 
   const benefits = [
-    { icon: "💼", title: "GlamWorks", desc: "Remote jobs with European companies — paid in Euros, right from your home" },
-    { icon: "📸", title: "Glam Status", desc: "Post content, grow your audience, and earn per every view automatically" },
-    { icon: "🏃", title: "Glam Fitness", desc: "Log your daily steps and workouts — your health literally pays you" },
-    { icon: "🌍", title: "Global Access + 3 More", desc: "GlamFaceTime, Glam Lingua & Global Access gigs — 6 income streams, one activation" },
+    { icon: "🎥", title: "AI Video Creation", desc: "Learn to create viral videos with AI — monetize your content globally" },
+    { icon: "💵", title: "Dollar Earnings", desc: "Earn in USD, withdraw in your local currency — every day is payday" },
+    { icon: "🏃", title: "Fitness Rewards", desc: "Log your daily steps and workouts — your health literally pays you" },
+    { icon: "🌍", title: "Global Access + 5 More", desc: "Remote gigs, content, language tutoring & more — 8 income streams, one activation" },
   ];
 
   const benefitCards: string[] = benefits.map(b => `
@@ -508,7 +510,7 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
     ${bodyRow(`
       <p style="margin:18px 0 8px;">Hi <strong style="color:${T1};">${fullName}</strong> 👋,</p>
       <p style="margin:0 0 10px;">A fresh month just dropped, and with it comes a <strong style="color:${GOLD};">fresh chance to change your financial story.</strong></p>
-      <p style="margin:0;color:${T3};">While others are wishing for a better month, <strong style="color:${T1};">Glamour members are already earning.</strong> 6 income streams, zero commute — all accessible the moment your account is active.</p>
+      <p style="margin:0;color:${T3};">While others are wishing for a better month, <strong style="color:${T1};">Velora members are already earning.</strong> 8 income streams, zero commute — all accessible the moment your account is active.</p>
     `)}
 
     <!-- 4-benefit grid -->
@@ -527,10 +529,10 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
         <div style="text-align:center;padding:20px;border-radius:14px;background:linear-gradient(135deg,rgba(201,162,39,0.12),rgba(201,162,39,0.04));border:1px solid rgba(201,162,39,0.3);">
           <p style="margin:0 0 4px;color:${T4};font-size:11px;letter-spacing:1px;text-transform:uppercase;">✦ Registration Fee — One-Time Only</p>
           <h2 style="margin:4px 0 2px;color:${GOLD};font-size:38px;font-weight:900;line-height:1;">₦14,000</h2>
-          <p style="margin:0 0 4px;color:${T4};font-size:12px;">Standard Package · All 6 income streams</p>
+          <p style="margin:0 0 4px;color:${T4};font-size:12px;">Velora Platinum · All 8 income streams · ₦8,000 cashback</p>
           <p style="margin:0 0 2px;color:${GOLD};font-size:13px;font-weight:800;">— or —</p>
-          <h2 style="margin:2px 0 2px;color:${GOLD};font-size:28px;font-weight:900;line-height:1;">₦20,000</h2>
-          <p style="margin:0 0 10px;color:${T4};font-size:12px;">Glam Prime ⭐ · 3× gains + GlamAI</p>
+          <h2 style="margin:2px 0 2px;color:${GOLD};font-size:28px;font-weight:900;line-height:1;">₦14,500</h2>
+          <p style="margin:0 0 10px;color:${T4};font-size:12px;">Velora Gold ⭐ · Higher cashback + priority</p>
           <div style="height:1px;background:rgba(201,162,39,0.2);margin:10px 0;"></div>
           <p style="margin:6px 0 0;color:${T4};font-size:12px;letter-spacing:1px;text-transform:uppercase;">Plus Your Activation Bonus</p>
           <h3 style="margin:4px 0;color:${GOLD};font-size:22px;font-weight:900;">₦12,000 Welcome Bonus</h3>
@@ -545,8 +547,8 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
         <div style="background:#431407;border:2px solid #f97316;border-radius:14px;padding:18px 22px;text-align:center;">
           <p style="margin:0 0 6px;font-size:17px;font-weight:800;color:#ffffff;">⏰ Don't Miss Your Spot — Join Today</p>
           <p style="margin:0;font-size:14px;color:#fdba74;line-height:1.6;">
-            Standard (₦14,000) or Glam Prime (₦20,000) — <strong style="color:#ffffff;">one-time fee, lifetime access.</strong><br/>
-            Transfer to <strong style="color:#fbbf24;">Sterling Bank · Glamour Fee FLW · 8810780504</strong> and upload your receipt.<br/>
+            Velora Platinum (₦9,000) or Velora Gold (₦14,500) — <strong style="color:#ffffff;">one-time fee, lifetime access.</strong><br/>
+            Transfer to <strong style="color:#fbbf24;">Sterling Bank · Velora Fee FLW · 8810780504</strong> and upload your receipt.<br/>
             <span style="font-size:13px;color:#fed7aa;">Your account will be activated within 24 hours.</span>
           </p>
         </div>
@@ -568,7 +570,7 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
     )}
 
     ${divRow()}
-    ${waRow(`Join thousands already earning on Glamour this ${month}`)}
+    ${waRow(`Join thousands already earning on Velora this ${month}`)}
   `);
 }
 
@@ -577,8 +579,8 @@ export function happyNewMonthEmailHtml(fullName: string, email: string): string 
 ══════════════════════════════════════════════════════ */
 
 export function internationalEmailHtml(fullName: string, email: string, country: string): string {
-  const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
-  const uploadLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}&tab=receipt`;
+  const resumeLink = `https://velora.com/register?resume=1&email=${encodeURIComponent(email)}`;
+  const uploadLink = `https://velora.com/register?resume=1&email=${encodeURIComponent(email)}&tab=receipt`;
   return shell(`
     ${header()}
 
@@ -592,13 +594,13 @@ export function internationalEmailHtml(fullName: string, email: string, country:
       </td>
     </tr>
 
-    ${titleRow("International Payments Are Back!", "Complete your Glamour registration today and start earning in Euros")}
+    ${titleRow("International Payments Are Back!", "Complete your Velora registration today and start earning in USD")}
 
     ${bodyRow(`
       <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
       <p>We have <strong style="color:${GOLD};">exciting news</strong> for you! The temporary maintenance restriction on foreign payment methods has been <strong style="color:${GOLD};">officially lifted</strong>.</p>
-      <p>You can now successfully complete your Glamour registration payment using our newly available <strong style="color:${T1};">International Payment System</strong> — designed specifically for members across Africa.</p>
-      <p style="color:${T4};font-size:13px;">Thousands of earners on Glamour are already getting paid. Your spot is reserved and waiting.</p>
+      <p>You can now successfully complete your Velora registration payment using our newly available <strong style="color:${T1};">International Payment System</strong> — designed specifically for members across Africa.</p>
+      <p style="color:${T4};font-size:13px;">Thousands of earners on Velora are already getting paid. Your spot is reserved and waiting.</p>
     `)}
 
     ${stepsCard("How to activate your account:", [
@@ -606,7 +608,7 @@ export function internationalEmailHtml(fullName: string, email: string, country:
       `<strong style="color:${T1};">Make your payment</strong> using the new international system. Your one-time fee unlocks lifetime access.`,
       `<strong style="color:${T1};">Already paid?</strong> Tap <a href="${uploadLink}" style="color:${GOLD};text-decoration:underline;">Upload Receipt</a> to submit your proof.`,
       `<strong style="color:${T1};">Get activated</strong> — once your receipt is confirmed, your account goes live immediately.`,
-      `<strong style="color:${T1};">Log in & earn</strong> — start enjoying all 6 income streams on Glamour right away!`
+      `<strong style="color:${T1};">Log in & earn</strong> — start enjoying all 8 income streams on Velora right away!`
     ])}
 
     ${bodyRow(`
@@ -627,13 +629,13 @@ export function internationalEmailHtml(fullName: string, email: string, country:
       </td>
     </tr>
 
-    ${benefitCard("What awaits you inside Glamour:", [
-      "GlamWorks — Remote jobs with European companies paying in Euros",
-      "Glam Status — Earn every time someone views your content",
-      "Glam Fitness — Daily activity & health tracking rewards",
-      "GlamFaceTime — Get paid for virtual consultations & calls",
-      "Glam Lingua — Teach African languages to global learners",
-      "Global Access — Gig tasks matched to your skills & schedule",
+    ${benefitCard("What awaits you inside Velora:", [
+      "AI Video Creation — Learn viral content with AI",
+      "Dollar Earnings — Earn in USD, withdraw locally",
+      "Daily Withdrawals — Every day is payday",
+      "Remote Gigs — Tasks matched to your skills",
+      "Content Monetization — Earn from your posts",
+      "Global Access — Work from anywhere in Africa",
     ])}
 
     ${divRow()}
@@ -661,7 +663,7 @@ function adminShell(inner: string): string {
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Glamour Admin</title>
+  <title>Velora Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 </head>
 <body style="margin:0;padding:0;background-color:${BG};font-family:Inter,Arial,sans-serif;">
@@ -669,7 +671,7 @@ function adminShell(inner: string): string {
     <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:${CARD};border-radius:16px;overflow:hidden;border:1px solid ${DIVIDER};">
         ${inner}
-        <tr><td style="text-align:center;padding:16px;font-size:11px;color:${T5};">Admin notification · Glamour Platform · © 2026</td></tr>
+        <tr><td style="text-align:center;padding:16px;font-size:11px;color:${T5};">Admin notification · Velora · © 2026</td></tr>
       </table>
     </td></tr></table>
   </div>
@@ -707,7 +709,7 @@ function adminPaymentHtml(user: { fullName: string; email: string; country: stri
       { label: "Full Name",   value: user.fullName,  gold: true },
       { label: "Email",       value: user.email },
       { label: "Country",     value: user.country },
-      { label: "Package",     value: user.package || "Standard", gold: user.package === "Glam Prime" },
+      { label: "Package",     value: user.package || "Velora Platinum", gold: user.package === "Velora Gold" },
       { label: "Amount Paid", value: `${user.currency} ${user.amount.toLocaleString()}`, gold: true },
       { label: "User Key",    value: user.userKey,   gold: true },
       { label: "Status",      value: "✅ Paid & Active" },
@@ -723,7 +725,7 @@ function adminPaymentHtml(user: { fullName: string; email: string; country: stri
 export async function sendWelcomeEmail(user: { fullName: string; email: string }) {
   await send(
     user.email,
-    `Welcome to Glamour Platform — Activate Your Account, ${user.fullName}`,
+    `Welcome to Velora — Activate Your Account, ${user.fullName}`,
     welcomeEmailHtml(user.fullName, user.email)
   );
 }
@@ -733,7 +735,7 @@ export async function sendPaymentConfirmationEmail(user: {
 }) {
   await send(
     user.email,
-    `🎉 Payment Confirmed — Your Glamour Account is Now Active!`,
+    `🎉 Payment Confirmed — Your Velora Account is Now Active!`,
     paymentConfirmationEmailHtml(user.fullName, user.userKey, user.package)
   );
   if (ADMIN_EMAIL) {
@@ -745,11 +747,11 @@ export async function sendAdminNewUserEmail(user: {
   fullName: string; email: string; phone: string; country: string; amount: number; currency: string;
 }) {
   if (!ADMIN_EMAIL) return;
-  await send(ADMIN_EMAIL, `New Registration: ${user.fullName} · Glamour Platform`, adminNewUserHtml(user));
+  await send(ADMIN_EMAIL, `New Registration: ${user.fullName} · Velora`, adminNewUserHtml(user));
 }
 
 export function paymentRejectionEmailHtml(fullName: string, email: string): string {
-  const resumeLink = `https://glamour-site.com.ng/register?resume=1&email=${encodeURIComponent(email)}`;
+  const resumeLink = `https://velora.com/register?resume=1&email=${encodeURIComponent(email)}`;
   return shell(`
     ${header()}
     ${titleRow("Payment Verification Update", "Action required to complete your activation")}
@@ -772,7 +774,7 @@ export function paymentRejectionEmailHtml(fullName: string, email: string): stri
     ${infoCard(
       "Bank details for payment",
       "Sterling Bank · 8810780504",
-      "Account Name: Glamour Fee FLW"
+      "Account Name: Velora Fee FLW"
     )}
     ${ctaRow("Retry Activation", resumeLink, "Tap to go straight to the payment step — your details are already saved.")}
     ${divRow()}
@@ -817,7 +819,7 @@ export async function sendAdminReceiptEmail(user: { fullName: string; email: str
       </td>
     </tr>
     <tr><td style="padding:16px 25px 24px;color:${T4};font-size:12px;">Log in to the admin dashboard to view the receipt image and accept or reject it.</td></tr>
-    <tr><td style="text-align:center;padding:16px;font-size:11px;color:${T5};">Admin notification · Glamour Platform · © 2026</td></tr>
+    <tr><td style="text-align:center;padding:16px;font-size:11px;color:${T5};">Admin notification · Velora · © 2026</td></tr>
   `;
   await send(ADMIN_EMAIL, `Receipt Submitted: ${user.fullName}`, adminShell(inner));
 }
@@ -934,10 +936,10 @@ export function launchEmailHtml(fullName: string, loginEmail: string, password: 
       </td>
     </tr>
 
-    ${titleRow("Glamour Is Now Live!", "Your account is ready — log in and start earning")}
+    ${titleRow("Velora Is Now Live!", "Your account is ready — log in and start earning")}
     ${bodyRow(`
       <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
-      <p>The moment you've been waiting for is here. The official Glamour platform has officially launched, and your account is fully activated and waiting for you.</p>
+      <p>The moment you've been waiting for is here. The official Velora platform has officially launched, and your account is fully activated and waiting for you.</p>
       <p>Use the credentials below to log in. <strong style="color:${GOLD};">Keep your password safe</strong> — it is your unique member credential.</p>
     `)}
 
@@ -965,12 +967,12 @@ export function launchEmailHtml(fullName: string, loginEmail: string, password: 
       </td>
     </tr>
 
-    ${ctaRow("Access the Official Glamour Platform →", officialUrl, "Click the button above to go directly to the official Glamour website.")}
+    ${ctaRow("Access the Official Velora Platform →", officialUrl, "Click the button above to go directly to the official Velora website.")}
 
     ${stepsCard("Getting started in 4 steps:", [
-      "Click the button above to visit the official Glamour website",
+      "Click the button above to visit the official Velora website",
       "Sign in with your email address and the password shown above",
-      "Complete your profile to unlock all 6 income streams",
+      "Complete your profile to unlock all 8 income streams",
       "Start your first task and earn today",
     ])}
 
@@ -989,7 +991,7 @@ export function couponDeliveryEmailHtml(fullName: string, couponCode: string): s
     ${titleRow("Your Referral Coupon Code is Ready! 🎫", "Share it with your referral to activate their bonus")}
     ${bodyRow(`
       <p>Hi <strong style="color:${T1};">${fullName}</strong>,</p>
-      <p>Great news — your referral coupon code has been delivered and is ready to use. Share it with anyone you're referring to the Glamour platform.</p>
+      <p>Great news — your referral coupon code has been delivered and is ready to use. Share it with anyone you're referring to the Velora platform.</p>
     `)}
 
     <!-- Big coupon code card -->
@@ -1003,7 +1005,7 @@ export function couponDeliveryEmailHtml(fullName: string, couponCode: string): s
     </tr>
 
     ${stepsCard("How to use your coupon code:", [
-      "Share this code with a friend you want to refer to Glamour",
+      "Share this code with a friend you want to refer to Velora",
       "Your friend enters the code during their registration",
       "They get their discount or bonus, and you earn your referral reward",
       "There is no expiry — the code is yours to use whenever you're ready",
@@ -1015,31 +1017,31 @@ export function couponDeliveryEmailHtml(fullName: string, couponCode: string): s
 }
 
 export async function sendCouponDeliveryEmail(to: string, fullName: string, couponCode: string): Promise<void> {
-  const subject = "🎫 Your Referral Coupon Code is Ready — Glamour";
+  const subject = "🎫 Your Referral Coupon Code is Ready — Velora";
   const html = couponDeliveryEmailHtml(fullName, couponCode);
   await send(to, subject, html);
 }
 
 export async function sendAdminCouponAlert(buyerName: string, whatsapp: string, quantity: number): Promise<void> {
   if (!ADMIN_EMAIL) return;
-  const total = (quantity * 14000).toLocaleString("en-NG");
+  const total = (quantity * 9000).toLocaleString("en-NG");
   const html = shell(`
     ${header()}
-    ${titleRow("New Glam Key Order 🗝️", "A member has submitted a Glam Key purchase request")}
+    ${titleRow("New Velora Key Order 🗝️", "A member has submitted a Velora Key purchase request")}
     ${bodyRow(`
-      <p>A new Glam Key purchase request has been received.</p>
+      <p>A new Velora Key purchase request has been received.</p>
       <div style="padding:14px;border-radius:10px;background:${CARD_HDR};border:1px solid rgba(201,162,39,0.2);">
         <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">Buyer</p>
         <p style="color:${GOLD};font-size:15px;font-weight:700;margin:0 0 8px;">${buyerName}</p>
         <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">WhatsApp</p>
         <p style="color:${T2};font-size:14px;margin:0 0 8px;">${whatsapp}</p>
         <p style="color:${T4};font-size:10px;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">Qty × Price</p>
-        <p style="color:${GOLD};font-size:14px;font-weight:700;margin:0;">${quantity} key${quantity > 1 ? "s" : ""} × ₦14,000 = ₦${total}</p>
+        <p style="color:${GOLD};font-size:14px;font-weight:700;margin:0;">${quantity} key${quantity > 1 ? "s" : ""} × ₦9,000 = ₦${total}</p>
       </div>
-      <p style="margin-top:14px;">Log into the admin dashboard to review their receipt and deliver the Glam Key(s) via WhatsApp.</p>
+      <p style="margin-top:14px;">Log into the admin dashboard to review their receipt and deliver the Velora Key(s) via WhatsApp.</p>
     `)}
   `);
-  await send(ADMIN_EMAIL, "New Glam Key Order — Action Required", html);
+  await send(ADMIN_EMAIL, "New Velora Key Order — Action Required", html);
 }
 
 export async function sendBulkEmail(recipients: string[], subject: string, html: string) {
