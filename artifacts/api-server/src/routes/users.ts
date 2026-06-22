@@ -34,19 +34,36 @@ router.post("/register", async (req, res) => {
       if (user.paymentStatus === "Paid") {
         return res.status(409).json({ error: "Email already registered" });
       }
-      // User exists but hasn't paid — let them continue registration
+      // User exists but hasn't paid — update their record with the latest submitted details
+      // (they may be re-submitting with a different package/amount)
+      let updatedPasswordHash: string | undefined;
+      if (password && password.length >= 6) {
+        updatedPasswordHash = await bcrypt.hash(password, 10);
+      }
+      const [updated] = await db.update(usersTable).set({
+        fullName: fullName || user.fullName,
+        phone: phone || user.phone,
+        country: country || user.country,
+        countryCode: countryCode || user.countryCode,
+        currency: currency || user.currency,
+        amount: validatedAmount,
+        package: validatedPackage,
+        ...(updatedPasswordHash ? { passwordHash: updatedPasswordHash } : {}),
+        updatedAt: new Date(),
+      }).where(eq(usersTable.id, user.id)).returning();
+      mongoUpsertUser({ ...updated }).catch(() => {});
       return res.status(200).json({
         existing: true,
         pending: true,
         user: {
-          fullName: user.fullName,
-          email: user.email,
-          phone: user.phone,
-          country: user.country,
-          countryCode: user.countryCode,
-          currency: user.currency,
-          amount: user.amount,
-          package: user.package,
+          fullName: updated.fullName,
+          email: updated.email,
+          phone: updated.phone,
+          country: updated.country,
+          countryCode: updated.countryCode,
+          currency: updated.currency,
+          amount: updated.amount,
+          package: updated.package,
         },
       });
     }
