@@ -10,4 +10,4 @@ Disallow: /payment-pending
 Disallow: /thank-you
 Disallow: /my-keys
 
-Sitemap: https://glamour-site.com.ng/sitemap.xml
+Sitemap: https://velora.com/sitemap.xml

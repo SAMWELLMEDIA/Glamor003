@@ -36,7 +36,7 @@ const staggerContainer = { hidden: {}, visible: { transition: { staggerChildren:
 const itemReveal = { hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0, transition: { duration: 0.45 } } };
 
 const goldFeatures = [
-  { icon: Gift,       label: "Instant Cashback",     value: "₦12,000",  sub: "On registration" },
+  { icon: Gift,       label: "Welcome Bonus",     value: "₦12,000",  sub: "On registration" },
   { icon: Video,      label: "AI Upload Reward",      value: "₦2,000",   sub: "Per upload" },
   { icon: Trophy,     label: "Football Quiz Reward",  value: "₦5,000",   sub: "Per week" },
   { icon: Globe,      label: "AI Lucky Book",         value: "₦10,000",  sub: "Per earn cycle" },
@@ -47,7 +47,7 @@ const goldFeatures = [
 ];
 
 const platinumFeatures = [
-  { icon: Gift,       label: "Instant Cashback",     value: "₦8,000",   sub: "On registration" },
+  { icon: Gift,       label: "Welcome Bonus",     value: "₦8,000",   sub: "On registration" },
   { icon: Video,      label: "AI Upload Reward",      value: "₦1,500",   sub: "Per upload" },
   { icon: Trophy,     label: "Football Quiz Reward",  value: "₦4,000",   sub: "Per week" },
   { icon: Globe,      label: "AI Lucky Book",         value: "₦5,000",   sub: "Per earn cycle" },
@@ -115,7 +115,7 @@ export default function Packages() {
               <span style={{ color: PRP_L }}>Start Earning Today.</span>
             </h1>
             <p className="text-base md:text-lg text-white/45 max-w-xl mx-auto mb-10 leading-relaxed">
-              Every Velora member gets <strong className="text-white">instant cashback on registration</strong> + access to 8 income streams.
+              Every Velora member gets <strong className="text-white">a welcome bonus on registration</strong> + access to 8 income streams.
               Pay once. Earn every day.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -168,7 +168,7 @@ export default function Packages() {
               Velora <span style={{ color: GOLD_HEX }}>Gold</span> Plan
             </h2>
             <p className="text-base text-white/45 max-w-xl leading-relaxed">
-              The premium plan for maximum earnings. ₦12,000 instant cashback, higher rewards on every stream, and priority withdrawals.
+              The premium plan for maximum earnings. ₦12,000 welcome bonus, higher rewards on every stream, and priority withdrawals.
               <strong className="text-white block mt-1">This is where serious earners start.</strong>
             </p>
           </motion.div>
@@ -186,7 +186,7 @@ export default function Packages() {
                   <span className="text-5xl font-black">14,500</span>
                 </div>
                 <p className="text-xs text-white/40 mb-1">NGN · One-time · No monthly fees · Lifetime</p>
-                <p className="text-sm"><strong style={{ color: GOLD_HEX }}>₦12,000 Instant Cashback</strong> on registration</p>
+                <p className="text-sm"><strong style={{ color: GOLD_HEX }}>₦12,000 Welcome Bonus</strong> on registration</p>
               </div>
             </motion.div>
 
@@ -218,7 +218,7 @@ export default function Packages() {
               style={{ background: GOLD_HEX, color: "#000" }}>
               <Crown size={18} /> Join Velora Gold — ₦14,500 <ArrowRight size={16} />
             </Link>
-            <p className="text-[11px] text-white/25 mt-3 uppercase tracking-widest">₦12,000 cashback · Lifetime access · No monthly fees</p>
+            <p className="text-[11px] text-white/25 mt-3 uppercase tracking-widest">₦12,000 bonus · Lifetime access · No monthly fees</p>
           </motion.div>
         </div>
       </section>
@@ -240,7 +240,7 @@ export default function Packages() {
               Velora <span style={{ color: PRP_L }}>Platinum</span> Plan
             </h2>
             <p className="text-base text-white/45 max-w-xl leading-relaxed">
-              The perfect entry point. All 8 income streams unlocked, ₦8,000 instant cashback on registration,
+              The perfect entry point. All 8 income streams unlocked, ₦8,000 welcome bonus on registration,
               and full access to every Velora earning opportunity — for life.
             </p>
           </motion.div>
@@ -258,7 +258,7 @@ export default function Packages() {
                   <span className="text-5xl font-black">9,000</span>
                 </div>
                 <p className="text-xs text-white/40 mb-1">NGN · One-time · No monthly fees · Lifetime</p>
-                <p className="text-sm"><strong style={{ color: PRP_L }}>₦8,000 Instant Cashback</strong> on registration</p>
+                <p className="text-sm"><strong style={{ color: PRP_L }}>₦8,000 Welcome Bonus</strong> on registration</p>
               </div>
             </motion.div>
 
@@ -289,7 +289,7 @@ export default function Packages() {
             <Link href="/register" className="btn-gold inline-flex items-center gap-2 px-10 py-4 text-base font-bold" style={{ borderRadius: "14px" }}>
               <Star size={18} /> Join Velora Platinum — ₦9,000 <ArrowRight size={16} />
             </Link>
-            <p className="text-[11px] text-white/25 mt-3 uppercase tracking-widest">₦8,000 cashback · Lifetime access · No monthly fees</p>
+            <p className="text-[11px] text-white/25 mt-3 uppercase tracking-widest">₦8,000 bonus · Lifetime access · No monthly fees</p>
           </motion.div>
         </div>
       </section>
@@ -315,7 +315,7 @@ export default function Packages() {
                 <tbody>
                   {[
                     ["Registration Fee",      "₦9,000",              "₦14,500"],
-                    ["Instant Cashback",      "₦8,000",              "₦12,000"],
+                    ["Welcome Bonus",         "₦8,000",              "₦12,000"],
                     ["AI Upload Reward",       "₦1,500 / upload",     "₦2,000 / upload"],
                     ["Football Quiz Reward",   "₦4,000 / week",       "₦5,000 / week"],
                     ["AI Lucky Book",          "₦5,000",              "₦10,000"],
@@ -355,7 +355,7 @@ export default function Packages() {
               <span style={{ color: PRP_L }}>Will Thank You.</span>
             </h2>
             <p className="text-base text-white/45 mb-10 max-w-xl mx-auto leading-relaxed">
-              Register today and receive your cashback the moment your account is approved.
+              Register today and start earning from any of the 8 income streams.
               Then earn daily — every day is a withdrawal day on Velora.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

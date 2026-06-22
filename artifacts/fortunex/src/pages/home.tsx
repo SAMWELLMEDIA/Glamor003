@@ -67,8 +67,8 @@ const faqs = [
   { q: "Is Velora legit or a scam?", a: "Velora is a legitimate global digital earning platform. Earnings come from real activities — AI video creation, football predictions, reading news, and more. The registration fee gives you lifetime access to all earning streams.", tag: "Legitimacy" },
   { q: "Is Velora a Ponzi or pyramid scheme?", a: "No. Velora's income comes from platform engagement activities — rating videos, football predictions, reading news, AI content creation. It is not a Ponzi or pyramid scheme. You earn by doing tasks, not by recruiting.", tag: "Legitimacy" },
   { q: "How does Velora work?", a: "Velora is a global digital earning platform with 8 income streams: AI Video Creation, Rating & Commenting, Football Predictions, Voting, AI Video + YouTube earnings, Interest-Free Loans, Reading News, and the AI Lucky Book. You choose which activities suit you.", tag: "How It Works" },
-  { q: "What are the two Velora plans?", a: "Velora Platinum costs ₦9,000 (one-time) and gives you ₦8,000 instant cashback. Velora Gold costs ₦14,500 (one-time) and gives you ₦12,000 instant cashback. Both give lifetime access — no monthly fees, ever.", tag: "How It Works" },
-  { q: "What is the cashback bonus?", a: "When your registration is approved, Velora Platinum members receive ₦8,000 and Velora Gold members receive ₦12,000 — credited instantly to their platform account. It covers most of your registration fee on day one.", tag: "Earnings" },
+  { q: "What are the two Velora plans?", a: "Velora Platinum costs ₦9,000 (one-time) and includes a ₦8,000 welcome bonus. Velora Gold costs ₦14,500 (one-time) and includes a ₦12,000 welcome bonus. Both give lifetime access to all 8 income streams — no monthly fees, ever.", tag: "How It Works" },
+  { q: "What is the welcome bonus?", a: "When your registration is approved, Velora Platinum members receive ₦8,000 and Velora Gold members receive ₦12,000 — credited to their platform account as a welcome bonus to start earning with.", tag: "Earnings" },
   { q: "How much can I earn?", a: "Platinum members can earn: ₦1,500 per AI video upload, ₦4,000 weekly from football quizzes, up to ₦20,000 from YouTube, ₦5,000 from AI Lucky Book, and daily income from news and rating activities. Gold members earn higher rates across all streams.", tag: "Earnings" },
   { q: "Can I withdraw every day?", a: "Yes — every day is a withdrawal day on Velora. You are not locked into weekly or monthly payout dates. Withdraw whenever you want.", tag: "Earnings" },
   { q: "How do I register?", a: "1) Click 'Get Started'. 2) Fill your details. 3) Choose Velora Platinum or Velora Gold. 4) Transfer the fee to our bank account. 5) Upload your receipt. Your account is activated within 24 hours.", tag: "Registration" },
@@ -175,38 +175,31 @@ export default function Home() {
             <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
               className="text-[2.8rem] sm:text-[3.6rem] md:text-[4rem] font-black leading-[1.04] tracking-tight mb-6">
-              Get{" "}
-              <span className="relative inline-block">
-                <span style={{ color: PRP_L }}>₦8,000 Back</span>
-                <svg className="absolute -bottom-1 left-0 w-full" viewBox="0 0 200 8" fill="none" preserveAspectRatio="none" style={{ height: "6px" }}>
-                  <path d="M0 6 Q100 0 200 6" stroke={PRP} strokeWidth="2.5" fill="none" strokeLinecap="round" />
-                </svg>
-              </span>
-              <br />the Day You Register.
+              Learn AI Skills.
+              <span className="block" style={{ color: PRP_L }}>Earn Daily Online.</span>
             </motion.h1>
 
             <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.3 }}
-              className="text-white/50 text-[15px] leading-relaxed max-w-[420px] mb-9">
-              Velora is a global digital earning platform. Pay ₦9,000 once — receive ₦8,000 cashback on approval.
-              Then earn daily from AI videos, football quizzes, news reading, and more. No monthly fees. Every day is a withdrawal day.
+              className="text-white/50 text-[15px] leading-relaxed max-w-[440px] mb-9">
+              Velora is a digital earning platform with 8 income streams. Create AI videos, take football quizzes, read news, and more. Earn in dollars, withdraw in your local currency. No monthly fees.
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.42 }}
               className="flex flex-wrap gap-3 mb-8">
               <Link href="/register?package=standard" className="btn-gold inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold">
-                Start with Platinum — ₦9,000 <ArrowRight size={14} />
+                Join Velora — ₦9,000 <ArrowRight size={14} />
               </Link>
               <Link href="/register?package=prime" className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold rounded-xl border border-white/15 text-white/80 hover:text-white hover:border-white/30 transition-all">
-                Get Gold — ₦14,500
+                Gold Plan — ₦14,500
               </Link>
             </motion.div>
 
-            {/* Cashback pills */}
+            {/* Info pills */}
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.6 }}
               className="flex flex-wrap gap-3">
               {[
-                { label: "Velora Platinum", amount: "₦8,000 cashback", color: PRP },
-                { label: "Velora Gold", amount: "₦12,000 cashback", color: GOLD_HEX },
+                { label: "Platinum", amount: "₦9,000 one-time", color: PRP },
+                { label: "Gold", amount: "₦14,500 one-time", color: GOLD_HEX },
               ].map(p => (
                 <div key={p.label} className="flex items-center gap-2 rounded-full px-4 py-2 border"
                   style={{ background: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.1)" }}>
@@ -223,24 +216,15 @@ export default function Home() {
             </motion.div>
           </div>
 
-          {/* Right — plan images stacked */}
+          {/* Right — hero image */}
           <motion.div style={{ y: imgY }} initial={{ opacity: 0, scale: 0.93 }} animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="relative flex items-center justify-center">
             <div className="absolute w-[320px] h-[320px] rounded-full blur-[100px] opacity-15 z-0"
               style={{ background: `radial-gradient(circle, ${PRP}, transparent 70%)` }} />
-            {/* Stacked cards */}
-            <div className="relative z-10 w-full max-w-[340px] mx-auto">
-              {/* Gold card (behind) */}
-              <div className="absolute top-6 left-4 right-4 rounded-2xl overflow-hidden border border-yellow-500/20 shadow-2xl"
-                style={{ transform: "rotate(3deg)", zIndex: 1 }}>
-                <img src="/velora-gold.jpeg" alt="Velora Gold Plan" className="w-full h-auto object-cover" />
-              </div>
-              {/* Platinum card (front) */}
-              <div className="relative rounded-2xl overflow-hidden border border-purple-500/30 shadow-2xl"
-                style={{ zIndex: 2, boxShadow: `0 0 60px rgba(147,51,234,0.18), 0 30px 60px rgba(0,0,0,0.7)` }}>
-                <img src="/velora-platinum.jpeg" alt="Velora Platinum Plan" className="w-full h-auto object-cover" />
-              </div>
+            <div className="relative z-10 w-full max-w-[380px] mx-auto rounded-3xl overflow-hidden border shadow-2xl"
+              style={{ borderColor: "rgba(147,51,234,0.2)", boxShadow: `0 0 60px rgba(147,51,234,0.12), 0 30px 60px rgba(0,0,0,0.6)` }}>
+              <img src="/velora-hero.jpeg" alt="Velora — The Digital Cosmic Force" className="w-full h-auto object-cover" />
             </div>
           </motion.div>
         </div>
@@ -258,10 +242,9 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-5">
           <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
             {[
+              { v: "8", l: "Income Streams" },
               { v: "50,000+", l: "Active Members" },
-              { v: "₦8,000", l: "Platinum Cashback" },
-              { v: "₦12,000", l: "Gold Cashback" },
-              { v: "₦40K", l: "YouTube Earnings (Gold)" },
+              { v: "Daily", l: "Earning Opportunities" },
               { v: "Every Day", l: "Withdrawal Day" },
               { v: "Zero", l: "Monthly Fees" },
             ].map((s, i) => (
@@ -300,10 +283,10 @@ export default function Home() {
             {/* Stats bento */}
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: "Velora Platinum Cashback", val: "₦8,000", sub: "On registration", col: PRP },
-                { label: "Velora Gold Cashback", val: "₦12,000", sub: "On registration", col: GOLD_HEX },
-                { label: "YouTube Earnings (Gold)", val: "₦40,000", sub: "Per month potential", col: PRP_L },
-                { label: "Football Quiz (Gold)", val: "₦5,000", sub: "Per week", col: GOLD_HEX },
+                { label: "AI Video Upload", val: "₦2,000", sub: "Per video (Gold)", col: PRP },
+                { label: "Football Quiz", val: "₦5,000", sub: "Per week (Gold)", col: GOLD_HEX },
+                { label: "YouTube Earnings", val: "₦40,000", sub: "Monthly potential (Gold)", col: PRP_L },
+                { label: "AI Lucky Book", val: "₦10,000", sub: "Per cycle (Gold)", col: GOLD_HEX },
               ].map((s, i) => (
                 <div key={i} className="rounded-2xl p-5 border border-white/[0.07]"
                   style={{ background: "rgba(255,255,255,0.03)" }}>
@@ -399,7 +382,7 @@ export default function Home() {
               <span className="font-display" style={{ color: PRP_L, fontStyle: "italic" }}>Lifetime Earnings.</span>
             </h2>
             <p className="text-white/40 text-[15px] max-w-md mx-auto leading-relaxed">
-              Pay once. Get your cashback. Start earning every day. No subscriptions, no hidden fees.
+              Pay once. Unlock all 8 income streams. Start earning daily. No subscriptions, no hidden fees.
             </p>
           </Reveal>
 
@@ -458,7 +441,7 @@ export default function Home() {
                 </div>
               </div>
               {[
-                { label: "Instant Cashback", platinum: "₦8,000", gold: "₦12,000" },
+                { label: "Welcome Bonus", platinum: "₦8,000", gold: "₦12,000" },
                 { label: "AI Upload Reward", platinum: "₦1,500 / upload", gold: "₦2,000 / upload" },
                 { label: "Football Quiz", platinum: "₦4,000 / week", gold: "₦5,000 / week" },
                 { label: "AI Lucky Book", platinum: "₦5,000", gold: "₦10,000" },
@@ -591,11 +574,10 @@ export default function Home() {
               <span className="section-chip mb-6">Limited Spots Available</span>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight mb-6">
                 Start Earning Today.<br />
-                <span className="font-display" style={{ color: PRP_L, fontStyle: "italic" }}>Get Your Cashback Tomorrow.</span>
+                <span className="font-display" style={{ color: PRP_L, fontStyle: "italic" }}>Unlock Every Income Stream.</span>
               </h2>
               <p className="text-white/45 text-[15px] max-w-lg mx-auto leading-relaxed mb-10">
-                Register now and receive ₦8,000 (Platinum) or ₦12,000 (Gold) cashback the moment your account is approved.
-                Then earn daily — AI videos, football quizzes, news reading, and more.
+                Register now and unlock all 8 income streams. Create AI videos, take football quizzes, read news, and earn daily — all from your phone.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/register?package=standard" className="btn-gold inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-bold" style={{ borderRadius: "14px" }}>
@@ -605,7 +587,7 @@ export default function Home() {
                   Join Gold — ₦14,500 <Star size={15} style={{ color: GOLD_HEX }} />
                 </Link>
               </div>
-              <p className="text-white/20 text-xs mt-6">No monthly fees · Lifetime access · Instant cashback on approval</p>
+              <p className="text-white/20 text-xs mt-6">No monthly fees · Lifetime access · Welcome bonus on approval</p>
             </div>
           </Reveal>
         </div>
@@ -633,7 +615,7 @@ export default function Home() {
           className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl px-5 py-3 border shadow-2xl"
           style={{ background: "rgba(8,0,15,0.92)", borderColor: "rgba(147,51,234,0.3)", backdropFilter: "blur(20px)" }}>
           <div>
-            <p className="text-[11px] text-white/50">Join now · Get cashback on day 1</p>
+            <p className="text-[11px] text-white/50">Join now · Unlock 8 income streams</p>
             <p className="text-xs font-bold" style={{ color: PRP_L }}>Velora Platinum ₦9,000 · Gold ₦14,500</p>
           </div>
           <Link href="/register" className="btn-gold px-5 py-2 text-xs font-bold flex-shrink-0">Register →</Link>

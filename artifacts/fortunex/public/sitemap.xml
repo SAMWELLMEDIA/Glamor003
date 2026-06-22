@@ -5,36 +5,36 @@
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
 
   <url>
-    <loc>https://glamour-site.com.ng/</loc>
-    <lastmod>2026-06-15</lastmod>
+    <loc>https://velora.com/</loc>
+    <lastmod>2026-06-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/register</loc>
-    <lastmod>2026-06-15</lastmod>
+    <loc>https://velora.com/register</loc>
+    <lastmod>2026-06-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/login</loc>
-    <lastmod>2026-06-15</lastmod>
+    <loc>https://velora.com/login</loc>
+    <lastmod>2026-06-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/packages</loc>
-    <lastmod>2026-06-15</lastmod>
+    <loc>https://velora.com/packages</loc>
+    <lastmod>2026-06-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/dashboard</loc>
-    <lastmod>2026-06-15</lastmod>
+    <loc>https://velora.com/dashboard</loc>
+    <lastmod>2026-06-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>

@@ -106,7 +106,7 @@ interface PaymentOption {
 const PAYMENT_DETAILS: Record<string, PaymentOption[]> = {
   NG: [{ bank: "Sterling Bank",        number: "8810780504",      name: "Velora Fee FLW" }],
   GH: [{ bank: "MTN Mobile Money",     number: "0552888043",      name: "Emelia Asantewaa Obeng" }],
-  CM: [{ bank: "MTN Mobile Money",     number: "682270007",       name: "GLAMOUR" }],
+  CM: [{ bank: "MTN Mobile Money",     number: "682270007",       name: "Velora" }],
   ZA: [{ bank: "Standard Bank",        number: "10247413028",     name: "E K Dlamini" }],
   SL: [{ bank: "Orange Mobile Money",  number: "073840776",       name: "Ibrahim Kofian Sesay" }],
   UG: [
@@ -141,7 +141,7 @@ const PAYMENT_DETAILS: Record<string, PaymentOption[]> = {
 };
 
 const benefits = [
-  "9 active income streams",
+  "8 active income streams",
   "AI Video creation training",
   "Earn in dollars, withdraw locally",
   "Every day is a withdrawal day",
@@ -768,7 +768,7 @@ export default function Register() {
                               </p>
                               {isDualPackage(country.code) && (
                                 <span className="text-[9px] font-bold px-1 py-0.5 rounded" style={{ background: "rgba(147,51,234,0.15)", color: GOLD }}>
-                                  {selectedPackage === "prime" ? <span className="flex items-center gap-1">Prime <Crown size={9} style={{ color: GOLD }} /></span> : "Standard"}
+                                  {selectedPackage === "prime" ? <span className="flex items-center gap-1">Velora Gold <Crown size={9} style={{ color: GOLD }} /></span> : "Velora Platinum"}
                                 </span>
                               )}
                             </div>
@@ -940,9 +940,9 @@ export default function Register() {
                                   boxShadow: selectedPackage === "standard" ? `0 0 14px rgba(147,51,234,0.2)` : "none",
                                 }}
                               >
-                                <p className="text-xs font-bold text-white mb-0.5">Standard</p>
+                                <p className="text-xs font-bold text-white mb-0.5">Velora Platinum</p>
                                 <p className="text-lg font-black" style={{ color: GOLD }}>{country.symbol}{country.amount.toLocaleString()}</p>
-                                <p className="text-[10px] text-white/40">All 6 streams</p>
+                                <p className="text-[10px] text-white/40">All 8 streams</p>
                               </button>
                               <button
                                 type="button"
@@ -961,7 +961,7 @@ export default function Register() {
                                 )}
                                 <p className="text-xs font-bold text-white mb-0.5 flex items-center gap-1">Velora Gold <Crown size={11} style={{ color: GOLD }} /></p>
                                 <p className="text-lg font-black" style={{ color: GOLD }}>{country.symbol}{(country.primeAmount ?? country.amount).toLocaleString()}</p>
-                                <p className="text-[10px] text-white/40">Higher cashback + priority</p>
+                                <p className="text-[10px] text-white/40">Higher bonus + priority</p>
                               </button>
                             </div>
                           </div>
@@ -1087,8 +1087,8 @@ export default function Register() {
                           <p className="text-xs text-white/50 mt-0.5">
                             {isDualPackage(country.code)
                               ? selectedPackage === "prime"
-                                ? "₦12,000 cashback, priority withdrawals, higher earning rates + all 9 streams"
-                                : "₦8,000 cashback + all 9 income streams unlocked for life"
+                                ? "₦12,000 bonus, priority withdrawals, higher earning rates + all 8 streams"
+                                : "₦8,000 bonus + all 8 income streams unlocked for life"
                               : `Transfer ${country.symbol}${country.amount.toLocaleString()} ${country.currency} to the account below`}
                           </p>
                           <p className="text-[10px] text-white/30 mt-1">
@@ -1446,7 +1446,7 @@ export default function Register() {
                             "Our team reviews your receipt (within 24 hours)",
                             "You receive your User Key via email once approved",
                             "Download the Velora app and log in with your key",
-                            "All 9 income streams unlock instantly on approval",
+                            "All 8 income streams unlock instantly on approval",
                           ].map((s, i) => (
                             <li key={i} className="flex items-center gap-3 text-sm text-white/55">
                               <span

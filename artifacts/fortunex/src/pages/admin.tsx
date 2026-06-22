@@ -1833,7 +1833,7 @@ export default function Admin() {
                     type="url"
                     value={launchUrlInput}
                     onChange={(e) => setLaunchUrlInput(e.target.value)}
-                    placeholder="https://glamour.io"
+                    placeholder="https://velora.com"
                     className="flex-1 px-4 py-2.5 rounded-xl text-sm outline-none transition-colors"
                     style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.9)" }}
                     onFocus={e => (e.currentTarget.style.borderColor = "rgba(147,51,234,0.4)")}
@@ -1874,7 +1874,7 @@ export default function Admin() {
                   </p>
                   <div className="space-y-2">
                     {[
-                      { label: "Login Email shown on dashboard",   placeholder: "e.g. member@glamour.io  (leave blank = user's own email)", value: launchEmailOverride,    setter: setLaunchEmailOverride    },
+                      { label: "Login Email shown on dashboard",   placeholder: "e.g. member@velora.com  (leave blank = user's own email)", value: launchEmailOverride,    setter: setLaunchEmailOverride    },
                       { label: "Password shown on dashboard",      placeholder: "e.g. fx-ABC123           (leave blank = member key)",        value: launchPasswordOverride, setter: setLaunchPasswordOverride },
                     ].map(({ label, placeholder, value, setter }) => (
                       <div key={label}>

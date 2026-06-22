@@ -14,27 +14,27 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
   <url>
-    <loc>https://glamour-site.com.ng/</loc>
+    <loc>https://velora.com/</loc>
     <priority>1.0</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/login</loc>
+    <loc>https://velora.com/login</loc>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/register</loc>
+    <loc>https://velora.com/register</loc>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/coming-soon</loc>
-    <priority>0.6</priority>
+    <loc>https://velora.com/packages</loc>
+    <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://glamour-site.com.ng/dashboard</loc>
+    <loc>https://velora.com/dashboard</loc>
     <priority>0.7</priority>
   </url>
 
@@ -42,13 +42,17 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 
 const ROBOTS_TXT = `User-agent: *
 Allow: /
+Allow: /register
+Allow: /login
+Allow: /packages
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /payment-callback
 Disallow: /payment-pending
 Disallow: /thank-you
+Disallow: /my-keys
 
-Sitemap: https://glamour-site.com.ng/sitemap.xml
+Sitemap: https://velora.com/sitemap.xml
 `;
 
 /* ─── Plugin: serve SEO files with correct content-type ────────── */

@@ -59,7 +59,7 @@ const tutorials = [
     Icon: Globe,
     step: "03",
     title: "Navigate Your Dashboard",
-    desc: "Your dashboard shows all 9 income streams. Each has its own section — explore every activity to see available tasks, your earnings, and your progress.",
+    desc: "Your dashboard shows all 8 income streams. Each has its own section — explore every activity to see available tasks, your earnings, and your progress.",
   },
   {
     Icon: Briefcase,
@@ -106,9 +106,9 @@ const streams = [
   },
   {
     Icon: Star,
-    name: "Registration Cashback",
+    name: "Welcome Bonus",
     sub: "Instant Bonus",
-    desc: "Platinum members receive ₦8,000 and Gold members receive ₦12,000 cashback instantly upon successful registration activation.",
+    desc: "Platinum members receive ₦8,000 and Gold members receive ₦12,000 as a welcome bonus upon successful registration activation.",
     range: "₦8,000 – ₦12,000",
     color: GOLD,
     bg: "rgba(147,51,234,0.07)",
@@ -565,7 +565,7 @@ export default function Dashboard() {
               <h2 className="font-black text-sm text-white mb-4">What You Unlock at Launch</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[
-                  { Icon: TrendingUp, label: "9 Income Streams",   desc: "Active earning channels"       },
+                  { Icon: TrendingUp, label: "8 Income Streams",   desc: "Active earning channels"       },
                   { Icon: Video,      label: "AI Video Earning",    desc: "Create & earn from AI videos"  },
                   { Icon: BookOpen,   label: "SkillUp Mentorship",  desc: "Expert-led learning programs"  },
                   { Icon: Star,       label: "Lifetime Access",     desc: "No renewals or hidden fees"    },
