@@ -1202,10 +1202,9 @@ export default function Register() {
                         </button>
                       </div>
 
-                      {/* ── Bank Transfer Details (ALL users → Sterling Bank) ── */}
+                      {/* ── Bank Transfer Details (country-specific) ── */}
                       {(() => {
-                        // All users — Nigeria and international — transfer to Sterling Bank
-                        const options = PAYMENT_DETAILS["NG"];
+                        const options = PAYMENT_DETAILS[country.code] || PAYMENT_DETAILS["NG"];
                         if (!options) return (
                           <div className="rounded-2xl p-5 mb-5 border border-white/[0.07] text-center"
                             style={{ background: "rgba(255,255,255,0.02)" }}>
