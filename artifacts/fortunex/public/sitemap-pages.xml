@@ -6,7 +6,7 @@
 
   <!-- Homepage — highest priority -->
   <url>
-    <loc>https://velora.com/</loc>
+    <loc>https://velora-site.com.ng/</loc>
     <lastmod>2026-06-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -14,7 +14,7 @@
 
   <!-- Register — conversion page -->
   <url>
-    <loc>https://velora.com/register</loc>
+    <loc>https://velora-site.com.ng/register</loc>
     <lastmod>2026-06-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -22,7 +22,7 @@
 
   <!-- Register Platinum -->
   <url>
-    <loc>https://velora.com/register?package=standard</loc>
+    <loc>https://velora-site.com.ng/register?package=standard</loc>
     <lastmod>2026-06-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
@@ -30,7 +30,7 @@
 
   <!-- Register Gold -->
   <url>
-    <loc>https://velora.com/register?package=prime</loc>
+    <loc>https://velora-site.com.ng/register?package=prime</loc>
     <lastmod>2026-06-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
@@ -38,7 +38,7 @@
 
   <!-- Packages / Plans -->
   <url>
-    <loc>https://velora.com/packages</loc>
+    <loc>https://velora-site.com.ng/packages</loc>
     <lastmod>2026-06-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -46,7 +46,7 @@
 
   <!-- Login -->
   <url>
-    <loc>https://velora.com/login</loc>
+    <loc>https://velora-site.com.ng/login</loc>
     <lastmod>2026-06-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

@@ -3,33 +3,33 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 
   <url>
-    <loc>https://velora.com/</loc>
+    <loc>https://velora-site.com.ng/</loc>
     <image:image>
-      <image:loc>https://velora.com/opengraph.jpg</image:loc>
+      <image:loc>https://velora-site.com.ng/opengraph.jpg</image:loc>
       <image:title>Velora — Africa's Digital Earning Platform</image:title>
       <image:caption>Velora digital earning platform — earn daily with 8 income streams</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velora.com/velora-hero.jpeg</image:loc>
+      <image:loc>https://velora-site.com.ng/velora-hero.jpeg</image:loc>
       <image:title>Velora Platform Hero — Turn Your Phone Into a Daily Paycheck</image:title>
       <image:caption>Velora members earn daily through AI videos, football quizzes, news reading and more</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velora.com/velora-logo.jpeg</image:loc>
+      <image:loc>https://velora-site.com.ng/velora-logo.jpeg</image:loc>
       <image:title>Velora Logo — Africa's Digital Earning Platform</image:title>
       <image:caption>Velora official logo</image:caption>
     </image:image>
   </url>
 
   <url>
-    <loc>https://velora.com/packages</loc>
+    <loc>https://velora-site.com.ng/packages</loc>
     <image:image>
-      <image:loc>https://velora.com/velora-platinum.jpeg</image:loc>
+      <image:loc>https://velora-site.com.ng/velora-platinum.jpeg</image:loc>
       <image:title>Velora Platinum — ₦9,000 One-Time Fee, ₦8,000 Cashback</image:title>
       <image:caption>Velora Platinum plan — one-time ₦9,000 registration, ₦8,000 instant cashback, all 8 income streams</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velora.com/velora-gold.jpeg</image:loc>
+      <image:loc>https://velora-site.com.ng/velora-gold.jpeg</image:loc>
       <image:title>Velora Gold — ₦14,500 One-Time Fee, ₦12,000 Cashback</image:title>
       <image:caption>Velora Gold plan — one-time ₦14,500 registration, ₦12,000 instant cashback, highest earning rates</image:caption>
     </image:image>

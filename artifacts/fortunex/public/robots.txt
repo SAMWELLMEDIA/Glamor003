@@ -24,9 +24,9 @@ Disallow: /*?q=*
 Crawl-delay: 2
 
 # Sitemaps
-Sitemap: https://velora.com/sitemap.xml
-Sitemap: https://velora.com/sitemap-pages.xml
-Sitemap: https://velora.com/sitemap-images.xml
+Sitemap: https://velora-site.com.ng/sitemap.xml
+Sitemap: https://velora-site.com.ng/sitemap-pages.xml
+Sitemap: https://velora-site.com.ng/sitemap-images.xml
 
 # Specific bot rules
 User-agent: Googlebot
