@@ -187,10 +187,10 @@ export default function Home() {
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.42 }}
               className="flex flex-wrap gap-3 mb-8">
               <Link href="/register?package=standard" className="btn-gold inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold">
-                Join Velora — ₦9,000 <ArrowRight size={14} />
+                Join Velora <ArrowRight size={14} />
               </Link>
               <Link href="/register?package=prime" className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold rounded-xl border border-white/15 text-white/80 hover:text-white hover:border-white/30 transition-all">
-                Gold Plan — ₦14,500
+                Gold Plan
               </Link>
             </motion.div>
 
@@ -198,14 +198,13 @@ export default function Home() {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.6 }}
               className="flex flex-wrap gap-3">
               {[
-                { label: "Platinum", amount: "₦9,000 one-time", color: PRP },
-                { label: "Gold", amount: "₦14,500 one-time", color: GOLD_HEX },
+                { label: "Platinum", color: PRP },
+                { label: "Gold", color: GOLD_HEX },
               ].map(p => (
                 <div key={p.label} className="flex items-center gap-2 rounded-full px-4 py-2 border"
                   style={{ background: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.1)" }}>
                   <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: p.color }} />
-                  <span className="text-[11px] text-white/55">{p.label}</span>
-                  <span className="text-[11px] font-bold" style={{ color: p.color }}>{p.amount}</span>
+                  <span className="text-[11px] font-bold" style={{ color: p.color }}>{p.label}</span>
                 </div>
               ))}
               <div className="flex items-center gap-2 rounded-full px-4 py-2 border"
@@ -581,10 +580,10 @@ export default function Home() {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/register?package=standard" className="btn-gold inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-bold" style={{ borderRadius: "14px" }}>
-                  Join Platinum — ₦9,000 <ArrowRight size={16} />
+                  Join Platinum <ArrowRight size={16} />
                 </Link>
                 <Link href="/register?package=prime" className="inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-bold rounded-[14px] border border-white/15 text-white/80 hover:text-white hover:border-white/30 transition-all">
-                  Join Gold — ₦14,500 <Star size={15} style={{ color: GOLD_HEX }} />
+                  Join Gold <Star size={15} style={{ color: GOLD_HEX }} />
                 </Link>
               </div>
               <p className="text-white/20 text-xs mt-6">No monthly fees · Lifetime access · Instant cashback on approval</p>
