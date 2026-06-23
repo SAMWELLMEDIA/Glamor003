@@ -45,6 +45,13 @@ const TEMPLATES = [
 /* ── helpers ── */
 const uname = (email: string) => email.split("@")[0];
 const fmt   = (d: string)     => new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true });
+const pkgLabel = (pkg: string | undefined) => {
+  if (!pkg) return "Velora Platinum";
+  if (pkg === "prime" || pkg === "Velora Gold") return "Velora Gold";
+  if (pkg === "standard" || pkg === "Velora Platinum") return "Velora Platinum";
+  return pkg;
+};
+const isGold = (pkg: string | undefined) => pkg === "prime" || pkg === "Velora Gold";
 /* A user "has a deposit to review" if they uploaded a receipt and haven't been accepted yet */
 const needsReview = (u: User) =>
   !!u.receiptUrl && u.verificationStatus !== "accepted" && u.paymentStatus !== "Paid";
@@ -457,7 +464,7 @@ function UserDetailModal({ user, onClose, onDelete, onStatusToggle, onOpenReceip
     { l: "Country",     v: user.country },
     { l: "Currency",    v: user.currency },
     { l: "Amount Due",  v: `${user.currency} ${user.amount.toLocaleString()}` },
-    { l: "Package",     v: user.package },
+    { l: "Package",     v: pkgLabel(user.package) },
     { l: "Status",      v: user.paymentStatus },
     { l: "User Key",    v: user.userKey || "Not yet assigned", gold: !!user.userKey },
     { l: "Registered",  v: fmt(user.createdAt) },
@@ -1563,9 +1570,9 @@ export default function Admin() {
                                 <div>
                                   <p className="font-semibold text-white text-xs leading-none mb-0.5">{user.fullName}</p>
                                   <p className="text-white/30 text-[10px]">{user.country}</p>
-                                  {user.package === "Velora Gold" && (
+                                  {isGold(user.package) && (
                                     <span className="inline-flex items-center gap-0.5 text-[8px] font-bold px-1 py-0.5 rounded mt-0.5" style={{ background: "rgba(147,51,234,0.15)", color: "#9333EA", border: "1px solid rgba(147,51,234,0.3)" }}>
-                                      <Crown size={7} /> PRIME
+                                      <Crown size={7} /> GOLD
                                     </span>
                                   )}
                                 </div>
@@ -1603,12 +1610,12 @@ export default function Admin() {
                             <td className="px-4 py-3 whitespace-nowrap">
                               <span
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"
-                                style={user.package === "Velora Gold"
+                                style={isGold(user.package)
                                   ? { background: "rgba(147,51,234,0.14)", color: GOLD, border: "1px solid rgba(147,51,234,0.3)" }
                                   : { background: "rgba(148,163,184,0.1)", color: "#94a3b8", border: "1px solid rgba(148,163,184,0.2)" }
                                 }>
                                 <Package size={8} />
-                                {user.package || "Velora Platinum"}
+                                {pkgLabel(user.package)}
                               </span>
                             </td>
 
@@ -2584,8 +2591,8 @@ export default function Admin() {
                         <td className="px-4 py-3" style={{ color: "rgba(255,255,255,0.5)" }}>{u.country || "—"}</td>
                         <td className="px-4 py-3">
                           <span className="px-2 py-0.5 rounded-full text-[9px] font-black"
-                            style={{ background: (u.package === "Velora Gold" || u.package === "prime") ? "rgba(147,51,234,0.15)" : "rgba(255,255,255,0.08)", color: (u.package === "Velora Gold" || u.package === "prime") ? GOLD : "rgba(255,255,255,0.5)" }}>
-                            {u.package || "Velora Platinum"}
+                            style={{ background: isGold(u.package) ? "rgba(147,51,234,0.15)" : "rgba(255,255,255,0.08)", color: isGold(u.package) ? GOLD : "rgba(255,255,255,0.5)" }}>
+                            {pkgLabel(u.package)}
                           </span>
                         </td>
                         <td className="px-4 py-3">
