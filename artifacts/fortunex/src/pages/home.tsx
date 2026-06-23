@@ -396,7 +396,7 @@ export default function Home() {
                   <img src={`${import.meta.env.BASE_URL}velora-platinum.jpeg`} alt="Velora Platinum" className="w-full h-auto object-cover" />
                   <div className="absolute inset-x-0 bottom-0 p-5" style={{ background: "linear-gradient(to top, rgba(8,0,15,0.9) 0%, transparent 100%)" }}>
                     <Link href="/register?package=standard" className="btn-gold block w-full text-center py-3 text-sm font-bold" style={{ borderRadius: "10px" }}>
-                      Join Velora Platinum — ₦9,000
+                      Join Velora Platinum
                     </Link>
                   </div>
                 </div>
@@ -417,7 +417,7 @@ export default function Home() {
                   <div className="absolute inset-x-0 bottom-0 p-5" style={{ background: "linear-gradient(to top, rgba(8,0,15,0.9) 0%, transparent 100%)" }}>
                     <Link href="/register?package=prime" className="block w-full text-center py-3 text-sm font-bold rounded-[10px]"
                       style={{ background: GOLD_HEX, color: "#000" }}>
-                      Join Velora Gold — ₦14,500
+                      Join Velora Gold
                     </Link>
                   </div>
                 </div>
@@ -510,7 +510,7 @@ export default function Home() {
             <Link href="/register" className="btn-gold inline-flex items-center gap-2 px-8 py-4 text-base font-bold" style={{ borderRadius: "14px" }}>
               Register Now — Get Started Today <ArrowRight size={16} />
             </Link>
-            <p className="text-white/20 text-xs mt-4">Velora Platinum ₦9,000 · Velora Gold ₦14,500 · Lifetime access</p>
+            <p className="text-white/20 text-xs mt-4">Velora Platinum · Velora Gold · Lifetime access</p>
           </Reveal>
         </div>
       </section>
@@ -623,12 +623,12 @@ export default function Home() {
               <ul className="space-y-2">
                 <li>
                   <Link href="/register?package=standard" className="text-[13px] text-white/45 hover:text-white transition-colors">
-                    Velora Platinum — ₦9,000
+                    Velora Platinum
                   </Link>
                 </li>
                 <li>
                   <Link href="/register?package=prime" className="text-[13px] text-white/45 hover:text-white transition-colors">
-                    Velora Gold — ₦14,500
+                    Velora Gold
                   </Link>
                 </li>
                 <li>
@@ -641,7 +641,7 @@ export default function Home() {
           </div>
           <div className="border-t border-white/[0.05] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-[11px] text-white/20 text-center sm:text-left">
-              © {new Date().getFullYear()} Velora. Global Digital Earning Platform. · Velora Platinum ₦9,000 · Velora Gold ₦14,500
+              © {new Date().getFullYear()} Velora. Global Digital Earning Platform. · Velora Platinum · Velora Gold
             </p>
             <Link href="/register" className="btn-gold px-5 py-2 text-[13px]">Get Started</Link>
           </div>
@@ -655,7 +655,6 @@ export default function Home() {
           style={{ background: "rgba(8,0,15,0.92)", borderColor: "rgba(147,51,234,0.3)", backdropFilter: "blur(20px)" }}>
           <div>
             <p className="text-[11px] text-white/50">Join now · Get cashback on day 1</p>
-            <p className="text-xs font-bold" style={{ color: PRP_L }}>Velora Platinum ₦9,000 · Gold ₦14,500</p>
           </div>
           <Link href="/register" className="btn-gold px-5 py-2 text-xs font-bold flex-shrink-0">Register →</Link>
         </motion.div>
