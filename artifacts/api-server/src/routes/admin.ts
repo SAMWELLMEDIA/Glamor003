@@ -241,6 +241,15 @@ router.delete("/users/:id", async (req, res) => {
   }
 });
 
+router.delete("/users-wipe-all", async (req, res) => {
+  try {
+    const result = await db.delete(usersTable);
+    return res.json({ success: true, deleted: true });
+  } catch (e: any) {
+    return res.status(500).json({ error: e.message });
+  }
+});
+
 router.patch("/users/:id/status", async (req, res) => {
   try {
     const { paymentStatus } = req.body;
