@@ -8,8 +8,8 @@
     <!-- ═══════════════════════════════════════════════════════
          PRIMARY SEO — Velora Digital Earning Platform
     ═══════════════════════════════════════════════════════ -->
-    <title>Velora — Earn Daily Online | AI Videos, Football Quizzes, 8 Income Streams | ₦9,000 Lifetime</title>
-    <meta name="description" content="Velora is Africa's #1 digital earning platform. Create AI videos, predict football, read news and earn daily. Velora Platinum ₦9,000 · Velora Gold ₦14,500 — one-time fee, lifetime access, 50,000+ members." />
+    <title>Velora — Earn Daily Online | AI Videos, Football Quizzes, 8 Income Streams</title>
+    <meta name="description" content="Velora is Africa's #1 digital earning platform. Create AI videos, predict football, read news and earn daily. One-time fee, lifetime access, 50,000+ members. Every day is withdrawal day." />
     <meta name="keywords" content="Velora, Velora platform, Velora app, Velora review, Velora legit, Velora registration, Velora Nigeria, Velora earn money, Velora Platinum, Velora Gold, Velora how it works, Velora income streams, Velora withdrawal, earn money online Nigeria 2025, earn money online Nigeria 2026, digital earning platform Africa, AI video earning Nigeria, make money from phone Nigeria, earn daily online Nigeria, online income Africa, work from home Nigeria, passive income Nigeria, earn in dollars Nigeria, Velora scam or legit, Velora cashback, Velora bonus, Velora plans pricing, how to register Velora, Velora football quiz, AI video earning platform, earn watching news Nigeria, Velora one-time fee, lifetime earning platform Nigeria" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="author" content="Velora" />
@@ -81,7 +81,7 @@
       "url": "https://velora-site.com.ng",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://velora-site.com.ng/velora-logo.jpeg",
+        "url": "https://velora-site.com.ng/velora-icon.jpeg",
         "width": 512,
         "height": 512
       },
@@ -117,19 +117,61 @@
     }
     </script>
 
-    <!-- 2. WebSite + Sitelinks SearchBox -->
+    <!-- 2. WebSite + Sitelinks + Navigation -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       "@id": "https://velora-site.com.ng/#website",
       "name": "Velora",
+      "alternateName": "Velora Platform",
       "url": "https://velora-site.com.ng",
       "description": "Africa's #1 digital earning platform with 8 income streams. 50,000+ members earning daily. One-time fee, lifetime access, no monthly charges.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://velora-site.com.ng/#organization"
       },
+      "hasPart": [
+        {
+          "@type": "WebPage",
+          "name": "How It Works",
+          "url": "https://velora-site.com.ng/#how-it-works",
+          "description": "Learn how Velora's 8 income streams work and how to start earning daily from your phone."
+        },
+        {
+          "@type": "WebPage",
+          "name": "Register",
+          "url": "https://velora-site.com.ng/register",
+          "description": "Create your Velora account and start earning daily. Choose Velora Platinum or Gold plan."
+        },
+        {
+          "@type": "WebPage",
+          "name": "Login",
+          "url": "https://velora-site.com.ng/login",
+          "description": "Login to your Velora member dashboard and access all 8 earning streams."
+        },
+        {
+          "@type": "WebPage",
+          "name": "FAQ",
+          "url": "https://velora-site.com.ng/#faq",
+          "description": "Frequently asked questions about Velora — is it legit, how much can you earn, and how to withdraw."
+        },
+        {
+          "@type": "WebPage",
+          "name": "Pricing",
+          "url": "https://velora-site.com.ng/pricing",
+          "description": "Velora Platinum and Gold plans — one-time lifetime fee, daily earnings, instant cashback."
+        }
+      ]
+    }
+    </script>
+
+    <!-- 2b. SiteNavigationElement — triggers sitelinks in Google -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SiteLinksSearchBox",
+      "url": "https://velora-site.com.ng",
       "potentialAction": {
         "@type": "SearchAction",
         "target": {
@@ -139,6 +181,47 @@
         "query-input": "required name=search_term_string"
       }
     }
+    </script>
+
+    <!-- 2c. Navigation sitelinks for Google -->
+    <script type="application/ld+json">
+    [
+      {
+        "@context": "https://schema.org",
+        "@type": "SiteNavigationElement",
+        "name": "How It Works",
+        "url": "https://velora-site.com.ng/#how-it-works",
+        "description": "Discover Velora's 8 income streams and how to earn daily from your phone"
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "SiteNavigationElement",
+        "name": "Register",
+        "url": "https://velora-site.com.ng/register",
+        "description": "Create your Velora account — choose Platinum or Gold and start earning"
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "SiteNavigationElement",
+        "name": "Login",
+        "url": "https://velora-site.com.ng/login",
+        "description": "Login to your Velora member dashboard"
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "SiteNavigationElement",
+        "name": "FAQ",
+        "url": "https://velora-site.com.ng/#faq",
+        "description": "Frequently asked questions about Velora — legit, earnings, withdrawal"
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "SiteNavigationElement",
+        "name": "Pricing",
+        "url": "https://velora-site.com.ng/pricing",
+        "description": "Velora Platinum and Gold plans — lifetime access, daily earnings, instant cashback"
+      }
+    ]
     </script>
 
     <!-- 3. WebPage for homepage -->
@@ -425,11 +508,11 @@
     <!-- ═══════════════════════════════════════════════════════
          ICONS & PWA
     ═══════════════════════════════════════════════════════ -->
-    <link rel="icon" type="image/jpeg" href="/favicon.jpeg" />
-    <link rel="shortcut icon" href="/favicon.jpeg" />
-    <link rel="apple-touch-icon" href="/favicon.jpeg" />
-    <link rel="apple-touch-icon" sizes="152x152" href="/favicon.jpeg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicon.jpeg" />
+    <link rel="icon" type="image/jpeg" href="/velora-icon.jpeg" />
+    <link rel="shortcut icon" href="/velora-icon.jpeg" />
+    <link rel="apple-touch-icon" href="/velora-icon.jpeg" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/velora-icon.jpeg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/velora-icon.jpeg" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Velora" />
