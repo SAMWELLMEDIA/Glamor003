@@ -23,6 +23,22 @@ publicDir = "artifacts/fortunex/dist/public"
 serve = "static"
 
 [[services.production.rewrites]]
+from = "/favicon.ico"
+to = "/favicon.ico"
+
+[[services.production.rewrites]]
+from = "/favicon.png"
+to = "/favicon.png"
+
+[[services.production.rewrites]]
+from = "/logo.jpeg"
+to = "/logo.jpeg"
+
+[[services.production.rewrites]]
+from = "/favicon.jpeg"
+to = "/favicon.jpeg"
+
+[[services.production.rewrites]]
 from = "/robots.txt"
 to = "/robots.txt"
 
@@ -37,10 +53,6 @@ to = "/sitemap-pages.xml"
 [[services.production.rewrites]]
 from = "/sitemap-images.xml"
 to = "/sitemap-images.xml"
-
-[[services.production.rewrites]]
-from = "/favicon.jpeg"
-to = "/favicon.jpeg"
 
 [[services.production.rewrites]]
 from = "/velora-hero.jpeg"
